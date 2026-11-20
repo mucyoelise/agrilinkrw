@@ -1,0 +1,56 @@
+{
+  "app": {
+    "name": "AgriLink Rwanda",
+    "tagline": "Agriculture & livestock management",
+    "skipToContent": "Skip to main content"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "rw": "Ikinyarwanda",
+    "rwPending": "Kinyarwanda translations are pending review by native speakers. English is shown where a translation is missing."
+  },
+  "home": {
+    "title": "Welcome to AgriLink Rwanda",
+    "intro": "One place for crop farmers, livestock farmers, buyers and suppliers in Rwanda to keep records and connect.",
+    "foundationNotice": "This is the project foundation (Phase 0). Accounts, farms, crop and livestock records, and the marketplace are not built yet.",
+    "plannedTitle": "Planned modules",
+    "planned": {
+      "farm": "Farm management",
+      "livestock": "Livestock management",
+      "marketplace": "Agricultural marketplace",
+      "inputs": "Inputs & services"
+    },
+    "plannedBadge": "Planned",
+    "conventionsTitle": "Platform conventions",
+    "currency": "Currency",
+    "timezone": "Display time zone",
+    "currencyExample": "Example amount"
+  },
+  "health": {
+    "title": "System status",
+    "checking": "Checking the API…",
+    "ok": "API and database are reachable.",
+    "degraded": "The API is running but the database is unavailable.",
+    "unreachable": "The API could not be reached. Is the backend running?",
+    "checkedAt": "Checked {{time}} (Kigali time)",
+    "version": "API version {{version}}",
+    "retry": "Check again",
+    "statusOk": "Operational",
+    "statusDegraded": "Degraded",
+    "statusDown": "Unavailable"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist.",
+    "home": "Go to home page"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "An unexpected error occurred. Please reload the page.",
+    "home": "Go to home page"
+  },
+  "footer": {
+    "notice": "Development build. No live payments, SMS or real user data."
+  }
+}

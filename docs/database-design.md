@@ -1,0 +1,76 @@
+# Proposed database design (conceptual)
+
+The uploaded scope describes *features*, not a schema. Every entity here is a proposed implementation structure to be validated against real workflows.
+
+## 1. Account and permissions
+| Entity | Essential fields and links | Integrity notes |
+|---|---|---|
+| User | id, email/phone login field(s), password hash, active flags, timestamps | Use Django authentication securely; no plaintext passwords |
+| UserRole | user_id, role_code | Unique per user/role |
+| UserProfile | user_id, display_name, preferred_language, contact details | Keep optional personal data minimal |
+| Farm | id, name, farm_type, address/location fields, created_by | Owner must have a membership |
+| FarmMembership | user_id, farm_id, role(owner/manager/worker), status | Unique active membership constraints; backend authorization |
+
+## 2. Crop farming
+| Entity | Essential fields and links | Integrity notes |
+|---|---|---|
+| Field | farm_id, name, area_value, area_unit, location | Positive area, user-selected units |
+| CropType | name, category | Configurable catalog |
+| PlantingCycle | farm_id, field_id, crop_type_id, variety, start, expected_harvest, actual_end, status, season | Field must belong to same farm |
+| CropActivity | cycle_id, type, date, notes, quantity, unit, cost | Check field/cycle permissions |
+| Harvest | cycle_id, harvest_date, amount, unit, recorded_by | Positive quantity; repeated harvests allowed |
+
+## 3. Livestock
+| Entity | Essential fields and links | Integrity notes |
+|---|---|---|
+| Animal | farm_id, species, tag, sex, breed, birth_date, status | Optional unique tag within farm |
+| AnimalBatch | farm_id, species, batch_code, initial_count, current_count, status | Count derived/validated by movements |
+| AnimalEvent | animal_id OR batch_id, event_type, date, details, count_delta | Exactly one animal/batch target |
+| HealthRecord | animal_id OR batch_id, event_date, category, practitioner_notes | Farm-scoped access |
+| Vaccination | animal_id OR batch_id, vaccine, given_at, next_due_at | Trigger upcoming reminders |
+| FeedingRecord | animal_id OR batch_id, feed_type, quantity, unit, cost, date | Decimal quantities and RWF costs |
+| BreedingRecord | subject_animal_id or batch_id, event_date, expected_birth, outcome | Species-specific rules later |
+| ProductionRecord | animal_id OR batch_id, product_type, quantity, unit, date | No negative production quantities |
+
+**Modeling warning:** Batch operations need a movement/event ledger for purchase, sale, death, transfer and correction, so current counts are explainable rather than randomly overwritten. Exact schema may evolve in Phase 3.
+
+## 4. Finance
+| Entity | Essential fields and links | Integrity notes |
+|---|---|---|
+| FinancialTransaction | farm_id, kind(income/expense), category, amount_rwf, date, notes, linked_source(optional) | Decimal money; avoid duplicate postings |
+| FinancialCategory | code, name, direction | Category dictionary |
+
+## 5. Marketplace and agricultural inputs
+| Entity | Essential fields and links | Integrity notes |
+|---|---|---|
+| SellerProfile | user_id, shop_name, business_type, public_contact | Independent from private farm membership |
+| SupplierProfile | seller_profile_id, supply_types, region | Optional business verification later |
+| Listing | seller_id, source_farm_id(optional), category, title, description, quantity, unit, asking_price_rwf, location, visibility, status | Public projection and seller authorization |
+| ListingImage | listing_id, file_ref, order | Safe uploads / storage controls |
+| Inquiry | listing_id, buyer_id, seller_id, question, status, timestamps | Only buyer/seller can read private thread |
+| Order | buyer_id, seller_id, status, totals, timestamps | **Later** |
+| OrderItem | order_id, listing_id, quantity, unit, agreed_price_rwf | **Later**, immutable commercial snapshot |
+
+## 6. Expansion entities
+| Domain | Suggested entities |
+|---|---|
+| Logistics | TransportProvider, TransportService, TransportRequest, DeliveryEvent |
+| Community | KnowledgeArticle, Discussion, Comment, ModerationReport |
+| Cooperative | Cooperative, CooperativeMembership, SharedResource |
+| Notifications | Notification, Task, ReminderRule |
+| Platform | AuditLog, Attachment, Category, LocaleTranslation |
+
+## 7. Relationship summary
+- User M:N Farm via FarmMembership.
+- Farm 1:N Field, PlantingCycle, Animal, AnimalBatch, FinancialTransaction.
+- Field 1:N PlantingCycle; PlantingCycle 1:N CropActivity and Harvest.
+- Animal/Batch 1:N health, feeding, breeding and production records.
+- User 1:N SellerProfile? **Recommend 1:1 initially**; support business growth through a separate seller organization later.
+- SellerProfile 1:N Listing; Listing 1:N Inquiry; Inquiry links buyer User and seller.
+- Farm/private data is separated from public listing/read models.
+
+## 8. Rules before migrations
+- Document entity ownership and permission matrix before implementing endpoints.
+- Use DB constraints for unique identifiers, nonnegative quantities where appropriate, valid status transitions, and referential integrity.
+- Avoid deleting financial evidence or historic health records via cascading deletes.
+- Version and review migration changes; use PostgreSQL for integration tests when possible.
