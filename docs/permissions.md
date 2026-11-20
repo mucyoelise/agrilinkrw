@@ -17,6 +17,19 @@
 
 Definitions to clarify during Phase 1: whether farm workers can edit all records or only assigned tasks; whether managers can grant memberships; how an admin gets narrowly scoped audited access. These are proposed permissions, not in the uploaded stakeholder document.
 
+### Implemented in Phase 1 (DEC-15; pending stakeholder confirmation)
+| Farm operation | Owner | Manager | Worker | Non-member |
+|---|---|---|---|---|
+| See farm in list / read details / list members | Yes | Yes | Yes | 404 |
+| Edit farm profile and location | Yes | Yes | 403 | 404 |
+| Archive farm | Yes | 403 | 403 | 404 |
+| Add member | Any role | Workers only | 403 | 404 |
+| Change a member's role | Yes | 403 | 403 | 404 |
+| Remove member | Anyone* | Workers only | 403 | 404 |
+| Leave the farm | Yes* | Yes | Yes | — |
+
+\* Never the last owner: demoting, removing or leaving as the sole owner returns 400. Worker edit rights for crop/livestock records are decided in Phase 3. Admin support access is not implemented.
+
 ## Required authorization test cases
 1. A user with access to Farm A cannot list or retrieve private records of Farm B.
 2. A buyer cannot retrieve unlisted farm expenses, veterinary records or workers.

@@ -1,0 +1,139 @@
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+
+import { api, isApiError } from '@/lib/api'
+
+export type PlatformRole = 'farmer' | 'buyer' | 'supplier'
+export const PLATFORM_ROLES: PlatformRole[] = ['farmer', 'buyer', 'supplier']
+
+export type CurrentUser = {
+  id: number
+  email: string
+  email_verified: boolean
+  first_name: string
+  last_name: string
+  phone_number: string
+  phone_verified: boolean
+  preferred_language: 'en' | 'rw'
+  roles: PlatformRole[]
+  date_joined: string
+}
+
+export type RegisterInput = {
+  email: string
+  password: string
+  first_name: string
+  last_name?: string
+  phone_number?: string
+  preferred_language?: 'en' | 'rw'
+  roles: PlatformRole[]
+}
+
+export type ProfileInput = Partial<
+  Pick<CurrentUser, 'first_name' | 'last_name' | 'phone_number' | 'preferred_language' | 'roles'>
+>
+
+export const meKey = ['auth', 'me'] as const
+
+/** Current user, or `null` when signed out (the API answers 401/403). */
+async function fetchMe(): Promise<CurrentUser | null> {
+  try {
+    return await api.get<CurrentUser>('/auth/me/')
+  } catch (error) {
+    if (isApiError(error, 401, 403)) return null
+    throw error
+  }
+}
+
+/**
+ * Start a new session's cache: keep the (observed) current-user query and replace its data, and
+ * drop every other cached query so no data from a previous account is ever shown.
+ */
+function resetSessionCache(queryClient: QueryClient, user: CurrentUser | null): void {
+  queryClient.setQueryData(meKey, user)
+  queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== meKey[0] || query.queryKey[1] !== meKey[1],
+  })
+}
+
+export function useCurrentUser() {
+  return useQuery({ queryKey: meKey, queryFn: fetchMe, staleTime: 5 * 60_000 })
+}
+
+function useSetsCurrentUser<TInput>(fn: (input: TInput) => Promise<CurrentUser>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (user) => {
+      queryClient.setQueryData(meKey, user)
+    },
+  })
+}
+
+export function useLogin() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { email: string; password: string }) =>
+      api.post<CurrentUser>('/auth/login/', input),
+    onSuccess: (user) => resetSessionCache(queryClient, user),
+  })
+}
+
+export function useRegister() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: RegisterInput) => api.post<CurrentUser>('/auth/register/', input),
+    onSuccess: (user) => resetSessionCache(queryClient, user),
+  })
+}
+
+export function useLogout() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.post<void>('/auth/logout/'),
+    onSettled: () => resetSessionCache(queryClient, null),
+  })
+}
+
+export function useUpdateProfile() {
+  return useSetsCurrentUser((input: ProfileInput) => api.patch<CurrentUser>('/auth/me/', input))
+}
+
+type Detail = { detail: string }
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (input: { current_password: string; new_password: string }) =>
+      api.post<Detail>('/auth/password/change/', input),
+  })
+}
+
+export function useResendVerification() {
+  return useMutation({ mutationFn: () => api.post<Detail>('/auth/email/verify/resend/') })
+}
+
+export function useRequestPasswordReset() {
+  return useMutation({
+    mutationFn: (input: { email: string }) => api.post<Detail>('/auth/password/reset/', input),
+  })
+}
+
+export function useConfirmPasswordReset() {
+  return useMutation({
+    mutationFn: (input: { uid: string; token: string; new_password: string }) =>
+      api.post<Detail>('/auth/password/reset/confirm/', input),
+  })
+}
+
+export function useVerifyEmail(token: string) {
+  const queryClient = useQueryClient()
+  return useQuery({
+    queryKey: ['auth', 'verify-email', token],
+    enabled: token.length > 0,
+    staleTime: Infinity,
+    queryFn: async () => {
+      const result = await api.post<Detail>('/auth/email/verify/', { token })
+      await queryClient.invalidateQueries({ queryKey: meKey })
+      return result
+    },
+  })
+}

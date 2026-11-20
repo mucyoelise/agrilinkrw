@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { Badge } from '@/components/ui/badge'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { HealthStatusCard } from '@/features/system/HealthStatusCard'
 import { CURRENCY, DISPLAY_TIME_ZONE, formatRWF } from '@/lib/format'
 
-const PLANNED_MODULES = ['farm', 'livestock', 'marketplace', 'inputs'] as const
+const PLANNED_MODULES = ['records', 'livestock', 'marketplace', 'inputs'] as const
 
 export function HomePage() {
   const { t, i18n } = useTranslation()
@@ -19,6 +21,14 @@ export function HomePage() {
         <p className="text-muted-foreground mt-3 max-w-2xl text-base sm:text-lg">
           {t('home.intro')}
         </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/register" className={buttonVariants({ size: 'lg' })}>
+            {t('home.ctaRegister')}
+          </Link>
+          <Link to="/login" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
+            {t('home.ctaLogin')}
+          </Link>
+        </div>
         <p className="bg-card mt-6 max-w-2xl rounded-md border px-4 py-3 text-sm">
           {t('home.foundationNotice')}
         </p>

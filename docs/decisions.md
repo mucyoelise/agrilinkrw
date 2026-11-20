@@ -3,6 +3,7 @@
 **Status:** Proposed baseline; not stakeholder sign-off.
 
 ## Confirmed from this discussion
+- **Registration (confirmed by the product owner, 2026-11-20):** the platform will eventually support registration with either an email address or a verified phone number. Phase 1 implements **email registration only**, with an optional phone number on the profile. The data model is prepared for future SMS OTP verification, but no phone verification is implemented or simulated (see DEC-12).
 - One **unified** application, not separate applications per stakeholder role.
 - Focus on Rwanda.
 - Uploaded stakeholder scope is primary for functionality; LivestockFarm screenshots are visual references only.
@@ -14,7 +15,7 @@
 | DEC-01 | React/TypeScript/Vite + Django REST Framework + PostgreSQL | Familiar stack; maintainable separation | Proposed |
 | DEC-02 | One user account with multiple roles and farm memberships | Supports buyers who also farm | Proposed |
 | DEC-03 | English UI with Kinyarwanda localization scaffolding in MVP | Rwanda-focused and translatable | Proposed |
-| DEC-04 | Email/password verification initially; phone OTP later | Avoid early external SMS dependency | Proposed |
+| DEC-04 | Email/password verification initially; phone OTP later | Avoid early external SMS dependency | Confirmed (2026-11-20); see DEC-12 |
 | DEC-05 | Marketplace inquiries and offline settlement in MVP | Enables commerce without payments integration | Proposed |
 | DEC-06 | One modular backend, not microservices | Simpler early operations and deployment | Proposed |
 | DEC-07 | Finance recorded with exact decimal values in RWF | Avoid precision errors | Proposed |
@@ -22,17 +23,26 @@
 | DEC-09 | Custom `accounts.User` (subclass of `AbstractUser`, no extra fields) created in Phase 0 | Django cannot safely swap `AUTH_USER_MODEL` after the first migration; login fields stay open for Phase 1 | Implemented (Phase 0) |
 | DEC-10 | Development is same-origin: Vite proxies `/api` to Django; session cookie + CSRF, no CORS | Matches architecture §4 preference; avoids cross-origin cookie complexity | Implemented (Phase 0); revisit at deployment design |
 | DEC-11 | Django 5.2 LTS (not 6.x); PostgreSQL 17 via Docker Compose for local dev; tests run on PostgreSQL | LTS support window through April 2028; no local PostgreSQL install required | Implemented (Phase 0) |
+| DEC-12 | Email is the login identifier (`USERNAME_FIELD`, case-insensitive unique; `username` removed). Optional `phone_number` stored as E.164 `+2507XXXXXXXX`; `phone_verified_at` stays empty until real SMS OTP exists. Only *verified* numbers must be unique, so an unverified claim cannot block the real owner. Changing the number clears verification. | Confirmed registration decision; forward-compatible with phone login | Implemented (Phase 1) |
+| DEC-13 | Profile fields (`first_name`, `last_name`, `phone_number`, `preferred_language`) live on `User`, not a separate `UserProfile` table. Platform roles (`farmer`, `buyer`, `supplier`) are a `UserRole` table, self-selected, and drive navigation only, never private-data access. Platform admin = Django `is_staff`. | One-to-one profile adds joins without benefit; phone is a future login identifier | Implemented (Phase 1); deviates from the conceptual `UserProfile` in database-design.md |
+| DEC-14 | Rwanda locations use an `AdministrativeArea` hierarchy (province > district > sector > cell > village). The 5 provinces and 30 districts are seeded by migration. Sectors, cells and villages are **not** seeded: they must be imported from an authoritative dataset with `manage.py import_rwanda_locations`. Farms require a district; lower levels are optional and validated as a consistent chain. | Avoid shipping location data typed from memory | Implemented (Phase 1); **dataset source pending** (question 9) |
+| DEC-15 | Farm access: non-members always get **404** (no existence leak); members lacking a role get **403**. Owners: everything. Managers: edit the farm, add/remove **workers** only. Workers: read the farm and members, and leave. Only owners change roles or archive. The last owner cannot be demoted, removed or leave (enforced with row locks in a transaction). | Proposed answer to question 8 and the permissions.md open points | Implemented (Phase 1); needs stakeholder confirmation |
+| DEC-16 | Members are added **directly** by email, and only if the person already has an account with a **confirmed** email. There are no invitations or acceptance step yet. Membership, role and farm lifecycle changes are written to the `agrilink.audit` log, not yet to an audit table. | Smallest workable model without an email-invitation workflow | Implemented (Phase 1); invitations and a persistent audit log deferred |
+| DEC-17 | Deleting a farm **archives** it (`archived_at`). Archived farms disappear for all members, but their rows are kept. There is no unarchive UI yet. | Avoid cascading deletion of future financial/health history | Implemented (Phase 1) |
+| DEC-18 | Unverified email addresses may sign in, edit their profile and register farms. A confirmed email is required to be **added to** another person's farm. Opening a password reset link also confirms the email. | Low friction for farmers while protecting membership targeting | Implemented (Phase 1); revisit before the marketplace (Phase 4) |
+| DEC-19 | Transactional email uses Django's email backend. The development default is the **console** backend (emails print in the runserver output); no email provider is configured. Verification links expire after 3 days and reset links after 2 hours. | No gateway in scope (task 01) | Implemented (Phase 1); choose a provider before launch |
+| DEC-20 | Frontend server state uses TanStack Query. Farm switching is URL-based (`/farms/:id`), and the last opened farm is remembered in `localStorage` as a convenience only; the API re-authorizes each request. | Shared cache, loading/error states; no trust in client farm ids | Implemented (Phase 1) |
 
 ## Stakeholder questions (non-blocking for Phase 0)
-1. Must farmers sign up using phone numbers, email, or both?
+1. ~~Must farmers sign up using phone numbers, email, or both?~~ **Answered 2026-11-20:** both eventually; email first (DEC-12).
 2. Is Kinyarwanda required at launch, or can some translations follow?
 3. What identity verification is necessary for a seller or supplier?
 4. Should the first marketplace support inquiry only, negotiation, or checkout?
 5. Which crop categories and livestock species are required at launch?
 6. Are input purchases linked to farm bookkeeping from the start?
 7. Are cooperatives first-class organizations in the first release?
-8. Which roles can edit another farmer's data, and who can invite workers?
-9. Which official partner services and government datasets may be used?
+8. Which roles can edit another farmer's data, and who can invite workers? *Working answer implemented in DEC-15; needs confirmation.*
+9. Which official partner services and government datasets may be used? *Needed for the full sector/cell/village dataset (DEC-14).*
 10. Who owns, stores, and may export/deactivate personal and farm data?
 
 ## Decision process
