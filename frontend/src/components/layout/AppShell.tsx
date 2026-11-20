@@ -1,15 +1,48 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+
+import { Button } from '@/components/ui/button'
+import { useCurrentUser, useLogout } from '@/features/auth/api'
+import { EmailVerificationBanner } from '@/features/auth/EmailVerificationBanner'
+import { FarmSwitcher } from '@/features/farms/FarmSwitcher'
+import { setLastFarmId } from '@/features/farms/lastFarm'
+import { rememberLanguage } from '@/i18n'
+import { cn } from '@/lib/utils'
 
 import { BrandMark } from './BrandMark'
 import { LanguageSwitcher } from './LanguageSwitcher'
 
-/**
- * Application shell. Role-aware navigation and the farm switcher are added in later phases,
- * once the features they link to exist (no decorative placeholder links).
- */
+const navClass = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    'rounded-md px-3 py-2 text-sm font-medium hover:bg-accent',
+    isActive && 'bg-accent text-accent-foreground',
+  )
+
+/** Application shell: brand, role-aware navigation (only for features that exist), farm switcher. */
 export function AppShell() {
   const { t, i18n } = useTranslation()
+  const { data: user } = useCurrentUser()
+  const logout = useLogout()
+  const navigate = useNavigate()
+  const preferred = user?.preferred_language
+
+  // Apply the signed-in user's saved language preference.
+  useEffect(() => {
+    if (preferred && preferred !== i18n.resolvedLanguage) {
+      rememberLanguage(preferred)
+      void i18n.changeLanguage(preferred)
+    }
+  }, [preferred, i18n])
+
+  function onLogout() {
+    logout.mutate(undefined, {
+      onSettled: () => {
+        setLastFarmId(null)
+        navigate('/login', { replace: true })
+      },
+    })
+  }
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -20,9 +53,9 @@ export function AppShell() {
         {t('app.skipToContent')}
       </a>
 
-      <header className="bg-card/80 sticky top-0 z-40 border-b backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-          <Link to="/" className="flex items-center gap-3 rounded-md">
+      <header className="bg-card/90 sticky top-0 z-40 border-b backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+          <Link to="/" className="mr-auto flex items-center gap-3 rounded-md">
             <BrandMark className="size-9 shrink-0" />
             <span className="flex flex-col leading-tight">
               <span className="font-semibold">{t('app.name')}</span>
@@ -31,14 +64,42 @@ export function AppShell() {
               </span>
             </span>
           </Link>
+          {user && <FarmSwitcher />}
           <LanguageSwitcher />
+          {!user && (
+            <Link
+              to="/login"
+              className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+            >
+              {t('nav.signIn')}
+            </Link>
+          )}
         </div>
+        {user && (
+          <nav aria-label={t('nav.label')} className="border-t">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-1 px-2 py-1 sm:px-4">
+              <NavLink to="/farms" className={navClass}>
+                {t('nav.farms')}
+              </NavLink>
+              <NavLink to="/account" className={navClass}>
+                {t('nav.account')}
+              </NavLink>
+              <span className="text-muted-foreground ml-auto hidden truncate text-sm md:inline">
+                {[user.first_name, user.last_name].filter(Boolean).join(' ') || user.email}
+              </span>
+              <Button variant="ghost" size="sm" onClick={onLogout} disabled={logout.isPending}>
+                {t('nav.signOut')}
+              </Button>
+            </div>
+          </nav>
+        )}
         {i18n.resolvedLanguage === 'rw' && (
           <p className="bg-secondary text-secondary-foreground px-4 py-2 text-center text-xs">
             {t('language.rwPending')}
           </p>
         )}
       </header>
+      <EmailVerificationBanner />
 
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Outlet />

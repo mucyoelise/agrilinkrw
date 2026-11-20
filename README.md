@@ -3,15 +3,17 @@
 A unified web platform for crop farmers, livestock farmers, agricultural buyers, and suppliers in Rwanda. Expansion modules include transport/logistics and agricultural community/knowledge, with cooperatives and agricultural experts as future audiences.
 
 ## Status
-**Phase 0 (foundation) is complete.** A runnable React/TypeScript frontend, a Django REST Framework backend, and a PostgreSQL development database are in place, along with a health endpoint, OpenAPI docs, design tokens, and an app shell. **No business features exist yet**: accounts, farms, crops, livestock, finance, and marketplace come in later phases (see `docs/implementation-plan.md`). The technology choices and phase schedule are still recommendations pending stakeholder confirmation (`docs/decisions.md`).
+**Phase 1 (authentication and farm registration) is implemented, pending review.** Users can register with email, confirm their email, sign in and out, reset their password, manage their profile and platform roles, register crop/livestock/mixed farms with Rwanda locations, manage owner/manager/worker memberships, and switch between farms. Crop and livestock records, dashboards, finance and the marketplace come in later phases (see `docs/implementation-plan.md`). The technology choices and phase schedule are still recommendations pending stakeholder confirmation (`docs/decisions.md`).
 
 ## Directory layout
 ```text
 .
 ├── backend/                  Django + DRF API (modular monolith)
 │   ├── config/               settings (env-driven), root URLs, WSGI/ASGI
-│   ├── apps/core/            platform plumbing: health endpoint
-│   ├── apps/accounts/        custom User model only (features arrive in Phase 1)
+│   ├── apps/core/            platform plumbing: health endpoint, pagination, JSON 404
+│   ├── apps/accounts/        email login, profile, roles, verification, password reset
+│   ├── apps/locations/       Rwanda administrative areas + CSV import command
+│   ├── apps/farms/           farms, memberships, farm-scoped access rules (access.py)
 │   ├── requirements.txt      pinned runtime deps
 │   ├── requirements-dev.txt  + pytest, pytest-django, ruff
 │   ├── pyproject.toml        ruff + pytest configuration
@@ -19,7 +21,7 @@ A unified web platform for crop farmers, livestock farmers, agricultural buyers,
 ├── frontend/                 React + TypeScript + Vite
 │   ├── src/components/ui/    shadcn/ui-compatible primitives (Button, Card, Badge)
 │   ├── src/components/layout app shell, brand mark, language switcher
-│   ├── src/features/         feature modules (mirror backend domains); system/ health card
+│   ├── src/features/         feature modules: auth/, account/, farms/, system/
 │   ├── src/i18n/             i18next setup, en.json, rw.json (pending native review)
 │   ├── src/lib/              API client (session + CSRF), RWF/Kigali formatters, cn()
 │   ├── src/pages/            route pages
@@ -71,7 +73,19 @@ cd frontend && npm run dev
 - Health: http://localhost:5173/api/v1/health/ (or directly at :8000)
 - OpenAPI schema: http://127.0.0.1:8000/api/v1/schema/
 - Swagger UI: http://127.0.0.1:8000/api/v1/docs/ (loads Swagger UI assets from a CDN)
-- Django admin: http://127.0.0.1:8000/admin/ (create a user with `.venv/bin/python manage.py createsuperuser`)
+- Django admin: http://127.0.0.1:8000/admin/ (create an admin with `.venv/bin/python manage.py createsuperuser`; it asks for an email address)
+
+### Emails in development
+No email provider is configured. Verification and password-reset emails are **printed in the Django runserver terminal**. Copy the `http://localhost:5173/verify-email?token=…` or `/reset-password?uid=…&token=…` link from there into the browser. Set the `DJANGO_EMAIL_*` variables in `backend/.env` to use a real SMTP server.
+
+### Rwanda locations
+Migrations seed the 5 provinces and 30 districts. Sectors, cells and villages must be imported from an authoritative CSV (one row per village):
+```bash
+# header: province,district,sector,cell,village[,sector_code,cell_code,village_code]
+.venv/bin/python manage.py import_rwanda_locations path/to/villages.csv --dry-run
+.venv/bin/python manage.py import_rwanda_locations path/to/villages.csv
+```
+Province and district names must match the seeded names. The import is idempotent and rolls back completely on any error.
 
 Stop the database with `docker compose stop db`. Data lives in the `agrilink_pgdata` Docker volume. `docker compose down -v` **deletes** that volume.
 
@@ -97,14 +111,15 @@ Frontend (run from `frontend/`):
 | Everything above | `npm run check` |
 
 ## Key conventions (Phase 0)
-- API base path `/api/v1/`. DRF requires authentication by default; public endpoints opt out explicitly (only `/health/` today).
+- API base path `/api/v1/`. DRF requires authentication by default; public endpoints opt out explicitly (health, schema/docs, and the sign-in/registration/reset/verification endpoints). Endpoint list: `docs/api-contract.md`.
+- Farm-private endpoints resolve access only through `apps/farms/access.py`. Non-members get 404 and members without the required role get 403 (`docs/permissions.md`).
 - Session-cookie authentication with CSRF. In development the Vite proxy keeps the browser on one origin, so no CORS is configured.
 - PostgreSQL only, including tests. Timestamps are stored timezone-aware and displayed in `Africa/Kigali`. Currency is RWF, held as exact decimals and sent as decimal strings.
 - English UI with Kinyarwanda (`rw`) scaffolding. Kinyarwanda strings must be written or reviewed by native speakers; untranslated keys fall back to English.
 - Secrets come only from environment variables. `.env` files are git-ignored, and `DJANGO_SECRET_KEY` is required whenever `DJANGO_DEBUG=false`.
 
 ## Working with Claude Code
-Claude Code reads the root `CLAUDE.md`. Work one phase at a time using `tasks/phase-XX-*.md`. The next phase is `tasks/phase-01-auth-farms.md`. After each phase, review the diffs, run the checks above, record results in `docs/progress.md`, and commit before you start the next phase.
+Claude Code reads the root `CLAUDE.md`. Work one phase at a time using `tasks/phase-XX-*.md`. The next phase is `tasks/phase-02-dashboard.md` (after Phase 1 review). After each phase, review the diffs, run the checks above, record results in `docs/progress.md`, and commit before you start the next phase.
 
 ## Sources and design references
 - Original stakeholder scope: `docs/source/Livestock_and_Agriculture_Management_System.docx`.

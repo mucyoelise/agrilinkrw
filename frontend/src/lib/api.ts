@@ -1,6 +1,6 @@
 /**
- * Minimal same-origin API client. Session cookies are sent automatically; unsafe methods
- * include Django's CSRF token. Feature modules build on this in later phases.
+ * Same-origin API client. Session cookies are sent automatically; unsafe methods include
+ * Django's CSRF token (fetched once from /auth/csrf/ when the cookie is missing).
  */
 export const API_BASE = '/api/v1'
 
@@ -16,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-function readCookie(name: string): string | undefined {
+export function readCookie(name: string): string | undefined {
   return document.cookie
     .split('; ')
     .find((part) => part.startsWith(`${name}=`))
@@ -25,13 +25,22 @@ function readCookie(name: string): string | undefined {
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 
+async function ensureCsrfToken(): Promise<string | undefined> {
+  let token = readCookie('csrftoken')
+  if (!token) {
+    await fetch(`${API_BASE}/auth/csrf/`, { credentials: 'same-origin' })
+    token = readCookie('csrftoken')
+  }
+  return token ? decodeURIComponent(token) : undefined
+}
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = (init.method ?? 'GET').toUpperCase()
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
   if (!SAFE_METHODS.has(method)) {
-    const csrf = readCookie('csrftoken')
-    if (csrf) headers.set('X-CSRFToken', decodeURIComponent(csrf))
+    const csrf = await ensureCsrfToken()
+    if (csrf) headers.set('X-CSRFToken', csrf)
   }
 
   const response = await fetch(`${API_BASE}${path}`, {
@@ -41,8 +50,33 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     credentials: 'same-origin',
   })
 
+  if (response.status === 204) return undefined as T
   const isJson = response.headers.get('content-type')?.includes('application/json')
   const body: unknown = isJson ? await response.json() : await response.text()
   if (!response.ok) throw new ApiError(response.status, body)
   return body as T
+}
+
+function withJson(method: string, body?: unknown): RequestInit {
+  return body === undefined
+    ? { method }
+    : { method, body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } }
+}
+
+export const api = {
+  get: <T>(path: string) => apiFetch<T>(path),
+  post: <T>(path: string, body?: unknown) => apiFetch<T>(path, withJson('POST', body)),
+  patch: <T>(path: string, body: unknown) => apiFetch<T>(path, withJson('PATCH', body)),
+  delete: (path: string) => apiFetch<void>(path, { method: 'DELETE' }),
+}
+
+export type Paginated<T> = {
+  count: number
+  next: string | null
+  previous: string | null
+  results: T[]
+}
+
+export function isApiError(error: unknown, ...statuses: number[]): error is ApiError {
+  return error instanceof ApiError && (statuses.length === 0 || statuses.includes(error.status))
 }

@@ -13,10 +13,10 @@
   "home": {
     "title": "Welcome to AgriLink Rwanda",
     "intro": "One place for crop farmers, livestock farmers, buyers and suppliers in Rwanda to keep records and connect.",
-    "foundationNotice": "This is the project foundation (Phase 0). Accounts, farms, crop and livestock records, and the marketplace are not built yet.",
+    "foundationNotice": "Accounts and farm registration are available. Crop and livestock records, finance and the marketplace are not built yet.",
     "plannedTitle": "Planned modules",
     "planned": {
-      "farm": "Farm management",
+      "records": "Crop & field records",
       "livestock": "Livestock management",
       "marketplace": "Agricultural marketplace",
       "inputs": "Inputs & services"
@@ -25,7 +25,9 @@
     "conventionsTitle": "Platform conventions",
     "currency": "Currency",
     "timezone": "Display time zone",
-    "currencyExample": "Example amount"
+    "currencyExample": "Example amount",
+    "ctaRegister": "Create an account",
+    "ctaLogin": "Sign in"
   },
   "health": {
     "title": "System status",
@@ -52,5 +54,241 @@
   },
   "footer": {
     "notice": "Development build. No live payments, SMS or real user data."
+  },
+  "common": {
+    "loading": "Loading…",
+    "optional": "optional",
+    "saving": "Saving…",
+    "sending": "Sending…",
+    "saveChanges": "Save changes",
+    "retry": "Try again",
+    "continue": "Continue"
+  },
+  "nav": {
+    "label": "Main",
+    "farms": "My farms",
+    "account": "Account",
+    "signIn": "Sign in",
+    "signOut": "Sign out"
+  },
+  "fields": {
+    "email": "Email address",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "newPassword": "New password",
+    "currentPassword": "Current password",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Mobile phone number",
+    "phoneHint": "Rwandan mobile number. It is not verified yet; SMS verification will come later.",
+    "passwordHint": "At least 8 characters. Avoid common passwords or ones similar to your name or email."
+  },
+  "errors": {
+    "network": "We could not reach the server. Check your connection and try again.",
+    "throttled": "Too many attempts. Please wait a minute and try again.",
+    "server": "Something went wrong on our side. Please try again later.",
+    "forbidden": "You do not have permission to do this.",
+    "unexpected": "Something went wrong. Please check the form and try again.",
+    "passwordMismatch": "The passwords do not match.",
+    "required": "This field is required.",
+    "loadFailed": "Could not load this information."
+  },
+  "roles": {
+    "legend": "How will you use AgriLink?",
+    "hint": "Choose all that apply. You can change this later.",
+    "farmer": {
+      "label": "Farmer",
+      "hint": "Manage crop or livestock farms"
+    },
+    "buyer": {
+      "label": "Buyer",
+      "hint": "Find agricultural products"
+    },
+    "supplier": {
+      "label": "Supplier",
+      "hint": "Offer inputs and services"
+    }
+  },
+  "auth": {
+    "backToLogin": "Back to sign in",
+    "login": {
+      "title": "Sign in",
+      "description": "Welcome back. Sign in with your email address.",
+      "submit": "Sign in",
+      "pending": "Signing in…",
+      "forgot": "Forgot your password?",
+      "noAccount": "New to AgriLink?",
+      "createAccount": "Create an account"
+    },
+    "register": {
+      "title": "Create your account",
+      "description": "Register with your email address. It takes a minute.",
+      "submit": "Create account",
+      "pending": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "description": "Enter your email address and we will send you a link to choose a new password.",
+      "submit": "Send reset link",
+      "sent": "If an account exists for this email, we have sent a reset link. The link expires in 2 hours."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "description": "Enter a new password for your account.",
+      "submit": "Set new password",
+      "done": "Your password has been reset. You can now sign in.",
+      "invalidLink": "This reset link is incomplete. Please request a new one.",
+      "requestNew": "Request a new link"
+    },
+    "verify": {
+      "title": "Confirm your email",
+      "checking": "Confirming your email address…",
+      "done": "Thank you! Your email address is confirmed.",
+      "missingToken": "This verification link is incomplete.",
+      "resendHint": "Sign in to request a new link."
+    },
+    "banner": {
+      "unverified": "Please confirm your email address ({{email}}) using the link we sent you.",
+      "resend": "Resend email",
+      "sent": "Verification email sent."
+    }
+  },
+  "welcome": {
+    "title": "Welcome, {{name}}",
+    "intro": "A few steps to get you started.",
+    "done": "Done",
+    "todo": "To do",
+    "nonFarmer": "Marketplace features for buyers and suppliers are planned for a later release.",
+    "steps": {
+      "email": {
+        "title": "Confirm your email address",
+        "done": "Your email address is confirmed.",
+        "todo": "Open the link we sent to {{email}}."
+      },
+      "roles": {
+        "title": "Choose how you use AgriLink",
+        "todo": "No role selected yet.",
+        "action": "Edit roles"
+      },
+      "farm": {
+        "title": "Register your first farm",
+        "action": "Register a farm",
+        "done": "View your farms"
+      }
+    }
+  },
+  "account": {
+    "title": "Account",
+    "profile": "Profile",
+    "saved": "Your profile has been saved.",
+    "verified": "Confirmed",
+    "unverified": "Not confirmed",
+    "emailReadonly": "Changing your email address is not available yet.",
+    "phoneUnverified": "Optional. Phone verification by SMS is not available yet, so this number is shown as unverified.",
+    "language": "Preferred language",
+    "password": {
+      "title": "Change password",
+      "description": "Other devices will be signed out after you change your password.",
+      "submit": "Change password",
+      "done": "Your password has been changed."
+    }
+  },
+  "farmTypes": {
+    "crop": {
+      "label": "Crop farm",
+      "hint": "Fields and planting"
+    },
+    "livestock": {
+      "label": "Livestock farm",
+      "hint": "Animals and flocks"
+    },
+    "mixed": {
+      "label": "Crops and livestock",
+      "hint": "Both on one farm"
+    }
+  },
+  "farmRoles": {
+    "owner": "Owner",
+    "manager": "Manager",
+    "worker": "Worker"
+  },
+  "location": {
+    "province": "Province",
+    "district": "District",
+    "sector": "Sector",
+    "cell": "Cell",
+    "village": "Village",
+    "choose": "Choose a {{level}}"
+  },
+  "farms": {
+    "title": "My farms",
+    "add": "Register a farm",
+    "loading": "Loading your farms…",
+    "notFound": "This farm was not found, or you do not have access to it.",
+    "backToList": "Back to my farms",
+    "empty": {
+      "title": "You have no farms yet",
+      "body": "Register a farm to start keeping records. If someone added you to their farm, it will appear here.",
+      "cta": "Register your first farm"
+    },
+    "switcher": {
+      "label": "Switch farm",
+      "all": "All farms"
+    },
+    "create": {
+      "title": "Register a farm",
+      "firstTitle": "Register your first farm",
+      "description": "You will be the owner of this farm and can add managers and workers.",
+      "submit": "Register farm"
+    },
+    "edit": {
+      "title": "Edit {{name}}",
+      "forbidden": "Only owners and managers can edit this farm."
+    },
+    "form": {
+      "name": "Farm name",
+      "type": "Farm type",
+      "chooseType": "Choose a farm type.",
+      "location": "Location",
+      "locationHint": "Province and district are required. Sector, cell and village appear when location data is available.",
+      "locationDetails": "Directions or landmark",
+      "locationDetailsHint": "For example: near the health centre.",
+      "area": "Farm size (hectares)",
+      "areaHint": "Approximate total size. 1 hectare = 100 ares.",
+      "areaPositive": "Enter a size greater than zero.",
+      "description": "Description"
+    },
+    "detail": {
+      "edit": "Edit farm",
+      "profile": "Farm profile",
+      "yourRole": "Your role: {{role}}",
+      "hectares": "{{value}} ha",
+      "recordsNotice": "Fields, crops, animals and finances will be added to farms in upcoming releases."
+    },
+    "archive": {
+      "title": "Archive farm",
+      "body": "Archiving hides the farm for all members. Its records are kept and are not deleted.",
+      "submit": "Archive farm",
+      "confirm": "Archive {{name}}? It will disappear for all members."
+    }
+  },
+  "members": {
+    "title": "Members",
+    "description": "People who can access this farm and their roles.",
+    "you": "you",
+    "role": "Role",
+    "roleFor": "Role for {{name}}",
+    "leave": "Leave",
+    "remove": "Remove",
+    "confirmLeave": "Leave {{farm}}? You will lose access to it.",
+    "confirmRemove": "Remove {{name}} from this farm?",
+    "add": {
+      "title": "Add a member",
+      "hint": "The person needs an AgriLink account with a confirmed email address.",
+      "submit": "Add member",
+      "done": "Member added."
+    }
   }
 }

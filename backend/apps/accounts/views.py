@@ -1,0 +1,231 @@
+from django.contrib.auth import (
+    authenticate,
+    login,
+    logout,
+    password_validation,
+    update_session_auth_hash,
+)
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils import timezone
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers, status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle, UserRateThrottle
+from rest_framework.views import APIView
+
+from apps.accounts import emails
+from apps.accounts.models import User
+from apps.accounts.serializers import (
+    CurrentUserSerializer,
+    DetailSerializer,
+    EmailVerifySerializer,
+    LoginSerializer,
+    PasswordChangeSerializer,
+    PasswordResetConfirmSerializer,
+    PasswordResetRequestSerializer,
+    RegisterSerializer,
+)
+from apps.accounts.tokens import decode_uid, password_reset_tokens, read_email_verification_token
+
+AUTH_THROTTLES = [AnonRateThrottle, UserRateThrottle, ScopedRateThrottle]
+
+
+def _detail(message: str, code: int = status.HTTP_200_OK) -> Response:
+    return Response({"detail": message}, status=code)
+
+
+class CsrfView(APIView):
+    """Sets the ``csrftoken`` cookie so the SPA can send ``X-CSRFToken`` on unsafe requests."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(summary="Issue CSRF cookie", responses=DetailSerializer)
+    @method_decorator(ensure_csrf_cookie)
+    def get(self, request: Request) -> Response:
+        return _detail("CSRF cookie set.")
+
+
+# Anonymous POSTs are CSRF-exempt in DRF by default; protect login/registration explicitly
+# to prevent login-CSRF (attacker signing a victim into the attacker's account).
+@method_decorator(csrf_protect, name="dispatch")
+class RegisterView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = AUTH_THROTTLES
+    throttle_scope = "auth"
+
+    @extend_schema(
+        summary="Register with email", request=RegisterSerializer, responses=CurrentUserSerializer
+    )
+    def post(self, request: Request) -> Response:
+        serializer = RegisterSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        emails.send_verification_email(user)
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        return Response(CurrentUserSerializer(user).data, status=status.HTTP_201_CREATED)
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class LoginView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = AUTH_THROTTLES
+    throttle_scope = "auth"
+
+    @extend_schema(summary="Sign in", request=LoginSerializer, responses=CurrentUserSerializer)
+    def post(self, request: Request) -> Response:
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = authenticate(
+            request,
+            username=serializer.validated_data["email"].strip().lower(),
+            password=serializer.validated_data["password"],
+        )
+        if user is None:
+            return _detail("Invalid email or password.", status.HTTP_400_BAD_REQUEST)
+        login(request, user)
+        return Response(CurrentUserSerializer(user).data)
+
+
+class LogoutView(APIView):
+    permission_classes = [AllowAny]
+
+    @extend_schema(summary="Sign out", request=None, responses={204: None})
+    def post(self, request: Request) -> Response:
+        logout(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class MeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(summary="Current user profile", responses=CurrentUserSerializer)
+    def get(self, request: Request) -> Response:
+        return Response(CurrentUserSerializer(request.user).data)
+
+    @extend_schema(
+        summary="Update current user profile",
+        request=CurrentUserSerializer,
+        responses=CurrentUserSerializer,
+    )
+    def patch(self, request: Request) -> Response:
+        serializer = CurrentUserSerializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        return Response(CurrentUserSerializer(user).data)
+
+
+class PasswordChangeView(APIView):
+    permission_classes = [IsAuthenticated]
+    throttle_classes = AUTH_THROTTLES
+    throttle_scope = "auth"
+
+    @extend_schema(
+        summary="Change password", request=PasswordChangeSerializer, responses=DetailSerializer
+    )
+    def post(self, request: Request) -> Response:
+        serializer = PasswordChangeSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        request.user.set_password(serializer.validated_data["new_password"])
+        request.user.save(update_fields=["password"])
+        # Keep this session; other sessions are invalidated by the new password hash.
+        update_session_auth_hash(request, request.user)
+        return _detail("Password changed.")
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class PasswordResetRequestView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = AUTH_THROTTLES
+    throttle_scope = "auth"
+
+    @extend_schema(
+        summary="Request a password reset email",
+        request=PasswordResetRequestSerializer,
+        responses=DetailSerializer,
+    )
+    def post(self, request: Request) -> Response:
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"].strip().lower()
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
+        if user is not None and user.has_usable_password():
+            emails.send_password_reset_email(user)
+        # Same response whether or not the account exists (no account enumeration).
+        return _detail("If an account exists for this email, a reset link has been sent.")
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class PasswordResetConfirmView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = AUTH_THROTTLES
+    throttle_scope = "auth"
+
+    @extend_schema(
+        summary="Set a new password from a reset link",
+        request=PasswordResetConfirmSerializer,
+        responses=DetailSerializer,
+    )
+    def post(self, request: Request) -> Response:
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        uid = decode_uid(data["uid"])
+        user = (
+            User.objects.filter(pk=uid, is_active=True).first() if uid and uid.isdigit() else None
+        )
+        if user is None or not password_reset_tokens.check_token(user, data["token"]):
+            return _detail(
+                "This reset link is invalid or has expired.", status.HTTP_400_BAD_REQUEST
+            )
+        try:
+            password_validation.validate_password(data["new_password"], user=user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"new_password": exc.messages}) from exc
+        user.set_password(data["new_password"])
+        fields = ["password"]
+        if user.email_verified_at is None:
+            # Opening the emailed link proves control of the address.
+            user.email_verified_at = timezone.now()
+            fields.append("email_verified_at")
+        user.save(update_fields=fields)
+        return _detail("Your password has been reset. You can now sign in.")
+
+
+class EmailVerifyView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = AUTH_THROTTLES
+    throttle_scope = "auth"
+
+    @extend_schema(
+        summary="Confirm email address", request=EmailVerifySerializer, responses=DetailSerializer
+    )
+    def post(self, request: Request) -> Response:
+        serializer = EmailVerifySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = read_email_verification_token(serializer.validated_data["token"])
+        user = User.objects.filter(pk=data["uid"], is_active=True).first() if data else None
+        if user is None or user.email.lower() != str(data["email"]).lower():
+            return _detail(
+                "This verification link is invalid or has expired.", status.HTTP_400_BAD_REQUEST
+            )
+        if user.email_verified_at is None:
+            user.email_verified_at = timezone.now()
+            user.save(update_fields=["email_verified_at"])
+        return _detail("Your email address is confirmed.")
+
+
+class EmailVerifyResendView(APIView):
+    permission_classes = [IsAuthenticated]
+    throttle_classes = AUTH_THROTTLES
+    throttle_scope = "auth"
+
+    @extend_schema(summary="Resend verification email", request=None, responses=DetailSerializer)
+    def post(self, request: Request) -> Response:
+        if request.user.is_email_verified:
+            return _detail("Your email address is already confirmed.")
+        emails.send_verification_email(request.user)
+        return _detail("Verification email sent.")

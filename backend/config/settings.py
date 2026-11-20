@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     # Project domain apps (add new business modules here, one per bounded context)
     "apps.core",
     "apps.accounts",
+    "apps.locations",
+    "apps.farms",
 ]
 
 MIDDLEWARE = [
@@ -99,6 +101,25 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+# Password reset links expire after 2 hours (email verification uses its own 3-day signer).
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
+
+# --- Email ---------------------------------------------------------------------------------
+# Development default prints emails to the console; no email gateway is configured (Phase 1).
+EMAIL_BACKEND = env(
+    "DJANGO_EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_HOST = env("DJANGO_EMAIL_HOST", default="localhost")
+EMAIL_PORT = int(env("DJANGO_EMAIL_PORT", default="25"))
+EMAIL_HOST_USER = env("DJANGO_EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("DJANGO_EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env_bool("DJANGO_EMAIL_USE_TLS", default=False)
+DEFAULT_FROM_EMAIL = env(
+    "DJANGO_DEFAULT_FROM_EMAIL", default="AgriLink Rwanda <no-reply@localhost>"
+)
+# Base URL of the web app, used to build links in emails.
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
+
 # --- Internationalisation -----------------------------------------------------------------
 LANGUAGE_CODE = "en"
 LANGUAGES = [
@@ -144,7 +165,7 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"]
     + (["rest_framework.renderers.BrowsableAPIRenderer"] if DEBUG else []),
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.DefaultPagination",
     "PAGE_SIZE": 20,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.NamespaceVersioning",
@@ -154,14 +175,14 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min"},
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "auth": "10/min"},
 }
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "AgriLink Rwanda API",
     "DESCRIPTION": (
         "Agriculture & Livestock Management System for Rwanda. "
-        "Phase 0 foundation: only the health endpoint is implemented."
+        "Phase 1: authentication, profiles, farms, memberships and Rwanda locations."
     ),
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -174,4 +195,6 @@ LOGGING = {
     "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "INFO"},
+    # Membership/role changes and farm lifecycle events (full audit table deferred, see DEC-16).
+    "loggers": {"agrilink.audit": {"handlers": ["console"], "level": "INFO", "propagate": False}},
 }

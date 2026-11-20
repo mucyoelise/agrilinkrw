@@ -40,7 +40,27 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | `/api/v1/health/` | Public | `{status: ok\|degraded, database: ok\|unavailable, version, time}`. HTTP 503 when the database is unavailable |
-| GET | `/api/v1/schema/` | Public | OpenAPI 3 schema |
-| GET | `/api/v1/docs/` | Public | Swagger UI |
+| GET | `/api/v1/schema/`, `/api/v1/docs/` | Public | OpenAPI 3 schema / Swagger UI |
+| GET | `/auth/csrf/` | Public | Sets the `csrftoken` cookie |
+| POST | `/auth/register/` | Public, CSRF, `auth` throttle | Email, password, first/last name, optional phone, language, roles. Creates the user, sends the verification email, starts a session. 201 + profile |
+| POST | `/auth/login/` | Public, CSRF, `auth` throttle | 200 + profile. Generic `{"detail": "Invalid email or password."}` on failure |
+| POST | `/auth/logout/` | Session | 204 |
+| GET / PATCH | `/auth/me/` | Session | Own profile. Email is read-only; `roles` replaces the set; changing `phone_number` clears its verification |
+| POST | `/auth/password/change/` | Session, `auth` throttle | `current_password`, `new_password`. Keeps the current session; other sessions are invalidated |
+| POST | `/auth/password/reset/` | Public, CSRF, `auth` throttle | Always 200 with the same message (no account enumeration) |
+| POST | `/auth/password/reset/confirm/` | Public, CSRF, `auth` throttle | `uid`, `token`, `new_password`. Single use, 2-hour expiry; also confirms the email |
+| POST | `/auth/email/verify/` | Public, `auth` throttle | `token` (3-day expiry, bound to the address). Idempotent |
+| POST | `/auth/email/verify/resend/` | Session, `auth` throttle | Re-sends the verification email |
+| GET | `/locations/?level=province` or `?parent=<id>` | Session | `[{id, name, level, parent, has_children}]`; one of the filters is required |
+| GET / POST | `/farms/` | Session | My farms (paginated; `page_size` ≤ 100), each with `my_role` and `member_count`. POST creates a farm and makes the creator its owner |
+| GET / PATCH / DELETE | `/farms/{id}/` | Member / owner+manager / owner | DELETE archives (204). Non-members get 404 |
+| GET / POST | `/farms/{id}/members/` | Member / owner+manager | POST `{email, role}` adds an existing user with a confirmed email |
+| PATCH / DELETE | `/farms/{id}/members/{membership_id}/` | Owner / per DEC-15 | Change role / remove or leave. Last-owner safeguard returns 400 |
 
-**Still to define (Phase 1):** stable validation/error response shape (JSON 404/403 bodies), login rate limits, and the CSRF bootstrap endpoint for the SPA.
+Paths above are relative to `/api/v1`. The authoritative contract is the generated schema at `/api/v1/schema/`.
+
+### Error shape (stable from Phase 1)
+- Field validation: HTTP 400 `{"<field>": ["message", ...]}`. Cross-field or general errors use `{"detail": "message"}`.
+- 401/403: `{"detail": "..."}`. Signed-out requests to session endpoints return **403** (DRF session authentication has no `WWW-Authenticate` challenge).
+- 404: `{"detail": "Not found."}`, also for unknown `/api/` paths when `DEBUG` is off.
+- 429: `{"detail": "Request was throttled..."}` (`auth` scope: 10/min per client).
