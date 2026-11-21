@@ -33,6 +33,7 @@ import {
   type ArrivalType,
   type Sex,
 } from './api'
+import { CareSection } from './CareSection'
 import { MovementForm, MovementHistory } from './movements'
 
 function useAnimalFromRoute() {
@@ -451,6 +452,13 @@ function AnimalDetail({ animal }: { animal: Animal }) {
           )}
         </CardContent>
       </Card>
+
+      <CareSection
+        target={{ kind: 'animal', id: animal.id }}
+        animal={animal}
+        minDate={animal.arrival?.date}
+        maxDate={animal.departure?.date}
+      />
     </div>
   )
 }

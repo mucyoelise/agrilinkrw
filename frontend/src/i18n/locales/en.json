@@ -496,7 +496,7 @@
       "noCycle": "Not for a specific planting cycle"
     },
     "linked": {
-      "locked": "This entry was added automatically from a crop input or a livestock purchase or sale. Change or remove it there instead.",
+      "locked": "This entry was added automatically from a crop input, a livestock purchase or sale, or an animal care record. Change or remove it there instead.",
       "open": "Open {{label}}"
     },
     "sources": {
@@ -523,11 +523,12 @@
       "growing_one": "{{count}} crop growing",
       "growing_other": "{{count}} crops growing",
       "animals": "Animals",
-      "noAnimals": "None registered yet"
+      "noAnimals": "None registered yet",
+      "produced": "{{product}} {{value}} (7 days)"
     },
     "overdue": {
       "title": "Needs attention",
-      "description": "Planned tasks whose date has passed.",
+      "description": "Tasks and animal care whose date has passed.",
       "was": "Planned for {{date}}"
     },
     "week": {
@@ -851,6 +852,135 @@
       "removeNamed": "Remove {{type}} of {{date}}",
       "removeConfirm": "Remove this movement? Counts are recalculated.",
       "removeConfirmPrice": "Remove this movement? Counts are recalculated and its Finance entry is voided (kept as a record)."
+    }
+  },
+  "careUnits": {
+    "kg_one": "{{value}} kg",
+    "kg_other": "{{value}} kg",
+    "kg_label": "kg",
+    "bag_one": "{{value}} bag",
+    "bag_other": "{{value}} bags",
+    "bag_label": "bags",
+    "litre_one": "{{value}} litre",
+    "litre_other": "{{value}} litres",
+    "litre_label": "litres",
+    "bale_one": "{{value}} bale",
+    "bale_other": "{{value}} bales",
+    "bale_label": "bales",
+    "bundle_one": "{{value}} bundle",
+    "bundle_other": "{{value}} bundles",
+    "bundle_label": "bundles",
+    "egg_one": "{{value}} egg",
+    "egg_other": "{{value}} eggs",
+    "egg_label": "eggs",
+    "tray_one": "{{value}} tray",
+    "tray_other": "{{value}} trays",
+    "tray_label": "trays (30 eggs)"
+  },
+  "healthKinds": {
+    "vaccination": "Vaccination",
+    "deworming": "Deworming",
+    "treatment": "Treatment",
+    "illness": "Illness or symptoms",
+    "injury": "Injury",
+    "checkup": "Check-up",
+    "other": "Other"
+  },
+  "products": {
+    "milk": "Milk",
+    "eggs": "Eggs",
+    "meat": "Meat",
+    "manure": "Manure",
+    "other": "Other"
+  },
+  "breedingMethods": {
+    "natural": "Natural mating",
+    "ai": "Artificial insemination"
+  },
+  "breedingOutcomes": {
+    "pending": "Waiting",
+    "born": "Gave birth",
+    "not_pregnant": "Not pregnant",
+    "lost": "Pregnancy lost"
+  },
+  "care": {
+    "title": "Care records",
+    "description": "Health, feeding and production. Costs are added to Finance automatically.",
+    "tabs": {
+      "health": "Health",
+      "feeding": "Feeding",
+      "production": "Production",
+      "breeding": "Breeding"
+    },
+    "totals": {
+      "title": "Last 30 days",
+      "production": "Production",
+      "feed": "Feed given",
+      "costs": "Recorded care costs",
+      "costsValue": "Feed {{feed}} · Health {{health}}"
+    },
+    "deleteNamed": "Delete record of {{date}}",
+    "deleteConfirm": "Delete this record?",
+    "deleteConfirmCost": "Delete this record? Its Finance entry will be voided (kept as a record, no longer counted).",
+    "save": "Save",
+    "fields": {
+      "date": "Date",
+      "cost": "Cost (RWF)",
+      "quantity": "Quantity",
+      "unit": "Unit"
+    },
+    "health": {
+      "add": "Record a health event",
+      "kind": "Type",
+      "title": "Vaccine, medicine or condition",
+      "titleHint": "For example: Lumpy skin vaccine, or Ivermectin.",
+      "nextDueLabel": "Next due",
+      "nextDueHint": "A reminder appears as the date approaches.",
+      "givenBy": "Given or seen by",
+      "costHint": "Added to Finance as a veterinary expense.",
+      "empty": "No health records yet.",
+      "nextDue": "next due {{date}}",
+      "resolved": "Done",
+      "dueAfter": "The next due date must be after this record's date."
+    },
+    "feeding": {
+      "add": "Record feeding",
+      "feed": "Feed",
+      "feedHint": "For example: Layers mash, or Napier grass.",
+      "costHint": "Added to Finance as a feed expense.",
+      "empty": "No feeding recorded yet."
+    },
+    "production": {
+      "add": "Record production",
+      "product": "Product",
+      "empty": "No production recorded yet."
+    },
+    "breeding": {
+      "add": "Record mating or insemination",
+      "method": "Method",
+      "sire": "Sire on this farm",
+      "noSire": "Not on this farm / unknown",
+      "sireDetails": "Sire or semen details",
+      "sireDetailsHint": "For example: bull name or semen code.",
+      "expectedLabel": "Expected birth",
+      "expectedHint": "Leave empty to use the species' usual pregnancy length.",
+      "expectedAfter": "The expected birth must be after the mating date.",
+      "empty": "No breeding recorded yet.",
+      "expected": "Expected birth {{date}}",
+      "offspring_one": "{{count}} young",
+      "offspring_other": "{{count}} young",
+      "recordOutcome": "Record the outcome",
+      "outcome": "Outcome",
+      "outcomeDate": "Outcome date",
+      "offspringLabel": "Number born",
+      "saveOutcome": "Save outcome"
+    },
+    "reminders": {
+      "title": "Upcoming care",
+      "overdue": "Overdue",
+      "dismiss": "Dismiss",
+      "dismissNamed": "Dismiss {{title}} for {{target}}",
+      "expectedBirth": "Expected birth"
     }
   }
 }

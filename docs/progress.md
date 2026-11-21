@@ -288,3 +288,61 @@ For each phase add: date, Git commit, work completed, migrations, tests executed
 - **Local dev data:** the E2E/UI runs left "E2E Livestock Farm …" (with a goat added on each UI run) and "E2E Outsider Livestock …".
 
 **Next step:** after review/merge of 3b, **Phase 3c — animal care and reminders**: health events, vaccinations with next-due dates, feeding (quantity and cost → Finance), breeding and births, production (milk, eggs), and an upcoming-care list on the dashboard and calendar.
+
+### Phase 3c — Animal care and reminders (2026-11-21)
+**Git commit:** "Phase 3c: animal care and reminders" on branch `phase-3c-care`, pushed with the user's approval and opened as a pull request against `main` for review (not merged). This completes Phase 3.
+
+**Decisions applied:** care permissions (DEC-30), the care model (DEC-31), and reminders derived from saved due dates (DEC-32). Health and feed costs post to Finance as in DEC-25.
+
+**Work completed (backend)**
+- **`livestock` migration `0003_animal_care`:**
+  - `HealthRecord`: kinds include vaccination; optional next due date and cost.
+  - `FeedingRecord`: quantity, unit and cost.
+  - `ProductionRecord`: units fixed per product.
+  - `BreedingRecord`: female animals only; sire, expected birth, outcome.
+  - All share a `CareRecord` base with "exactly one of animal/batch" constraints.
+- **`0004_seed_gestation`:** typical gestation lengths for 5 catalog species.
+- **`livestock/care.py`:**
+  - a record's date must fall while the animal/batch was on the farm
+  - costs → one linked Finance entry (veterinary/feed) through the shared `sync_linked_entry`, which the movement prices now also use
+  - reminders derived per request; a follow-up resolves earlier ones automatically, and any member can dismiss one
+  - care totals per unit (never mixed) and costs for owners/managers
+- **Endpoints:** health, feeding, production and breeding records (list, create, detail, update, delete; with filters), `resolve-reminder`, `care-reminders`, `care-summary`. Membership is checked first and ids are looked up inside the farm.
+- **Dashboard:** `care` block (reminders up to the end of the 7-day window, overdue/due counts, production in the last 7 days).
+- **Rules:** animals/batches with care records can't be deleted. Finance `origin` now also links health and feed costs back to their animal or batch.
+
+**Work completed (frontend)**
+- **Care section** on every animal and batch page:
+  - 30-day totals (production per unit, feed given, care costs for owners/managers)
+  - Health / Feeding / Production / Breeding (females only) tabs, each with a list and a form
+  - production units limited to what suits the product
+  - breeding outcome form; workers have no cost fields
+- **"Upcoming care"** on the Livestock page (30 days), with dismiss.
+- **Dashboard:** overdue care in "Needs attention", due care on its day in the week view, and the last 7 days' production on the Animals card.
+
+**Checks executed (actual results, 2026-11-21)**
+| Check | Result |
+|---|---|
+| `ruff format --check .` / `ruff check .` | 90 files formatted / All checks passed |
+| `manage.py check`, `makemigrations --check`, OpenAPI `--validate --fail-on-warn` | No issues / No changes / Valid |
+| Migration check on a scratch database | Forward, back (`livestock 0002`, `farms 0004`), forward again: OK; gestation re-seeded for 5 species. Scratch database dropped |
+| `pytest` (PostgreSQL, DEBUG on and off) | **296 passed** (30 new). Covers: reminder lifecycle (create, window, overdue, follow-up resolves, dismiss, departed animals hidden); validation (dates on farm, due after date, one target, product units, breeding sex/species); cost lifecycle; worker matrix; eggs and feed totals per unit with costs; 404 for non-members and foreign ids |
+| `npm run check` | All pass; **91 tests** (6 new); build OK (largest chunk 298 kB) |
+| End-to-end API script against real PostgreSQL | **27/27 passed.** Acceptance: Cow #015 vaccination → next-due reminder (API and dashboard), resolved by the follow-up; vet cost linked and locked; expected birth = date + 283 days; flock 197 with 332 eggs and 2 bags of feed costing 56,500.50; farm expense total consistent; worker rights; persistence; outsider 404s. The first run had 1 failure caused by my script (it compared totals to a snapshot taken before the worker's record) |
+| Headless Chrome (desktop 1280 px, mobile 390 px) | **8/8 passed**: deworming recorded through the form appears in Upcoming care and on the dashboard calendar; batch totals per unit and feed costs; egg production through the form; no mobile overflow; worker sees no costs |
+
+**Phase 3 acceptance (tasks/phase-03-crops-livestock.md), as verified against the running stack**
+- **Field/planting cycle, costs, harvest, transparent recorded profit:** 3a E2E (profit 352,499.50, then 382,500.00 after an input deletion).
+- **Cow #015, vaccination, next-due reminder:** 3b and 3c E2E.
+- **Poultry batch, egg production, non-duplicated flock count and feed costs:** 3b and 3c E2E (count 197, 332 eggs, feed 56,500.50).
+- **Records farm-scoped and persistent after reload:** checked in each step's E2E script (outsider 404s; new-session reads).
+
+**Known limitations / caveats**
+- **Reminders** are on-screen only: no SMS, email or push (not approved, DEC-08). No recurring vaccination schedules. Each record has one next-due date.
+- **Medicine stock and withdrawal periods** are not tracked. Health records are farm notes, not veterinary prescriptions.
+- **Breeding** is for individual female animals; batch breeding (e.g. rabbits) is recorded as batch births. An outcome doesn't create offspring automatically: register them as animals (with the mother) or as a batch birth.
+- **Units are never converted** (eggs vs trays, kg vs bags). Egg or milk sales are recorded in Finance by hand (not linked to production).
+- **Lists:** gestation lengths, health kinds and units need veterinary/extension review.
+- **Local dev data:** "E2E Care Farm …" farms in the local database.
+
+**Next phase:** `tasks/phase-04-marketplace.md` (seller/supplier profiles, listings, public search, inquiries), after review and merge of 3c. Before it, answer decisions.md questions 3 (seller verification) and 4 (inquiry only vs negotiation vs checkout).

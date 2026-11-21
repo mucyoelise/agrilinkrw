@@ -411,6 +411,17 @@ class DashboardView(FarmScopedView):
                         "by_species": serializers.ListField(child=serializers.DictField()),
                     },
                 ),
+                "care": inline_serializer(
+                    "DashboardCare",
+                    fields={
+                        "reminders": serializers.ListField(child=serializers.DictField()),
+                        "overdue": serializers.IntegerField(),
+                        "due_soon": serializers.IntegerField(),
+                        "production_last_7_days": serializers.ListField(
+                            child=serializers.DictField()
+                        ),
+                    },
+                ),
                 "agenda": ActivitySerializer(many=True),
                 "overdue": ActivitySerializer(many=True),
                 "finance": inline_serializer(

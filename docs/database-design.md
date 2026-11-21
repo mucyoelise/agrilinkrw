@@ -89,6 +89,12 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 - `farms.FinancialTransaction`: new expense category `livestock_purchase` and source `livestock`.
 - Migrations: `farms.0004_livestock_category_and_source`, `livestock.0001_initial`, `livestock.0002_seed_species` (reversible data migration). A forward → backward → forward run was checked on a scratch database.
 
+## 7d. Implemented in Phase 3c (animal care)
+- `livestock.HealthRecord` (kind incl. vaccination, title, given by, `next_due_date`, `reminder_resolved_at`, cost via one-to-one Finance entry), `livestock.FeedingRecord` (feed, quantity + unit, cost via Finance), `livestock.ProductionRecord` (product, quantity + unit) and `livestock.BreedingRecord` (female animal, method, sire or sire details, expected birth, outcome, offspring count). All share an abstract `CareRecord` (farm, date, notes, author) with "exactly one of animal/batch" constraints, positive quantities and valid choices. Targets use PROTECT.
+- `Vaccination` from §3 is a `HealthRecord` kind. `Task`/`ReminderRule` from §6 are not stored: reminders are derived from due dates (DEC-32).
+- `livestock.Species.gestation_days` (seeded for 5 catalog species).
+- Migrations: `farms.0005_transaction_source_label` (choice label only), `livestock.0003_animal_care`, `livestock.0004_seed_gestation` (reversible). A forward → backward → forward run was checked on a scratch database.
+
 ## 8. Rules before migrations
 - Document entity ownership and permission matrix before implementing endpoints.
 - Use DB constraints for unique identifiers, nonnegative quantities where appropriate, valid status transitions, and referential integrity.

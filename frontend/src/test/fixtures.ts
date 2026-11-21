@@ -143,6 +143,7 @@ export function makeDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
     activities: { total: 0, due_today: 0, overdue: 0, upcoming: 0, done_last_30_days: 0 },
     crops: { total_cycles: 0, growing_cycles: 0, harvests_last_30_days: 0 },
     livestock: { head_count: 0, animals: 0, active_batches: 0, by_species: [] },
+    care: { reminders: [], overdue: 0, due_soon: 0, production_last_7_days: [] },
     agenda: [],
     overdue: [],
     finance: { ...makeSummary(), all_time_transaction_count: 0 },

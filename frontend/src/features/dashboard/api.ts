@@ -4,6 +4,7 @@ import type { Activity } from '@/features/activities/api'
 import type { FarmRole } from '@/features/farms/api'
 import { recordKeys } from '@/features/farms/records'
 import type { FinancialSummary } from '@/features/finance/api'
+import type { Reminder } from '@/features/livestock/care'
 import { api } from '@/lib/api'
 
 export type Dashboard = {
@@ -25,6 +26,12 @@ export type Dashboard = {
     animals: number
     active_batches: number
     by_species: { species: { id: number; name: string }; total: number }[]
+  }
+  care: {
+    reminders: Reminder[]
+    overdue: number
+    due_soon: number
+    production_last_7_days: { product: string; unit: string; quantity: string }[]
   }
   agenda: Activity[]
   overdue: Activity[]

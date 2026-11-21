@@ -42,7 +42,7 @@ Definitions to clarify during Phase 1: whether farm workers can edit all records
 | Edit / delete an activity | Any | Any | Only ones they created (403 otherwise) | 404 |
 | Transactions and financial summary (read, create, correct, void) | Yes | Yes | 403 | 404 |
 
-Record ids are always looked up inside the farm in the URL, so another farm's plot, activity or transaction id returns 404, and a plot id from another farm in a request body is rejected with 400. Crop record permissions are below (Phase 3a), followed by livestock (Phase 3b); animal care follows in Phase 3c.
+Record ids are always looked up inside the farm in the URL, so another farm's plot, activity or transaction id returns 404, and a plot id from another farm in a request body is rejected with 400. Crop record permissions are below (Phase 3a), followed by livestock (Phase 3b) and animal care (Phase 3c).
 
 ## Required authorization test cases
 1. A user with access to Farm A cannot list or retrieve private records of Farm B.
@@ -80,3 +80,14 @@ Cycle, input and harvest ids are looked up inside the farm (and the cycle) in th
 | Correct or remove a movement | Yes | Yes | 403 | 404 |
 
 Animal, batch and movement ids are looked up inside the farm (and the animal or batch) in the URL. A mother or species from another farm in a request body is rejected with 400.
+
+### Implemented in Phase 3c (DEC-30; pending stakeholder confirmation)
+| Care operation | Owner | Manager | Worker | Non-member |
+|---|---|---|---|---|
+| List / read health, feeding, production, breeding records | Yes, with costs | Yes, with costs | Yes, costs omitted | 404 |
+| Record care | Yes, with cost | Yes, with cost | Yes, without cost (403 if a cost is sent) | 404 |
+| Change / delete care records | Any | Any | Own records without a cost only | 404 |
+| See care reminders, dismiss a reminder | Yes | Yes | Yes | 404 |
+| Care summary | With costs | With costs | `costs` is null | 404 |
+
+Record ids are looked up inside the farm. An animal or batch from another farm in a request body is rejected with 400, and the animal or batch of a record cannot be changed after creation.

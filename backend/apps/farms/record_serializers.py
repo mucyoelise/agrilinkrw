@@ -18,6 +18,7 @@ from apps.farms.models import (
     Plot,
     TransactionSource,
 )
+from apps.livestock.care import target_ref
 
 
 def _farm(serializer: serializers.Serializer):
@@ -188,6 +189,10 @@ class TransactionSerializer(serializers.ModelSerializer):
                 return {"kind": "animal", "id": animal.pk, "label": label}
             if movement is not None and movement.batch_id:
                 return {"kind": "batch", "id": movement.batch_id, "label": movement.batch.name}
+            for related in ("health_record", "feeding_record"):
+                record = getattr(txn, related, None)
+                if record is not None:
+                    return target_ref(record)
         return None
 
     def validate_description(self, value: str) -> str:

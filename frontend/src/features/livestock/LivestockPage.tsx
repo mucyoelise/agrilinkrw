@@ -10,6 +10,8 @@ import { useFarmContext } from '@/features/farms/farmContext'
 import { formatCalendarDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
+import { UpcomingCare } from './UpcomingCare'
+
 import {
   ANIMAL_STATUSES,
   animalTitle,
@@ -82,6 +84,8 @@ export function LivestockPage() {
           </ul>
         </section>
       )}
+
+      <UpcomingCare />
 
       <div
         role="tablist"
