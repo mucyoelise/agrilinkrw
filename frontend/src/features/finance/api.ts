@@ -4,6 +4,7 @@ import {
   recordKeys,
   toQuery,
   useRecordMutation,
+  type CycleRef,
   type PlotRef,
   type UserRef,
 } from '@/features/farms/records'
@@ -40,6 +41,9 @@ export type Transaction = {
   date: string
   description: string
   plot: PlotRef | null
+  planting_cycle: CycleRef | null
+  /** `manual` entries are edited in Finance; others only through the record that posted them. */
+  source: 'manual' | 'crop_input'
   created_by: UserRef | null
   created_at: string
   updated_at: string
@@ -52,6 +56,7 @@ export type TransactionInput = {
   date: string
   description: string
   plot: number | null
+  planting_cycle?: number | null
 }
 
 export type FinancialSummary = {

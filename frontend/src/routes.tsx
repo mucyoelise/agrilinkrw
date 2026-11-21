@@ -38,6 +38,17 @@ const TransactionFormPage = lazyPage(
   () => import('@/features/finance/TransactionFormPage'),
   'TransactionFormPage',
 )
+const CyclesPage = lazyPage(() => import('@/features/crops/CyclesPage'), 'CyclesPage')
+const CycleFormPage = lazyPage(() => import('@/features/crops/CycleFormPage'), 'CycleFormPage')
+const CycleDetailPage = lazyPage(
+  () => import('@/features/crops/CycleDetailPage'),
+  'CycleDetailPage',
+)
+const CropTypesPage = lazyPage(() => import('@/features/crops/CropTypesPage'), 'CropTypesPage')
+const CropSummaryPage = lazyPage(
+  () => import('@/features/crops/CropSummaryPage'),
+  'CropSummaryPage',
+)
 const FarmSettingsPage = lazyPage(
   () => import('@/features/farms/FarmSettingsPage'),
   'FarmSettingsPage',
@@ -72,6 +83,12 @@ export const routes: RouteObject[] = [
           { path: 'plots', element: <PlotsPage /> },
           { path: 'plots/new', element: <PlotFormPage /> },
           { path: 'plots/:plotId/edit', element: <PlotFormPage /> },
+          { path: 'crops', element: <CyclesPage /> },
+          { path: 'crops/new', element: <CycleFormPage /> },
+          { path: 'crops/types', element: <CropTypesPage /> },
+          { path: 'crops/summary', element: <CropSummaryPage /> },
+          { path: 'crops/:cycleId', element: <CycleDetailPage /> },
+          { path: 'crops/:cycleId/edit', element: <CycleFormPage /> },
           { path: 'activities', element: <ActivitiesPage /> },
           { path: 'activities/new', element: <ActivityFormPage /> },
           { path: 'activities/:activityId/edit', element: <ActivityFormPage /> },

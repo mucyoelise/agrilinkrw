@@ -306,7 +306,8 @@
     "plots": "Plots",
     "activities": "Activities",
     "finance": "Finance",
-    "settings": "Farm & team"
+    "settings": "Farm & team",
+    "crops": "Crops"
   },
   "records": {
     "notFound": "This record was not found. It may have been removed.",
@@ -487,7 +488,17 @@
       "noPlot": "Whole farm / no specific plot",
       "description": "Note",
       "descriptionHint": "For example: 2 bags of NPK, or 40 kg of beans to Kimironko market.",
-      "submit": "Save entry"
+      "submit": "Save entry",
+      "cycle": "Planting cycle",
+      "cycleHint": "Link income or a cost to a crop to see its recorded profit.",
+      "noCycle": "Not for a specific planting cycle"
+    },
+    "linked": {
+      "locked": "This entry was added automatically from a crop input. Change or delete the input on its planting cycle instead.",
+      "open": "Open {{label}}"
+    },
+    "sources": {
+      "crop_input": "From a crop input"
     }
   },
   "dashboard": {
@@ -505,7 +516,9 @@
       "net": "Net, last 30 days",
       "incomeExpense": "{{income}} in · {{expense}} out",
       "totalActivities": "Activities recorded",
-      "totalActivitiesHint": "Planned and done, all time"
+      "totalActivitiesHint": "Planned and done, all time",
+      "growing_one": "{{count}} crop growing",
+      "growing_other": "{{count}} crops growing"
     },
     "overdue": {
       "title": "Needs attention",
@@ -534,6 +547,10 @@
           "title": "Add your first plot",
           "body": "Name your fields and plots and record their size."
         },
+        "cycle": {
+          "title": "Start a planting cycle",
+          "body": "Record what you planted, where and when."
+        },
         "activity": {
           "title": "Plan or record an activity",
           "body": "Weeding, planting, feeding: plan tasks and log the work."
@@ -547,6 +564,165 @@
           "body": "People who already have an AgriLink account with a confirmed email."
         }
       }
+    }
+  },
+  "cycleStatuses": {
+    "planned": "Planned",
+    "growing": "Growing",
+    "harvested": "Harvested / finished",
+    "failed": "Failed / lost"
+  },
+  "cropCategories": {
+    "cereal": "Cereals",
+    "legume": "Legumes and pulses",
+    "root_tuber": "Roots and tubers",
+    "fruit": "Fruits and bananas",
+    "vegetable": "Vegetables",
+    "cash_crop": "Cash crops",
+    "fodder": "Fodder and forage",
+    "other": "Other"
+  },
+  "seasons": {
+    "A": "Season A (Sep–Feb)",
+    "B": "Season B (Mar–Jul)",
+    "C": "Season C (Jul–Sep)"
+  },
+  "harvestUnits": {
+    "kg_one": "{{value}} kg",
+    "kg_other": "{{value}} kg",
+    "kg_label": "kg",
+    "tonne_one": "{{value}} tonne",
+    "tonne_other": "{{value}} tonnes",
+    "tonne_label": "tonnes",
+    "bag_one": "{{value}} bag",
+    "bag_other": "{{value}} bags",
+    "bag_label": "bags",
+    "crate_one": "{{value}} crate",
+    "crate_other": "{{value}} crates",
+    "crate_label": "crates",
+    "bunch_one": "{{value}} bunch",
+    "bunch_other": "{{value}} bunches",
+    "bunch_label": "bunches",
+    "piece_one": "{{value}} piece",
+    "piece_other": "{{value}} pieces",
+    "piece_label": "pieces"
+  },
+  "inputTypes": {
+    "seed": "Seeds and seedlings",
+    "fertilizer": "Fertilizer",
+    "manure": "Manure or compost",
+    "pesticide": "Pesticide or fungicide",
+    "herbicide": "Herbicide",
+    "other": "Other input"
+  },
+  "inputUnits": {
+    "kg": "kg",
+    "g": "g",
+    "litre": "litres",
+    "ml": "ml",
+    "bag": "bags",
+    "sachet": "sachets",
+    "piece": "pieces"
+  },
+  "crops": {
+    "title": "Crops",
+    "description": "Planting cycles: what is grown on which plot, the inputs used and the harvests.",
+    "start": "Start a planting cycle",
+    "statusLabel": "Status",
+    "allStatuses": "All",
+    "forbidden": "Only farm owners and managers can start or change planting cycles and crop lists.",
+    "empty": {
+      "title": "No planting cycles yet",
+      "body": "Start a planting cycle when you plant a crop on a plot. Record inputs and harvests on it as the season goes.",
+      "bodyWorker": "The farm owner or manager has not started any planting cycles yet."
+    },
+    "fields": {
+      "planted": "Planted on",
+      "harvested": "Harvested",
+      "crop": "Crop",
+      "variety": "Variety",
+      "plot": "Plot",
+      "season": "Season",
+      "expectedHarvest": "Expected harvest",
+      "status": "Status",
+      "endedOn": "Finished on",
+      "notes": "Notes"
+    },
+    "form": {
+      "editTitle": "Edit planting cycle",
+      "needPlot": "Add a plot first: every planting cycle is on a plot.",
+      "cropMissing": "Crop not in the list? Add it.",
+      "seasonName": "Season",
+      "noSeason": "No season (e.g. perennial crop)",
+      "seasonYear": "Year",
+      "yearInvalid": "Enter a 4-digit year.",
+      "beforePlanting": "This date cannot be before the planting date.",
+      "submit": "Start cycle",
+      "quantityInvalid": "Enter a quantity greater than zero (up to 3 decimals)."
+    },
+    "money": {
+      "title": "Recorded money",
+      "explain": "Calculated only from Finance entries linked to this planting cycle: input costs, other costs and sales recorded for it. Anything not recorded is not included, so treat profit as an estimate.",
+      "cost": "Recorded costs",
+      "income": "Recorded income",
+      "profit": "Recorded profit",
+      "recordSale": "Record a sale",
+      "recordCost": "Record another cost"
+    },
+    "detail": {
+      "deleteConfirm": "Delete the planting cycle “{{title}}”? It has no records yet.",
+      "totalHarvested": "Total harvested"
+    },
+    "harvests": {
+      "title": "Harvests",
+      "description": "Each harvest from this cycle. Different units are kept separate.",
+      "empty": "No harvest recorded yet.",
+      "deleteNamed": "Delete harvest of {{date}}",
+      "deleteConfirm": "Delete this harvest record?",
+      "add": "Record a harvest",
+      "date": "Harvest date",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "submit": "Save harvest"
+    },
+    "inputs": {
+      "title": "Inputs used",
+      "description": "Seeds, fertilizer, pesticides… A cost entered here is added to Finance automatically, once.",
+      "descriptionWorker": "Seeds, fertilizer, pesticides… used on this cycle.",
+      "empty": "No inputs recorded yet.",
+      "noCost": "No cost",
+      "deleteNamed": "Delete {{name}}",
+      "deleteConfirm": "Delete the input “{{name}}”?",
+      "deleteConfirmCost": "Delete the input “{{name}}”? Its Finance entry will be voided (kept as a record, no longer counted).",
+      "add": "Record an input",
+      "type": "Type",
+      "product": "Product",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "date": "Date",
+      "cost": "Cost (RWF)",
+      "costHint": "Added to Finance as an expense for this cycle.",
+      "submit": "Save input"
+    },
+    "types": {
+      "title": "Crop list",
+      "description": "The shared list of common Rwandan crops, plus crops your farm adds.",
+      "own": "Your farm's crops",
+      "noneOwn": "Your farm has not added any crops.",
+      "deleteNamed": "Delete {{name}}",
+      "name": "Crop name",
+      "category": "Category",
+      "add": "Add crop",
+      "catalog_one": "Shared list ({{count}} crop)",
+      "catalog_other": "Shared list ({{count}} crops)"
+    },
+    "summary": {
+      "title": "Season summary",
+      "allSeasons": "All seasons",
+      "empty": "No planting cycles in this season.",
+      "harvested": "Harvested",
+      "tableCaption": "Planting cycles with recorded costs, income and profit",
+      "explain": "Calculated only from Finance entries linked to planting cycles. Costs or sales not linked to a cycle, and anything not recorded, are not included, so treat profit as an estimate."
     }
   }
 }

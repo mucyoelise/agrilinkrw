@@ -6,6 +6,7 @@ import { HillsArt } from '@/components/layout/HillsArt'
 import { Badge } from '@/components/ui/badge'
 import {
   ActivityIcon,
+  CropIcon,
   FinanceIcon,
   OverviewIcon,
   PlotIcon,
@@ -44,6 +45,9 @@ export function FarmLayout() {
   const items: NavItem[] = [
     { to: base, label: t('farmNav.overview'), icon: OverviewIcon, end: true },
     { to: `${base}/plots`, label: t('farmNav.plots'), icon: PlotIcon },
+    ...(data.farm_type !== 'livestock'
+      ? [{ to: `${base}/crops`, label: t('farmNav.crops'), icon: CropIcon }]
+      : []),
     { to: `${base}/activities`, label: t('farmNav.activities'), icon: ActivityIcon },
     ...(context.canSeeFinance
       ? [{ to: `${base}/finance`, label: t('farmNav.finance'), icon: FinanceIcon }]

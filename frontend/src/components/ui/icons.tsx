@@ -32,6 +32,12 @@ export const PlotIcon = (p: ComponentProps<'svg'>) => (
   </Svg>
 )
 
+export const CropIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="M12 21V10M12 14c-3.5 0-6-2.5-6-6 3.5 0 6 2.5 6 6zM12 11c0-3.5 2.5-6 6-6 0 3.5-2.5 6-6 6z" />
+  </Svg>
+)
+
 export const ActivityIcon = (p: ComponentProps<'svg'>) => (
   <Svg {...p}>
     <rect x="4" y="5" width="16" height="15" rx="2" />

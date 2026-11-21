@@ -33,14 +33,19 @@ describe('farm dashboard', () => {
     renderRoute('/farms/10')
 
     expect(await screen.findByRole('heading', { name: 'Getting started' })).toBeInTheDocument()
-    expect(screen.getByText('1 of 5 done')).toBeInTheDocument()
+    expect(screen.getByText('1 of 6 done')).toBeInTheDocument()
+    const checklist = screen.getByRole('region', { name: 'Getting started' })
+    expect(within(checklist).getByRole('link', { name: /Start a planting cycle/ })).toHaveAttribute(
+      'href',
+      '/farms/10/crops/new',
+    )
     expect(screen.getByRole('link', { name: /Add your first plot/ })).toHaveAttribute(
       'href',
       '/farms/10/plots/new',
     )
     expect(screen.getByText(/Nothing planned for the next 7 days/)).toBeInTheDocument()
     expect(screen.getByText('Net, last 30 days')).toBeInTheDocument()
-    expect(screen.getByText('0 ha in total')).toBeInTheDocument()
+    expect(screen.getByText('0 ha in total · 0 crops growing')).toBeInTheDocument()
 
     const nav = screen.getByRole('navigation', { name: 'Ubumwe Farm sections' })
     expect(within(nav).getByRole('link', { name: 'Finance' })).toHaveAttribute(
@@ -60,6 +65,7 @@ describe('farm dashboard', () => {
         200,
         makeDashboard({
           plots: { count: 3, total_area_hectares: '2.0000' },
+          crops: { total_cycles: 2, growing_cycles: 1, harvests_last_30_days: 0 },
           activities: { total: 4, due_today: 1, overdue: 1, upcoming: 2, done_last_30_days: 1 },
           agenda: [makeActivity({ id: 5, title: 'Spray maize' })],
           overdue: [makeActivity({ id: 6, title: 'Mend fence', date: '2026-11-19' })],
@@ -72,7 +78,7 @@ describe('farm dashboard', () => {
     })
     renderRoute('/farms/10')
 
-    expect(await screen.findByText('2 ha in total')).toBeInTheDocument()
+    expect(await screen.findByText('2 ha in total · 1 crop growing')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Getting started' })).not.toBeInTheDocument()
     expect(screen.getByText('2 more in the next 6 days')).toBeInTheDocument()
     expect(screen.getByText(/74,999\.50/)).toBeInTheDocument()

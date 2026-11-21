@@ -75,6 +75,13 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 - `FinancialTransaction` is **`farms.FinancialTransaction`** with `amount_rwf`, an optional plot and `voided_at`. `FinancialCategory` is a fixed code-level list for now, and `linked_source` is not implemented yet (no automatic postings).
 - See DEC-22 and DEC-23 in `decisions.md`, and migration `farms.0002_plots_activities_transactions`.
 
+## 7b. Implemented in Phase 3a (crops)
+- `crops.CropType` (catalog rows have no farm; farm rows are private to the farm), `crops.PlantingCycle` (farm, plot, crop type, variety, season year + A/B/C, dates, status), `crops.CropInput` (quantity + unit; cost held by its linked `FinancialTransaction`, one-to-one) and `crops.Harvest` (quantity + unit, repeated harvests allowed).
+- `farms.FinancialTransaction` gained `planting_cycle` (optional FK) and `source` (`manual` or `crop_input`). This implements the conceptual `linked_source` for crop inputs.
+- Database constraints: positive quantities; valid units, statuses and categories; season given as both year and letter or neither; expected harvest and end dates not before planting. All farm links use PROTECT.
+- Migrations: `crops.0001_initial`, `crops.0002_seed_crop_catalog` (data migration with frozen list, reversible), `farms.0003_transaction_source_and_cycle`. A forward → backward → forward run was checked on a scratch database.
+- `CropActivity` from §2 is covered by `CropInput` (inputs with quantities) plus the general `farms.FarmActivity` (labour and other work).
+
 ## 8. Rules before migrations
 - Document entity ownership and permission matrix before implementing endpoints.
 - Use DB constraints for unique identifiers, nonnegative quantities where appropriate, valid status transitions, and referential integrity.
