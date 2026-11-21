@@ -1,0 +1,125 @@
+import { useQuery } from '@tanstack/react-query'
+
+import {
+  recordKeys,
+  toQuery,
+  useRecordMutation,
+  type PlotRef,
+  type UserRef,
+} from '@/features/farms/records'
+import { api, type Paginated } from '@/lib/api'
+
+export type TransactionKind = 'income' | 'expense'
+
+export const CATEGORIES_BY_KIND = {
+  income: ['crop_sale', 'livestock_sale', 'animal_product_sale', 'service_income', 'other_income'],
+  expense: [
+    'seeds',
+    'fertilizer',
+    'pesticides',
+    'feed',
+    'veterinary',
+    'labour',
+    'equipment',
+    'transport',
+    'land_rent',
+    'utilities',
+    'other_expense',
+  ],
+} as const
+
+export type TransactionCategory =
+  (typeof CATEGORIES_BY_KIND.income)[number] | (typeof CATEGORIES_BY_KIND.expense)[number]
+
+export type Transaction = {
+  id: number
+  kind: TransactionKind
+  category: TransactionCategory
+  /** Decimal string in RWF, e.g. "15000.00". */
+  amount_rwf: string
+  date: string
+  description: string
+  plot: PlotRef | null
+  created_by: UserRef | null
+  created_at: string
+  updated_at: string
+}
+
+export type TransactionInput = {
+  kind: TransactionKind
+  category: TransactionCategory
+  amount_rwf: string
+  date: string
+  description: string
+  plot: number | null
+}
+
+export type FinancialSummary = {
+  currency: 'RWF'
+  date_from: string | null
+  date_to: string | null
+  income: string
+  expense: string
+  net: string
+  transaction_count: number
+  by_category: {
+    kind: TransactionKind
+    category: TransactionCategory
+    total: string
+    count: number
+  }[]
+}
+
+export type DateRange = { date_from?: string; date_to?: string }
+
+export function useTransactions(
+  farmId: number,
+  filters: DateRange & { kind?: TransactionKind; page?: number },
+) {
+  const query = toQuery({ ...filters })
+  return useQuery({
+    queryKey: recordKeys.transactions(farmId, query),
+    queryFn: () => api.get<Paginated<Transaction>>(`/farms/${farmId}/transactions/${query}`),
+    placeholderData: (previous) => previous,
+  })
+}
+
+export function useTransaction(farmId: number, id: number) {
+  return useQuery({
+    queryKey: recordKeys.transaction(farmId, id),
+    queryFn: () => api.get<Transaction>(`/farms/${farmId}/transactions/${id}/`),
+    enabled: Number.isInteger(id) && id > 0,
+  })
+}
+
+export function useFinancialSummary(farmId: number, range: DateRange) {
+  const query = toQuery({ ...range })
+  return useQuery({
+    queryKey: recordKeys.summary(farmId, query),
+    queryFn: () => api.get<FinancialSummary>(`/farms/${farmId}/financial-summary/${query}`),
+    placeholderData: (previous) => previous,
+  })
+}
+
+export function useCreateTransaction(farmId: number) {
+  return useRecordMutation(farmId, (input: TransactionInput) =>
+    api.post<Transaction>(`/farms/${farmId}/transactions/`, input),
+  )
+}
+
+export function useUpdateTransaction(farmId: number, id: number) {
+  return useRecordMutation(farmId, (input: Partial<TransactionInput>) =>
+    api.patch<Transaction>(`/farms/${farmId}/transactions/${id}/`, input),
+  )
+}
+
+export function useVoidTransaction(farmId: number) {
+  return useRecordMutation(farmId, (id: number) =>
+    api.delete(`/farms/${farmId}/transactions/${id}/`),
+  )
+}
+
+/** A valid RWF amount: positive, at most 12 whole digits and 2 decimals (matches the API). */
+export function isValidAmount(value: string): boolean {
+  return /^\d{1,12}(\.\d{1,2})?$/.test(value.trim()) && Number(value) > 0
+}

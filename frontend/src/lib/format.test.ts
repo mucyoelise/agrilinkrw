@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatKigaliDateTime, formatRWF } from './format'
+import { addDays, formatCalendarDate, formatKigaliDateTime, formatRWF, kigaliToday } from './format'
 
 describe('formatRWF', () => {
   it('formats decimal strings from the API as whole Rwandan francs', () => {
@@ -11,6 +11,29 @@ describe('formatRWF', () => {
 
   it('returns a dash for invalid input instead of NaN', () => {
     expect(formatRWF('not-a-number')).toBe('—')
+  })
+
+  it('keeps recorded fractions visible instead of rounding them away', () => {
+    expect(formatRWF('15000.50').replace(/[^\d.]/g, '')).toBe('15000.50')
+  })
+})
+
+describe('calendar dates', () => {
+  it("uses Kigali's date, not the browser's or UTC's", () => {
+    // 22:30 UTC on 31 Dec is already 1 Jan in Kigali.
+    expect(kigaliToday(new Date('2026-12-31T22:30:00Z'))).toBe('2027-01-01')
+    expect(kigaliToday(new Date('2026-12-31T21:30:00Z'))).toBe('2026-12-31')
+  })
+
+  it('adds days across month and year boundaries', () => {
+    expect(addDays('2026-12-29', 6)).toBe('2027-01-04')
+    expect(addDays('2028-02-28', 1)).toBe('2028-02-29')
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28')
+  })
+
+  it('formats a calendar date without shifting the day', () => {
+    expect(formatCalendarDate('2026-11-21')).toMatch(/21/)
+    expect(formatCalendarDate('garbage')).toBe('—')
   })
 })
 

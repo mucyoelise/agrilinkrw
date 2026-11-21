@@ -117,3 +117,64 @@ For each phase add: date, Git commit, work completed, migrations, tests executed
 - The JS bundle (494 kB) is close to Vite's 500 kB warning. Route-level code splitting is advisable in Phase 2.
 
 **Next phase:** `tasks/phase-02-dashboard.md`, after review and approval of Phase 1. Before Phase 2, please confirm DEC-15 (role permissions) and DEC-16 (direct add vs invitations), and identify the official source for sector/cell/village data.
+
+### Phase 2 — Farm dashboard, plots, activities and basic finance (2026-11-21)
+**Git commit:** "Phase 2: farm dashboard, plots, activities and basic finance" on branch `phase-2-dashboard`, pushed with the user's approval and opened as a pull request against `main` for review (not merged).
+
+**Decision applied:** worker rights chosen by the product owner: workers log work but have no finance access (DEC-21). Record model in DEC-22, derived figures in DEC-23.
+
+**Work completed (backend)**
+- `farms` migration `0002_plots_activities_transactions`:
+  - `Plot`: area > 0 in hectares, ares or m², exact hectare conversion, case-insensitive unique active name, archived instead of deleted.
+  - `FarmActivity`: fixed categories, date, planned/done status with `completed_at`, optional same-farm plot.
+  - `FinancialTransaction`: income/expense, category must match the kind (DB constraint), `amount_rwf` Decimal(14,2) > 0, optional plot, voided instead of deleted.
+  - Farm foreign keys use `PROTECT`.
+- Endpoints under `/farms/{id}/`: `plots/`, `activities/`, `transactions/` (list/create/detail/patch/delete), `financial-summary/` and `dashboard/`.
+  - Filters are validated (400 on bad input).
+  - Every view resolves membership first (404 for non-members). Record ids and body plot ids are looked up only inside that farm.
+  - Transaction create, correct and void events go to the `agrilink.audit` log.
+- `summaries.py`: dashboard and summary totals computed from saved records per request, in Kigali calendar dates.
+- Admin: plots and activities editable. Transactions are read-only in the admin.
+- **Fix (Phase 0 setting):** `CONN_MAX_AGE` was 60 seconds in development. The threaded dev server then left a database connection open per request and exhausted PostgreSQL ("too many clients already") during the UI run. It now defaults to 0 when `DJANGO_DEBUG=true` and 60 otherwise, and can be set with `DJANGO_DB_CONN_MAX_AGE`.
+
+**Work completed (frontend)**
+- Farm workspace (`/farms/:id/*`):
+  - original farm header illustration
+  - section navigation: sidebar on desktop, a strip that scrolls sideways on mobile
+  - lazily loaded sections
+  - the farm is loaded once in `FarmLayout` and shared with the sections
+- **Overview:** today's Kigali date, a getting-started checklist built from real records (role-aware), stat cards, an overdue list, a 7-day calendar with tick-off, and quick actions. Workers see no finance figures or actions.
+- **Plots:** list (area plus hectare equivalent), create/edit with validation, archive with confirmation.
+- **Activities:** To do / Done / All tabs, plot filter, paging, record done or plan, edit/delete only where allowed, overdue badge.
+- **Finance (owners/managers):**
+  - period selector, income/expense/net totals and category breakdown, all from the API
+  - list with kind tabs, paging, and edit/void
+  - entry form whose categories change with the kind and whose amount is validated
+- Members, profile and archive moved to **Farm & team** (`/farms/:id/settings`).
+- Helpers: `kigaliToday`, `addDays` and `formatCalendarDate` (no timezone day shift). `formatRWF` keeps recorded decimals.
+- English strings added. Kinyarwanda falls back to English.
+
+**Checks executed (actual results, 2026-11-21)**
+| Check | Result |
+|---|---|
+| `ruff format --check .` / `ruff check .` | 60 files formatted / All checks passed |
+| `manage.py check`, `makemigrations --check --dry-run` | No issues / No changes detected |
+| `manage.py spectacular --validate --fail-on-warn` | Passed; 24 API paths |
+| `manage.py check --deploy` (DEBUG off) | Same 2 HTTPS warnings as before (W004, W008), env-configurable |
+| `pytest` (PostgreSQL) | **177 passed**, with DEBUG on and off. 69 new tests: plot/activity/transaction validation, role matrix, worker activity rules, finance denial, voiding, exact totals, date windows, the Kigali midnight edge, 404 for non-members on every method of every new endpoint, foreign record ids, archived farm, removed member, dev connection setting |
+| `npm run check` | All pass; **66 tests** (21 new). Build: largest chunk 282 kB (was a single 494 kB bundle); sections split into 2–9 kB chunks |
+| End-to-end API script through the Vite proxy against real PostgreSQL | **44/44 passed.** Owner creates a plot, an activity and an expense, then sees exact dashboard totals. An outsider gets 404 on all 15 record operations and on foreign ids via their own farm. The worker gets 403 on finance and plot writes, can record and tick off work, and cannot rename others' activities. A void recomputes the totals. CSRF is enforced |
+| Headless Chrome UI run (scratchpad puppeteer script; 1280 px and 390 px) | **15/15 passed.** Acceptance flow through the forms (plot → task → expense → dashboard → tick off), mobile without horizontal overflow, outsider not-found, worker without finance. Found and fixed: mobile page overflow caused by the section strip, a cramped week view, and the DB connection exhaustion above |
+
+**Known limitations / caveats**
+- **Dependencies:** no new runtime or dev dependencies were added.
+- **Phase 3 overlap:** tasks are planned activities only (no assignment to a person, no recurrence, no reminders or notifications). FM-09 "assign workers" is not done. Activity inputs (seed/fertilizer quantities) belong to Phase 3 crop records.
+- **Categories:** activity and finance categories are fixed code lists. They are not editable by admins and not translated yet.
+- **Finance:** no link between finance entries and activities, harvests or sales yet (no automatic postings). Voided entries are visible only in the Django admin, and voiding cannot be undone in the app.
+- **Archived plots:** stay attached to existing records (shown as "(archived)") but cannot be selected for new ones. There is no unarchive UI.
+- **Dashboard scope:** shows no animal, harvest or egg figures, because those features don't exist yet.
+- **Date range:** the financial summary is limited to 5 years per request, and there is no "all time" view.
+- **Bundle size:** the initial load still includes the two vendor/app chunks (~157 kB gzip in total).
+- **Local dev data:** the E2E and UI runs left local accounts `e2e-p2-{owner,worker,outsider}@example.com` (created with the Django shell, password in the scratchpad script only) and farms "E2E Phase 2 Farm …", "E2E Outsider Farm …" and "Ubumwe UI Farm". They exist only in the local Docker database.
+
+**Next phase:** `tasks/phase-03-crops-livestock.md`, after review and approval of Phase 2. Before it, confirm DEC-21 with stakeholders, and answer question 5 (which crop categories and livestock species are needed at launch).

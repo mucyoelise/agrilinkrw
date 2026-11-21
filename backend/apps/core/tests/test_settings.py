@@ -20,3 +20,22 @@ def test_api_is_authenticated_by_default() -> None:
 
 def test_custom_user_model_is_configured() -> None:
     assert settings.AUTH_USER_MODEL == "accounts.User"
+
+
+def test_dev_server_does_not_keep_database_connections_open() -> None:
+    """runserver opens a thread per request; persistent connections would exhaust PostgreSQL."""
+    import importlib
+    import os
+    from unittest import mock
+
+    import config.settings as module
+
+    with mock.patch.dict(os.environ, {"DJANGO_DEBUG": "true"}):
+        dev = importlib.reload(module)
+        assert dev.DATABASES["default"]["CONN_MAX_AGE"] == 0
+    with mock.patch.dict(
+        os.environ, {"DJANGO_DEBUG": "false", "DJANGO_SECRET_KEY": "test-only-" + "x" * 50}
+    ):
+        prod = importlib.reload(module)
+        assert prod.DATABASES["default"]["CONN_MAX_AGE"] == 60
+    importlib.reload(module)

@@ -28,7 +28,21 @@ Definitions to clarify during Phase 1: whether farm workers can edit all records
 | Remove member | Anyone* | Workers only | 403 | 404 |
 | Leave the farm | Yes* | Yes | Yes | — |
 
-\* Never the last owner: demoting, removing or leaving as the sole owner returns 400. Worker edit rights for crop/livestock records are decided in Phase 3. Admin support access is not implemented.
+\* Never the last owner: demoting, removing or leaving as the sole owner returns 400. Admin support access is not implemented.
+
+### Implemented in Phase 2 (DEC-21; chosen by the product owner, pending stakeholder confirmation)
+| Farm record operation | Owner | Manager | Worker | Non-member |
+|---|---|---|---|---|
+| Dashboard | Yes | Yes | Yes, without finance figures | 404 |
+| List / read plots | Yes | Yes | Yes | 404 |
+| Create / edit / archive plots | Yes | Yes | 403 | 404 |
+| List / read activities | Yes | Yes | Yes | 404 |
+| Create activities | Yes | Yes | Yes | 404 |
+| Mark any activity done / planned | Yes | Yes | Yes | 404 |
+| Edit / delete an activity | Any | Any | Only ones they created (403 otherwise) | 404 |
+| Transactions and financial summary (read, create, correct, void) | Yes | Yes | 403 | 404 |
+
+Record ids are always looked up inside the farm in the URL, so another farm's plot, activity or transaction id returns 404, and a plot id from another farm in a request body is rejected with 400. Crop and livestock record permissions are decided in Phase 3.
 
 ## Required authorization test cases
 1. A user with access to Farm A cannot list or retrieve private records of Farm B.

@@ -1,0 +1,382 @@
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+
+import { Alert } from '@/components/ui/alert'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { CheckIcon, PlusIcon } from '@/components/ui/icons'
+import { LoadingState } from '@/components/ui/spinner'
+import { LoadError } from '@/components/ui/states'
+import { useCurrentUser } from '@/features/auth/api'
+import { ActivityItem } from '@/features/activities/ActivityItem'
+import type { Activity } from '@/features/activities/api'
+import { useFarmContext } from '@/features/farms/farmContext'
+import { toFormErrors } from '@/lib/errors'
+import { addDays, formatCalendarDate, formatRWF } from '@/lib/format'
+import { cn } from '@/lib/utils'
+
+import { useDashboard, type Dashboard } from './api'
+
+/** Farm overview. Every figure comes from the dashboard API (derived from saved records). */
+export function DashboardPage() {
+  const { t } = useTranslation()
+  const { farm } = useFarmContext()
+  const dashboard = useDashboard(farm.id)
+
+  if (dashboard.isPending) return <LoadingState label={t('common.loading')} />
+  if (dashboard.isError) return <LoadError onRetry={() => void dashboard.refetch()} />
+  return <DashboardView data={dashboard.data} />
+}
+
+function DashboardView({ data }: { data: Dashboard }) {
+  const { t, i18n } = useTranslation()
+  const { farm, canEdit } = useFarmContext()
+  const { data: me } = useCurrentUser()
+  const [actionError, setActionError] = useState<unknown>(null)
+  const lang = i18n.language
+  const base = `/farms/${farm.id}`
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+          {t('dashboard.today')}
+        </p>
+        <p className="text-xl font-semibold">
+          {formatCalendarDate(data.today, lang, { dateStyle: 'full' })}
+        </p>
+        {me?.first_name && (
+          <p className="text-muted-foreground text-sm">
+            {t('dashboard.greeting', { name: me.first_name })}
+          </p>
+        )}
+      </div>
+
+      <GettingStarted data={data} />
+
+      {actionError !== null && <Alert variant="error">{toFormErrors(actionError, t).form}</Alert>}
+
+      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label={t('dashboard.stats.plots')}
+          value={String(data.plots.count)}
+          detail={t('dashboard.stats.plotsArea', {
+            value: new Intl.NumberFormat(lang === 'rw' ? 'rw-RW' : 'en-RW', {
+              maximumFractionDigits: 2,
+            }).format(Number(data.plots.total_area_hectares)),
+          })}
+        />
+        <StatCard
+          label={t('dashboard.stats.dueToday')}
+          value={String(data.activities.due_today)}
+          detail={t('dashboard.stats.upcoming', { count: data.activities.upcoming })}
+        />
+        <StatCard
+          label={t('dashboard.stats.overdue')}
+          value={String(data.activities.overdue)}
+          detail={t('dashboard.stats.doneRecently', { count: data.activities.done_last_30_days })}
+          tone={data.activities.overdue > 0 ? 'warning' : undefined}
+        />
+        {data.finance ? (
+          <StatCard
+            label={t('dashboard.stats.net')}
+            value={formatRWF(data.finance.net, lang)}
+            detail={t('dashboard.stats.incomeExpense', {
+              income: formatRWF(data.finance.income, lang),
+              expense: formatRWF(data.finance.expense, lang),
+            })}
+            tone={Number(data.finance.net) < 0 ? 'destructive' : undefined}
+          />
+        ) : (
+          <StatCard
+            label={t('dashboard.stats.totalActivities')}
+            value={String(data.activities.total)}
+            detail={t('dashboard.stats.totalActivitiesHint')}
+          />
+        )}
+      </dl>
+
+      {data.overdue.length > 0 && (
+        <Card aria-labelledby="overdue-title" className="border-warning/60">
+          <CardHeader>
+            <CardTitle id="overdue-title">{t('dashboard.overdue.title')}</CardTitle>
+            <CardDescription>{t('dashboard.overdue.description')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y">
+              {data.overdue.map((activity) => (
+                <li key={activity.id}>
+                  <ActivityItem
+                    activity={activity}
+                    farmId={farm.id}
+                    role={farm.my_role}
+                    today={data.today}
+                    compact
+                    onError={setActionError}
+                  />
+                  <p className="text-muted-foreground -mt-1 pb-2 pl-9 text-xs">
+                    {t('dashboard.overdue.was', { date: formatCalendarDate(activity.date, lang) })}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      <WeekView data={data} onError={setActionError} />
+
+      <section aria-labelledby="quick-actions" className="space-y-3">
+        <h2 id="quick-actions" className="text-lg font-semibold">
+          {t('dashboard.quick.title')}
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          <QuickAction to={`${base}/activities/new?status=done`}>
+            {t('activities.recordDone')}
+          </QuickAction>
+          <QuickAction to={`${base}/activities/new?status=planned`}>
+            {t('activities.plan')}
+          </QuickAction>
+          {canEdit && <QuickAction to={`${base}/plots/new`}>{t('plots.add')}</QuickAction>}
+          {data.finance && (
+            <>
+              <QuickAction to={`${base}/finance/new?kind=expense`}>
+                {t('finance.recordExpense')}
+              </QuickAction>
+              <QuickAction to={`${base}/finance/new?kind=income`}>
+                {t('finance.recordIncome')}
+              </QuickAction>
+            </>
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function StatCard({
+  label,
+  value,
+  detail,
+  tone,
+}: {
+  label: string
+  value: string
+  detail: string
+  tone?: 'warning' | 'destructive'
+}) {
+  return (
+    <div
+      className={cn(
+        'bg-card rounded-lg border p-4 shadow-sm',
+        tone === 'warning' && 'border-warning/70',
+        tone === 'destructive' && 'border-destructive/50',
+      )}
+    >
+      <dt className="text-muted-foreground text-sm">{label}</dt>
+      <dd>
+        <span
+          className={cn(
+            'mt-1 block text-2xl font-semibold tabular-nums',
+            tone === 'destructive' && 'text-destructive',
+          )}
+        >
+          {value}
+        </span>
+        <span className="text-muted-foreground mt-1 block text-xs">{detail}</span>
+      </dd>
+    </div>
+  )
+}
+
+function QuickAction({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link to={to} className={buttonVariants({ variant: 'outline', className: 'min-h-11' })}>
+      <PlusIcon className="size-4" />
+      {children}
+    </Link>
+  )
+}
+
+function WeekView({ data, onError }: { data: Dashboard; onError: (error: unknown) => void }) {
+  const { t, i18n } = useTranslation()
+  const { farm } = useFarmContext()
+  const lang = i18n.language
+  const days = Array.from({ length: 7 }, (_, i) => addDays(data.agenda_start, i))
+  const byDay = new Map<string, Activity[]>(days.map((day) => [day, []]))
+  for (const activity of data.agenda) byDay.get(activity.date)?.push(activity)
+
+  return (
+    <section aria-labelledby="week-title" className="space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h2 id="week-title" className="text-lg font-semibold">
+          {t('dashboard.week.title')}
+        </h2>
+        <Link
+          to={`/farms/${farm.id}/activities`}
+          className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+        >
+          {t('dashboard.week.all')}
+        </Link>
+      </div>
+      {data.agenda.length === 0 && (
+        <p className="bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
+          {t('dashboard.week.empty')}
+        </p>
+      )}
+      <ol className="grid gap-2 xl:grid-cols-7">
+        {days.map((day) => {
+          const items = byDay.get(day) ?? []
+          const isToday = day === data.today
+          return (
+            <li
+              key={day}
+              className={cn(
+                'bg-card min-w-0 rounded-lg border p-3 xl:min-h-32 xl:p-2',
+                items.length === 0 && 'hidden xl:block',
+                isToday && 'border-primary',
+              )}
+            >
+              <p className="flex items-baseline gap-2 xl:flex-col xl:gap-0">
+                <span
+                  className={cn('text-lg font-semibold tabular-nums', isToday && 'text-primary')}
+                >
+                  {formatCalendarDate(day, lang, { day: 'numeric' })}
+                </span>
+                <span className="text-muted-foreground text-xs">
+                  {isToday
+                    ? t('dashboard.week.today')
+                    : formatCalendarDate(day, lang, { weekday: 'long', month: 'short' })}
+                </span>
+              </p>
+              {items.length > 0 && (
+                <ul className="mt-1 divide-y">
+                  {items.map((activity) => (
+                    <li key={activity.id}>
+                      <ActivityItem
+                        activity={activity}
+                        farmId={farm.id}
+                        role={farm.my_role}
+                        today={data.today}
+                        compact
+                        onError={onError}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
+type Step = { key: string; done: boolean; to?: string }
+
+/** Onboarding steps derived from saved records; hidden once everything is done. */
+function GettingStarted({ data }: { data: Dashboard }) {
+  const { t } = useTranslation()
+  const { farm, canEdit } = useFarmContext()
+  const base = `/farms/${farm.id}`
+  const steps: Step[] = [
+    { key: 'farm', done: true },
+    ...(canEdit ? [{ key: 'plot', done: data.plots.count > 0, to: `${base}/plots/new` }] : []),
+    {
+      key: 'activity',
+      done: data.activities.total > 0,
+      to: `${base}/activities/new?status=planned`,
+    },
+    ...(data.finance
+      ? [
+          {
+            key: 'finance',
+            done: data.finance.all_time_transaction_count > 0,
+            to: `${base}/finance/new?kind=expense`,
+          },
+        ]
+      : []),
+    ...(canEdit ? [{ key: 'team', done: farm.member_count > 1, to: `${base}/settings` }] : []),
+  ]
+  const completed = steps.filter((s) => s.done).length
+  if (completed === steps.length) return null
+  const percent = Math.round((completed / steps.length) * 100)
+
+  return (
+    <Card aria-labelledby="getting-started">
+      <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+        <div>
+          <CardTitle id="getting-started">{t('dashboard.start.title')}</CardTitle>
+          <CardDescription>{t('dashboard.start.description')}</CardDescription>
+        </div>
+        <div className="w-40 text-right text-sm">
+          <p className="font-medium">
+            {t('dashboard.start.progress', { done: completed, total: steps.length })}
+          </p>
+          <div
+            role="progressbar"
+            aria-label={t('dashboard.start.title')}
+            aria-valuemin={0}
+            aria-valuemax={steps.length}
+            aria-valuenow={completed}
+            className="bg-muted mt-2 h-2 overflow-hidden rounded-full"
+          >
+            <div className="bg-primary h-full rounded-full" style={{ width: `${percent}%` }} />
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <ol className="divide-y">
+          {steps.map((step) => {
+            const content = (
+              <>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-7 shrink-0 items-center justify-center rounded-full border-2',
+                    step.done && 'bg-primary border-primary text-primary-foreground',
+                  )}
+                >
+                  {step.done && <CheckIcon className="size-4" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium">
+                    {t(`dashboard.start.steps.${step.key}.title`)}
+                    <span className="sr-only">
+                      {' '}
+                      ({step.done ? t('welcome.done') : t('welcome.todo')})
+                    </span>
+                  </span>
+                  <span className="text-muted-foreground block text-sm">
+                    {t(`dashboard.start.steps.${step.key}.body`)}
+                  </span>
+                </span>
+                {!step.done && step.to && (
+                  <span aria-hidden="true" className="text-muted-foreground">
+                    ›
+                  </span>
+                )}
+              </>
+            )
+            return (
+              <li key={step.key}>
+                {!step.done && step.to ? (
+                  <Link
+                    to={step.to}
+                    className="hover:bg-accent/40 -mx-2 flex items-center gap-3 rounded-md px-2 py-3"
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <div className="flex items-center gap-3 py-3">{content}</div>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      </CardContent>
+    </Card>
+  )
+}

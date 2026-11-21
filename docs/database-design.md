@@ -69,6 +69,12 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 - SellerProfile 1:N Listing; Listing 1:N Inquiry; Inquiry links buyer User and seller.
 - Farm/private data is separated from public listing/read models.
 
+## 7a. Implemented so far (Phase 2)
+- `Field` is implemented as **`farms.Plot`** (`area_value` + `area_unit`, archived instead of deleted). `PlantingCycle` (Phase 3) should reference it.
+- A general **`farms.FarmActivity`** (farm-level work and planned tasks, optional plot) exists. Phase 3's `CropActivity`/care records should decide whether to reuse or link to it rather than duplicate it.
+- `FinancialTransaction` is **`farms.FinancialTransaction`** with `amount_rwf`, an optional plot and `voided_at`. `FinancialCategory` is a fixed code-level list for now, and `linked_source` is not implemented yet (no automatic postings).
+- See DEC-22 and DEC-23 in `decisions.md`, and migration `farms.0002_plots_activities_transactions`.
+
 ## 8. Rules before migrations
 - Document entity ownership and permission matrix before implementing endpoints.
 - Use DB constraints for unique identifiers, nonnegative quantities where appropriate, valid status transitions, and referential integrity.

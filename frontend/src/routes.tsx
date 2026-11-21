@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, type ComponentType, type ReactNode } from 'react'
 import type { RouteObject } from 'react-router'
 
 import { AppShell } from '@/components/layout/AppShell'
@@ -9,13 +9,39 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
 import { VerifyEmailPage } from '@/features/auth/VerifyEmailPage'
-import { FarmDetailPage } from '@/features/farms/FarmDetailPage'
 import { CreateFarmPage, EditFarmPage } from '@/features/farms/FarmFormPages'
+import { FarmLayout } from '@/features/farms/FarmLayout'
 import { FarmsPage } from '@/features/farms/FarmsPage'
 import { IndexPage } from '@/pages/IndexPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RouteErrorPage } from '@/pages/RouteErrorPage'
 import { WelcomePage } from '@/pages/WelcomePage'
+
+/** Route-level code splitting: farm workspace sections load on first visit. */
+function lazyPage<M extends Record<string, ComponentType>>(load: () => Promise<M>, name: keyof M) {
+  return lazy(async () => ({ default: (await load())[name] }))
+}
+
+const DashboardPage = lazyPage(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage')
+const PlotsPage = lazyPage(() => import('@/features/plots/PlotsPage'), 'PlotsPage')
+const PlotFormPage = lazyPage(() => import('@/features/plots/PlotFormPage'), 'PlotFormPage')
+const ActivitiesPage = lazyPage(
+  () => import('@/features/activities/ActivitiesPage'),
+  'ActivitiesPage',
+)
+const ActivityFormPage = lazyPage(
+  () => import('@/features/activities/ActivityFormPage'),
+  'ActivityFormPage',
+)
+const FinancePage = lazyPage(() => import('@/features/finance/FinancePage'), 'FinancePage')
+const TransactionFormPage = lazyPage(
+  () => import('@/features/finance/TransactionFormPage'),
+  'TransactionFormPage',
+)
+const FarmSettingsPage = lazyPage(
+  () => import('@/features/farms/FarmSettingsPage'),
+  'FarmSettingsPage',
+)
 
 const guest = (element: ReactNode, redirectTo?: string) => (
   <GuestOnly redirectTo={redirectTo}>{element}</GuestOnly>
@@ -38,8 +64,25 @@ export const routes: RouteObject[] = [
       { path: 'account', element: auth(<AccountPage />) },
       { path: 'farms', element: auth(<FarmsPage />) },
       { path: 'farms/new', element: auth(<CreateFarmPage />) },
-      { path: 'farms/:farmId', element: auth(<FarmDetailPage />) },
-      { path: 'farms/:farmId/edit', element: auth(<EditFarmPage />) },
+      {
+        path: 'farms/:farmId',
+        element: auth(<FarmLayout />),
+        children: [
+          { index: true, element: <DashboardPage /> },
+          { path: 'plots', element: <PlotsPage /> },
+          { path: 'plots/new', element: <PlotFormPage /> },
+          { path: 'plots/:plotId/edit', element: <PlotFormPage /> },
+          { path: 'activities', element: <ActivitiesPage /> },
+          { path: 'activities/new', element: <ActivityFormPage /> },
+          { path: 'activities/:activityId/edit', element: <ActivityFormPage /> },
+          { path: 'finance', element: <FinancePage /> },
+          { path: 'finance/new', element: <TransactionFormPage /> },
+          { path: 'finance/:transactionId/edit', element: <TransactionFormPage /> },
+          { path: 'settings', element: <FarmSettingsPage /> },
+          { path: 'edit', element: <EditFarmPage /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

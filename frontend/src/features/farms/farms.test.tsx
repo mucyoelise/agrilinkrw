@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { makeFarm, makeMember, makeUser, meAsMember } from '@/test/fixtures'
+import { makeDashboard, makeFarm, makeMember, makeUser, meAsMember } from '@/test/fixtures'
 import { mockApi, paginated, type Routes } from '@/test/mockApi'
 import { renderRoute } from '@/test/render'
 
@@ -52,6 +52,7 @@ describe('farm list', () => {
       ],
       'GET /farms/11/': [200, makeFarm({ id: 11, name: 'Inka Ranch', my_role: 'worker' })],
       'GET /farms/11/members/?page_size=100': [200, paginated([])],
+      'GET /farms/11/dashboard/': [200, makeDashboard({ my_role: 'worker', finance: null })],
     })
     const { router } = renderRoute('/farms')
 
@@ -184,7 +185,7 @@ describe('farm detail and members', () => {
       ...ownerRoutes,
       'POST /farms/10/members/': [201, makeMember(3, 'manager')],
     })
-    renderRoute('/farms/10')
+    renderRoute('/farms/10/settings')
 
     expect(await screen.findByRole('link', { name: 'Edit farm' })).toHaveAttribute(
       'href',
@@ -221,7 +222,7 @@ describe('farm detail and members', () => {
         { role: ['A farm must keep at least one owner. Add another owner first.'] },
       ],
     })
-    renderRoute('/farms/10')
+    renderRoute('/farms/10/settings')
 
     await user.selectOptions(await screen.findByLabelText('Role for Aline Uwase'), 'worker')
     expect(await screen.findByRole('alert')).toHaveTextContent(/at least one owner/)
@@ -240,7 +241,7 @@ describe('farm detail and members', () => {
       ],
       'DELETE /farms/10/members/6/': [204],
     })
-    const { router } = renderRoute('/farms/10')
+    const { router } = renderRoute('/farms/10/settings')
 
     expect(await screen.findByText('Member 5')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Edit farm' })).not.toBeInTheDocument()
@@ -263,7 +264,7 @@ describe('farm detail and members', () => {
         paginated([makeMember(6, 'manager', meAsMember)]),
       ],
     })
-    renderRoute('/farms/10')
+    renderRoute('/farms/10/settings')
 
     const form = (await screen.findByRole('heading', { name: 'Add a member' })).closest('form')!
     expect(
@@ -305,7 +306,7 @@ describe('farm detail and members', () => {
     await waitFor(() => expect(screen.getByLabelText('District')).toHaveValue('24'))
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    await waitFor(() => expect(router.state.location.pathname).toBe('/farms/10'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/farms/10/settings'))
     expect(calls.find((c) => c.method === 'PATCH')!.body).toMatchObject({
       name: 'Ubumwe Cooperative Farm',
       district: 24,

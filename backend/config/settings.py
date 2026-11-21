@@ -83,7 +83,9 @@ DATABASES = {
         "PASSWORD": env("POSTGRES_PASSWORD", default=""),
         "HOST": env("POSTGRES_HOST", default="localhost"),
         "PORT": env("POSTGRES_PORT", default="5432"),
-        "CONN_MAX_AGE": 60,
+        # Persistent connections only outside development: runserver handles each request in a
+        # new thread, so kept-alive connections pile up until PostgreSQL refuses new clients.
+        "CONN_MAX_AGE": int(env("DJANGO_DB_CONN_MAX_AGE", default="0" if DEBUG else "60")),
         "CONN_HEALTH_CHECKS": True,
         "OPTIONS": {"connect_timeout": 5},
     }
@@ -182,11 +184,17 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "AgriLink Rwanda API",
     "DESCRIPTION": (
         "Agriculture & Livestock Management System for Rwanda. "
-        "Phase 1: authentication, profiles, farms, memberships and Rwanda locations."
+        "Phases 1-2: authentication, profiles, farms, memberships, Rwanda locations, plots, "
+        "activities, basic RWF finance and the farm dashboard."
     ),
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SCHEMA_PATH_PREFIX": r"/api/v[0-9]+",
+    "ENUM_NAME_OVERRIDES": {
+        "FarmRoleEnum": "apps.farms.models.FarmRole",
+        "ActivityCategoryEnum": "apps.farms.models.ActivityCategory",
+        "TransactionCategoryEnum": "apps.farms.models.TransactionCategory",
+    },
 }
 
 # --- Logging ------------------------------------------------------------------------------
