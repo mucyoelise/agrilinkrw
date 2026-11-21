@@ -1,0 +1,173 @@
+"""Marketplace rules: who may sell, private source links, inquiry state changes, notifications."""
+
+import logging
+
+from django.conf import settings
+from django.core.mail import send_mail
+from django.db import IntegrityError, transaction
+from django.db.models import F, Q
+from django.utils import timezone
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
+
+from apps.farms.access import EDITORS
+from apps.farms.models import FarmMembership
+from apps.marketplace.models import (
+    Inquiry,
+    InquiryMessage,
+    InquiryStatus,
+    Listing,
+    ListingStatus,
+    SellerProfile,
+)
+
+logger = logging.getLogger(__name__)
+audit = logging.getLogger("agrilink.audit")
+
+EMAIL_REQUIRED = "Confirm your email address before using the marketplace."
+NO_PROFILE = "Create your seller profile first."
+SUSPENDED = "This shop is suspended. Contact AgriLink support."
+
+
+def require_confirmed_email(user) -> None:
+    if user.email_verified_at is None:
+        raise PermissionDenied(EMAIL_REQUIRED)
+
+
+def seller_of(user) -> SellerProfile:
+    """The user's own seller profile, usable for selling (404 if none, 403 if suspended)."""
+    profile = SellerProfile.objects.filter(user=user).select_related("district__parent").first()
+    if profile is None:
+        raise NotFound(NO_PROFILE)
+    if profile.suspended_at is not None:
+        raise PermissionDenied(SUSPENDED)
+    return profile
+
+
+def public_listings():
+    """Listings anyone may see: published, from a shop that is not suspended."""
+    return Listing.objects.filter(status=ListingStatus.PUBLISHED, seller__suspended_at__isnull=True)
+
+
+# --- Private links to farm records ------------------------------------------------------------
+def editable_farm_ids(user) -> list[int]:
+    return list(
+        FarmMembership.objects.filter(
+            user=user, role__in=EDITORS, farm__archived_at__isnull=True
+        ).values_list("farm_id", flat=True)
+    )
+
+
+# --- Notifications ----------------------------------------------------------------------------
+def _notify(user, subject: str, line: str) -> None:
+    """Short email without message content; the conversation stays in the app (DEC-37)."""
+    body = (
+        f"{line}\n\nOpen AgriLink Rwanda to read and reply: "
+        f"{settings.FRONTEND_URL.rstrip('/')}/market/inquiries\n"
+    )
+    try:
+        send_mail(f"{subject} — AgriLink Rwanda", body, settings.DEFAULT_FROM_EMAIL, [user.email])
+    except Exception:
+        logger.exception("Failed to send marketplace notification to user %s", user.pk)
+
+
+# --- Inquiries --------------------------------------------------------------------------------
+@transaction.atomic
+def start_inquiry(listing: Listing, buyer, body: str, quantity) -> Inquiry:
+    if listing.seller.user_id == buyer.pk:
+        raise ValidationError({"detail": "You cannot send an inquiry about your own listing."})
+    now = timezone.now()
+    try:
+        with transaction.atomic():
+            inquiry = Inquiry.objects.create(
+                listing=listing,
+                buyer=buyer,
+                seller=listing.seller,
+                quantity_wanted=quantity,
+                last_sender=buyer,
+                last_message_at=now,
+                buyer_read_at=now,
+            )
+    except IntegrityError:
+        existing = Inquiry.objects.filter(listing=listing, buyer=buyer).exclude(
+            status=InquiryStatus.CLOSED
+        )
+        raise ValidationError(
+            {
+                "detail": "You already have an open inquiry about this listing.",
+                "inquiry": existing.values_list("pk", flat=True).first(),
+            }
+        ) from None
+    InquiryMessage.objects.create(inquiry=inquiry, sender=buyer, body=body)
+    audit.info("inquiry.created inquiry=%s listing=%s buyer=%s", inquiry.pk, listing.pk, buyer.pk)
+    transaction.on_commit(
+        lambda: _notify(
+            listing.seller.user,
+            "New inquiry",
+            f"A buyer sent an inquiry about your listing “{listing.title}”.",
+        )
+    )
+    return inquiry
+
+
+def participant_inquiries(user):
+    return Inquiry.objects.filter(Q(buyer=user) | Q(seller__user=user))
+
+
+def role_in(inquiry: Inquiry, user) -> str:
+    return "buyer" if inquiry.buyer_id == user.pk else "seller"
+
+
+@transaction.atomic
+def add_message(inquiry: Inquiry, user, body: str) -> InquiryMessage:
+    inquiry = Inquiry.objects.select_for_update().get(pk=inquiry.pk)
+    if inquiry.status == InquiryStatus.CLOSED:
+        raise ValidationError({"detail": "This inquiry is closed."})
+    message = InquiryMessage.objects.create(inquiry=inquiry, sender=user, body=body)
+    role = role_in(inquiry, user)
+    inquiry.status = InquiryStatus.ANSWERED if role == "seller" else InquiryStatus.OPEN
+    inquiry.last_sender = user
+    inquiry.last_message_at = message.created_at
+    setattr(inquiry, f"{role}_read_at", message.created_at)
+    inquiry.save(update_fields=["status", "last_sender", "last_message_at", f"{role}_read_at"])
+    recipient = inquiry.seller.user if role == "buyer" else inquiry.buyer
+    title = inquiry.listing.title
+    transaction.on_commit(
+        lambda: _notify(recipient, "New reply", f"There is a new message about “{title}”.")
+    )
+    return message
+
+
+def close_inquiry(inquiry: Inquiry, user) -> Inquiry:
+    if inquiry.status != InquiryStatus.CLOSED:
+        inquiry.status = InquiryStatus.CLOSED
+        inquiry.closed_at = timezone.now()
+        inquiry.closed_by = user
+        inquiry.save(update_fields=["status", "closed_at", "closed_by"])
+        audit.info("inquiry.closed inquiry=%s by=%s", inquiry.pk, user.pk)
+    return inquiry
+
+
+def mark_read(inquiry: Inquiry, user) -> None:
+    field = f"{role_in(inquiry, user)}_read_at"
+    setattr(inquiry, field, timezone.now())
+    inquiry.save(update_fields=[field])
+
+
+def is_unread(inquiry: Inquiry, user) -> bool:
+    if inquiry.last_sender_id == user.pk:
+        return False
+    read_at = getattr(inquiry, f"{role_in(inquiry, user)}_read_at")
+    return read_at is None or read_at < inquiry.last_message_at
+
+
+def unread_counts(user) -> dict:
+    unread = ~Q(last_sender=user)
+    buying = Inquiry.objects.filter(unread, buyer=user).filter(
+        Q(buyer_read_at__isnull=True) | Q(buyer_read_at__lt=F("last_message_at"))
+    )
+    selling = Inquiry.objects.filter(unread, seller__user=user).filter(
+        Q(seller_read_at__isnull=True) | Q(seller_read_at__lt=F("last_message_at"))
+    )
+    counts = {"buying": buying.count(), "selling": selling.count()}
+    counts["total"] = counts["buying"] + counts["selling"]
+    return counts

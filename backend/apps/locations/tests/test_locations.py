@@ -22,8 +22,11 @@ def test_seeded_provinces_and_districts() -> None:
 
 
 @pytest.mark.django_db
-def test_location_api_requires_authentication(api) -> None:
-    assert api.get(URL, {"level": "province"}).status_code == 403
+def test_location_api_is_public_reference_data(api) -> None:
+    """Public since Phase 4 (DEC-38): the marketplace filters by province/district."""
+    response = api.get(URL, {"level": "province"})
+    assert response.status_code == 200 and len(response.json()) == 5
+    assert api.get(URL).status_code == 400  # still requires a filter
 
 
 @pytest.mark.django_db

@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.farms",
     "apps.crops",
     "apps.livestock",
+    "apps.marketplace",
 ]
 
 MIDDLEWARE = [
@@ -143,6 +144,14 @@ DEFAULT_CURRENCY = "RWF"
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# --- Uploaded files (listing photos, Phase 4) ---------------------------------------------
+# Local disk in development; production storage is decided with deployment (Phase 7).
+MEDIA_URL = "/media/"
+MEDIA_ROOT = Path(env("DJANGO_MEDIA_ROOT", default=str(BASE_DIR / "media")))
+# Request bodies above this are rejected before reaching views (photos are limited to 5 MB).
+DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
+
 # --- Security -----------------------------------------------------------------------------
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
@@ -179,15 +188,24 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "auth": "10/min"},
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "60/min",
+        "user": "600/min",
+        "auth": "10/min",
+        # Marketplace abuse limits (DEC-36): new inquiries/messages and listing writes per user.
+        "inquiries": "30/hour",
+        "listing_writes": "120/hour",
+        "uploads": "60/hour",
+    },
 }
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "AgriLink Rwanda API",
     "DESCRIPTION": (
         "Agriculture & Livestock Management System for Rwanda. "
-        "Phases 1-2: authentication, profiles, farms, memberships, Rwanda locations, plots, "
-        "activities, basic RWF finance and the farm dashboard."
+        "Phases 1-4: accounts, farms and memberships, plots, activities and RWF finance, "
+        "crop and livestock records with care reminders, and the marketplace (listings, "
+        "seller profiles, private inquiries)."
     ),
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -196,6 +214,10 @@ SPECTACULAR_SETTINGS = {
         "FarmRoleEnum": "apps.farms.models.FarmRole",
         "ActivityCategoryEnum": "apps.farms.models.ActivityCategory",
         "TransactionCategoryEnum": "apps.farms.models.TransactionCategory",
+        "ListingCategoryEnum": "apps.marketplace.models.ListingCategory",
+        "ListingStatusEnum": "apps.marketplace.models.ListingStatus",
+        "ListingUnitEnum": "apps.marketplace.models.ListingUnit",
+        "InquiryStatusEnum": "apps.marketplace.models.InquiryStatus",
     },
 }
 

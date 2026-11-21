@@ -91,3 +91,16 @@ Animal, batch and movement ids are looked up inside the farm (and the animal or 
 | Care summary | With costs | With costs | `costs` is null | 404 |
 
 Record ids are looked up inside the farm. An animal or batch from another farm in a request body is rejected with 400, and the animal or batch of a record cannot be changed after creation.
+
+### Implemented in Phase 4: marketplace (DEC-33 to DEC-38)
+| Marketplace operation | Visitor (signed out) | Signed-in user | Shop owner (own data) | Other users | Platform admin |
+|---|---|---|---|---|---|
+| Search listings, view a published listing or a shop page | Yes | Yes | Yes | Yes | Yes |
+| Create a shop | No (403) | Confirmed email only | — | — | Django admin |
+| Create / edit / publish / close / delete listings, add photos | No | Needs a shop that is not suspended | Own only | 404 | Close via admin (moderation) |
+| See a listing's private farm-record link | No | No | Own only | Never | Admin only |
+| Send an inquiry | No | Confirmed email, not on own listing | — | — | — |
+| Read / reply / close an inquiry | No | Participants only | Participant (seller side) | 404 | **Not registered in the admin** (no audited support access yet) |
+| Mark a shop reviewed, suspend a shop | No | No | No | No | Yes (Django admin actions) |
+
+A listing may only link to cycles, batches or animals of farms where the seller is an owner or manager. Workers' farm records can't be linked.

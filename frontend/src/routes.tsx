@@ -62,6 +62,17 @@ const FarmSettingsPage = lazyPage(
   'FarmSettingsPage',
 )
 
+const MarketPage = lazyPage(() => import('@/features/marketplace/MarketPage'), 'MarketPage')
+const ListingPage = lazyPage(() => import('@/features/marketplace/ListingPage'), 'ListingPage')
+const SellerPage = lazyPage(() => import('@/features/marketplace/SellerPage'), 'SellerPage')
+const SellingPage = lazyPage(() => import('@/features/marketplace/SellingPage'), 'SellingPage')
+const ListingFormPage = lazyPage(
+  () => import('@/features/marketplace/ListingFormPage'),
+  'ListingFormPage',
+)
+const InquiriesPage = lazyPage(() => import('@/features/marketplace/InquiryPages'), 'InquiriesPage')
+const InquiryPage = lazyPage(() => import('@/features/marketplace/InquiryPages'), 'InquiryPage')
+
 const guest = (element: ReactNode, redirectTo?: string) => (
   <GuestOnly redirectTo={redirectTo}>{element}</GuestOnly>
 )
@@ -81,6 +92,15 @@ export const routes: RouteObject[] = [
       { path: 'verify-email', element: <VerifyEmailPage /> },
       { path: 'welcome', element: auth(<WelcomePage />) },
       { path: 'account', element: auth(<AccountPage />) },
+      // Marketplace: browsing is public; selling and inquiries need an account.
+      { path: 'market', element: <MarketPage /> },
+      { path: 'market/listings/:listingId', element: <ListingPage /> },
+      { path: 'market/sellers/:sellerId', element: <SellerPage /> },
+      { path: 'market/selling', element: auth(<SellingPage />) },
+      { path: 'market/selling/listings/new', element: auth(<ListingFormPage />) },
+      { path: 'market/selling/listings/:listingId', element: auth(<ListingFormPage />) },
+      { path: 'market/inquiries', element: auth(<InquiriesPage />) },
+      { path: 'market/inquiries/:inquiryId', element: auth(<InquiryPage />) },
       { path: 'farms', element: auth(<FarmsPage />) },
       { path: 'farms/new', element: auth(<CreateFarmPage />) },
       {

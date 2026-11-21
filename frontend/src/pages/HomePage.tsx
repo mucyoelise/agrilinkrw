@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { HealthStatusCard } from '@/features/system/HealthStatusCard'
 import { CURRENCY, DISPLAY_TIME_ZONE, formatRWF } from '@/lib/format'
 
-const PLANNED_MODULES = ['records', 'livestock', 'marketplace', 'inputs'] as const
+const PLANNED_MODULES = ['commerce', 'logistics', 'community', 'cooperatives'] as const
 
 export function HomePage() {
   const { t, i18n } = useTranslation()
@@ -27,6 +27,9 @@ export function HomePage() {
           </Link>
           <Link to="/login" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
             {t('home.ctaLogin')}
+          </Link>
+          <Link to="/market" className={buttonVariants({ size: 'lg', variant: 'secondary' })}>
+            {t('home.ctaMarket')}
           </Link>
         </div>
         <p className="bg-card mt-6 max-w-2xl rounded-md border px-4 py-3 text-sm">

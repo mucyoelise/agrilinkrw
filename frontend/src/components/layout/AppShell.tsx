@@ -1,11 +1,13 @@
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
+import { LoadingState } from '@/components/ui/spinner'
 import { useCurrentUser, useLogout } from '@/features/auth/api'
 import { EmailVerificationBanner } from '@/features/auth/EmailVerificationBanner'
 import { FarmSwitcher } from '@/features/farms/FarmSwitcher'
+import { useNotifications } from '@/features/marketplace/api'
 import { setLastFarmId } from '@/features/farms/lastFarm'
 import { rememberLanguage } from '@/i18n'
 import { cn } from '@/lib/utils'
@@ -24,6 +26,7 @@ export function AppShell() {
   const { t, i18n } = useTranslation()
   const { data: user } = useCurrentUser()
   const logout = useLogout()
+  const unread = useNotifications(Boolean(user)).data?.total ?? 0
   const navigate = useNavigate()
   const preferred = user?.preferred_language
 
@@ -67,6 +70,11 @@ export function AppShell() {
           {user && <FarmSwitcher />}
           <LanguageSwitcher />
           {!user && (
+            <Link to="/market" className="text-sm font-medium underline-offset-4 hover:underline">
+              {t('nav.market')}
+            </Link>
+          )}
+          {!user && (
             <Link
               to="/login"
               className="text-primary text-sm font-medium underline-offset-4 hover:underline"
@@ -80,6 +88,18 @@ export function AppShell() {
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-1 px-2 py-1 sm:px-4">
               <NavLink to="/farms" className={navClass}>
                 {t('nav.farms')}
+              </NavLink>
+              <NavLink to="/market" end className={navClass}>
+                {t('nav.market')}
+              </NavLink>
+              <NavLink to="/market/inquiries" className={navClass}>
+                {t('nav.inquiries')}
+                {unread > 0 && ' '}
+                {unread > 0 && (
+                  <span className="bg-primary text-primary-foreground ml-1.5 rounded-full px-1.5 text-xs">
+                    {unread} <span className="sr-only">{t('market.inquiries.unread')}</span>
+                  </span>
+                )}
               </NavLink>
               <NavLink to="/account" className={navClass}>
                 {t('nav.account')}
@@ -102,7 +122,9 @@ export function AppShell() {
       <EmailVerificationBanner />
 
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        <Outlet />
+        <Suspense fallback={<LoadingState label={t('common.loading')} />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       <footer className="text-muted-foreground border-t">

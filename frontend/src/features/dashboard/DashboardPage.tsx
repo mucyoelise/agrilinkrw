@@ -414,9 +414,8 @@ function GettingStarted({ data }: { data: Dashboard }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">
-                    {t(`dashboard.start.steps.${step.key}.title`)}
+                    {t(`dashboard.start.steps.${step.key}.title`)}{' '}
                     <span className="sr-only">
-                      {' '}
                       ({step.done ? t('welcome.done') : t('welcome.todo')})
                     </span>
                   </span>
