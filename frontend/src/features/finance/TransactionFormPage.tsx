@@ -17,6 +17,7 @@ import { kigaliToday } from '@/lib/format'
 
 import {
   CATEGORIES_BY_KIND,
+  originPath,
   isValidAmount,
   useCreateTransaction,
   useTransaction,
@@ -43,16 +44,16 @@ export function TransactionFormPage() {
     )
   }
   if (editing && txn.data && txn.data.source !== 'manual') {
-    const cycle = txn.data.planting_cycle
+    const origin = txn.data.origin
     return (
       <Alert variant="info" className="space-y-2">
         <p>{t('finance.linked.locked')}</p>
-        {cycle && (
+        {origin && (
           <Link
-            to={`/farms/${farm.id}/crops/${cycle.id}`}
+            to={originPath(farm.id, txn.data)}
             className="text-primary font-medium underline-offset-4 hover:underline"
           >
-            {t('finance.linked.open', { label: cycle.label })}
+            {t('finance.linked.open', { label: origin.label })}
           </Link>
         )}
       </Alert>

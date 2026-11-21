@@ -82,6 +82,13 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 - Migrations: `crops.0001_initial`, `crops.0002_seed_crop_catalog` (data migration with frozen list, reversible), `farms.0003_transaction_source_and_cycle`. A forward → backward → forward run was checked on a scratch database.
 - `CropActivity` from §2 is covered by `CropInput` (inputs with quantities) plus the general `farms.FarmActivity` (labour and other work).
 
+## 7c. Implemented in Phase 3b (livestock register)
+- `livestock.Species` (catalog/farm, default tracking), `livestock.Animal` (tag unique per farm, sex, birth date + estimate flag, mother, status), `livestock.AnimalBatch` (name unique per farm, purpose, start date) and `livestock.LivestockMovement`. The movement is the ledger the §3 modeling warning asks for: signed `count_change` with type/sign constraints, exactly one target, one arrival and at most one departure per animal, and an optional one-to-one Finance entry.
+- Batch counts are derived (sum of movements). The conceptual `AnimalBatch.initial_count/current_count` fields are deliberately **not** stored.
+- `AnimalEvent` from §3 is split: arrivals/departures/count changes are `LivestockMovement` (3b); health, vaccination, feeding, breeding and production records come in 3c.
+- `farms.FinancialTransaction`: new expense category `livestock_purchase` and source `livestock`.
+- Migrations: `farms.0004_livestock_category_and_source`, `livestock.0001_initial`, `livestock.0002_seed_species` (reversible data migration). A forward → backward → forward run was checked on a scratch database.
+
 ## 8. Rules before migrations
 - Document entity ownership and permission matrix before implementing endpoints.
 - Use DB constraints for unique identifiers, nonnegative quantities where appropriate, valid status transitions, and referential integrity.

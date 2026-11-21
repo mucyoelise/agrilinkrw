@@ -20,6 +20,12 @@ export type Dashboard = {
     done_last_30_days: number
   }
   crops: { total_cycles: number; growing_cycles: number; harvests_last_30_days: number }
+  livestock: {
+    head_count: number
+    animals: number
+    active_batches: number
+    by_species: { species: { id: number; name: string }; total: number }[]
+  }
   agenda: Activity[]
   overdue: Activity[]
   /** Null for members who may not see finances (workers). */

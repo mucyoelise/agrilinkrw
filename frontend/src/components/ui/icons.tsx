@@ -38,6 +38,13 @@ export const CropIcon = (p: ComponentProps<'svg'>) => (
   </Svg>
 )
 
+export const LivestockIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="M5 9c0-2 1.5-3.5 3.5-3.5h7C17.5 5.5 19 7 19 9v4.5a4.5 4.5 0 0 1-4.5 4.5h-5A4.5 4.5 0 0 1 5 13.5zM5 8 3 6M19 8l2-2" />
+    <path d="M9.5 15h.01M14.5 15h.01M10 11h.01M14 11h.01" />
+  </Svg>
+)
+
 export const ActivityIcon = (p: ComponentProps<'svg'>) => (
   <Svg {...p}>
     <rect x="4" y="5" width="16" height="15" rx="2" />

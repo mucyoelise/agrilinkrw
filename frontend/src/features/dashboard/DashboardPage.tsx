@@ -37,6 +37,7 @@ function DashboardView({ data }: { data: Dashboard }) {
   const lang = i18n.language
   const base = `/farms/${farm.id}`
   const growsCrops = farm.farm_type !== 'livestock'
+  const keepsLivestock = farm.farm_type !== 'crop'
 
   return (
     <div className="space-y-6">
@@ -58,7 +59,7 @@ function DashboardView({ data }: { data: Dashboard }) {
 
       {actionError !== null && <Alert variant="error">{toFormErrors(actionError, t).form}</Alert>}
 
-      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-4">
         <StatCard
           label={t('dashboard.stats.plots')}
           value={String(data.plots.count)}
@@ -73,6 +74,17 @@ function DashboardView({ data }: { data: Dashboard }) {
               : []),
           ].join(' · ')}
         />
+        {keepsLivestock && (
+          <StatCard
+            label={t('dashboard.stats.animals')}
+            value={String(data.livestock.head_count)}
+            detail={
+              data.livestock.by_species
+                .map((row) => `${row.species.name} ${row.total}`)
+                .join(' · ') || t('dashboard.stats.noAnimals')
+            }
+          />
+        )}
         <StatCard
           label={t('dashboard.stats.dueToday')}
           value={String(data.activities.due_today)}
@@ -147,6 +159,16 @@ function DashboardView({ data }: { data: Dashboard }) {
           {canEdit && <QuickAction to={`${base}/plots/new`}>{t('plots.add')}</QuickAction>}
           {canEdit && growsCrops && (
             <QuickAction to={`${base}/crops/new`}>{t('crops.start')}</QuickAction>
+          )}
+          {canEdit && keepsLivestock && (
+            <>
+              <QuickAction to={`${base}/livestock/animals/new`}>
+                {t('livestock.animals.add')}
+              </QuickAction>
+              <QuickAction to={`${base}/livestock/batches/new`}>
+                {t('livestock.batches.add')}
+              </QuickAction>
+            </>
           )}
           {data.finance && (
             <>
@@ -293,6 +315,15 @@ function GettingStarted({ data }: { data: Dashboard }) {
   const steps: Step[] = [
     { key: 'farm', done: true },
     ...(canEdit ? [{ key: 'plot', done: data.plots.count > 0, to: `${base}/plots/new` }] : []),
+    ...(canEdit && farm.farm_type !== 'crop'
+      ? [
+          {
+            key: 'livestock',
+            done: data.livestock.head_count > 0,
+            to: `${base}/livestock`,
+          },
+        ]
+      : []),
     ...(canEdit && farm.farm_type !== 'livestock'
       ? [
           {

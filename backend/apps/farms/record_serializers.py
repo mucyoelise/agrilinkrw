@@ -16,6 +16,7 @@ from apps.farms.models import (
     FarmActivity,
     FinancialTransaction,
     Plot,
+    TransactionSource,
 )
 
 
@@ -148,6 +149,7 @@ class TransactionSerializer(serializers.ModelSerializer):
     )
     plot = FarmPlotField(required=False, allow_null=True)
     planting_cycle = FarmCycleField(required=False, allow_null=True)
+    origin = serializers.SerializerMethodField()
     created_by = serializers.SerializerMethodField()
 
     class Meta:
@@ -162,6 +164,7 @@ class TransactionSerializer(serializers.ModelSerializer):
             "plot",
             "planting_cycle",
             "source",
+            "origin",
             "created_by",
             "created_at",
             "updated_at",
@@ -171,6 +174,21 @@ class TransactionSerializer(serializers.ModelSerializer):
     def get_created_by(self, txn: FinancialTransaction) -> dict | None:
         user = txn.created_by
         return {"id": user.pk, "full_name": user.full_name} if user else None
+
+    def get_origin(self, txn: FinancialTransaction) -> dict | None:
+        """The record that posted this entry (DEC-25), for linking back to it; null if manual."""
+        if txn.source == TransactionSource.CROP_INPUT and txn.planting_cycle_id:
+            ref = FarmCycleField().to_representation(txn.planting_cycle)
+            return {"kind": "planting_cycle", **ref}
+        if txn.source == TransactionSource.LIVESTOCK:
+            movement = getattr(txn, "livestock_movement", None)
+            if movement is not None and movement.animal_id:
+                animal = movement.animal
+                label = f"{animal.species.name} #{animal.tag}"
+                return {"kind": "animal", "id": animal.pk, "label": label}
+            if movement is not None and movement.batch_id:
+                return {"kind": "batch", "id": movement.batch_id, "label": movement.batch.name}
+        return None
 
     def validate_description(self, value: str) -> str:
         return value.strip()

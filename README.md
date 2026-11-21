@@ -3,7 +3,9 @@
 A unified web platform for crop farmers, livestock farmers, agricultural buyers, and suppliers in Rwanda. Expansion modules include transport/logistics and agricultural community/knowledge, with cooperatives and agricultural experts as future audiences.
 
 ## Status
-**Phase 3a (crop production) is implemented, pending review.** Farms can start planting cycles (crop, variety, plot, Rwandan season A/B/C), record inputs and harvests, and see a recorded profit per cycle and per season. Input costs are added to Finance automatically as linked entries, so nothing is entered twice. Livestock (3b) and animal care with reminders (3c) follow.
+**Phase 3b (livestock register) is implemented, pending review.** Farms can register individual animals (tag, breed, sex, birth date, mother) and batches such as flocks. A batch's count is always the sum of recorded arrivals and departures, so it can't be double-counted or go below zero. Purchase and sale prices are added to Finance automatically. Animal care and reminders (3c) follow.
+
+Phase 3a (crop production) is merged: farms can start planting cycles (crop, variety, plot, Rwandan season A/B/C), record inputs and harvests, and see a recorded profit per cycle and per season. Input costs are added to Finance automatically as linked entries, so nothing is entered twice.
 
 Phase 2 (farm dashboard, plots, activities and basic finance) is merged. On top of Phase 1 (email accounts, profiles and roles, farms with Rwanda locations, owner/manager/worker memberships), each farm now has a workspace with:
 - an overview dashboard: getting-started checklist, figures computed by the API from saved records, overdue tasks, a 7-day calendar and quick actions
@@ -22,6 +24,7 @@ Crop cycles, livestock, the marketplace and payments come in later phases (see `
 │   ├── apps/accounts/        email login, profile, roles, verification, password reset
 │   ├── apps/locations/       Rwanda administrative areas + CSV import command
 │   ├── apps/crops/           crop catalog, planting cycles, inputs (cost → Finance), harvests
+│   ├── apps/livestock/       species, animals, batches, movement ledger (prices → Finance)
 │   ├── apps/farms/           farms, memberships, access rules (access.py), plots, activities,
 │   │                         finance entries (record_*.py) and derived figures (summaries.py)
 │   ├── requirements.txt      pinned runtime deps
@@ -32,7 +35,8 @@ Crop cycles, livestock, the marketplace and payments come in later phases (see `
 │   ├── src/components/ui/    shadcn/ui-compatible primitives (Button, Card, Badge)
 │   ├── src/components/layout app shell, brand mark, language switcher
 │   ├── src/features/         feature modules: auth/, account/, farms/ (incl. farm workspace
-│   │                         layout), dashboard/, plots/, crops/, activities/, finance/, system/
+│   │                         layout), dashboard/, plots/, crops/, livestock/, activities/, finance/,
+│   │                         system/
 │   ├── src/i18n/             i18next setup, en.json, rw.json (pending native review)
 │   ├── src/lib/              API client (session + CSRF), RWF/Kigali formatters, cn()
 │   ├── src/pages/            route pages
@@ -122,7 +126,7 @@ Frontend (run from `frontend/`):
 | Everything above | `npm run check` |
 
 ### Using the farm workspace
-Open a farm from **My farms** (or the farm switcher). The sections are Overview, Plots, Crops (crop and mixed farms), Activities, Finance (owners and managers only) and Farm & team (profile, members, archive). Workers can record activities and tick off tasks but cannot see finances (`docs/permissions.md`).
+Open a farm from **My farms** (or the farm switcher). The sections are Overview, Plots, Crops (crop and mixed farms), Livestock (livestock and mixed farms), Activities, Finance (owners and managers only) and Farm & team (profile, members, archive). Workers can record activities and tick off tasks but cannot see finances (`docs/permissions.md`).
 
 ## Key conventions (Phase 0)
 - API base path `/api/v1/`. DRF requires authentication by default; public endpoints opt out explicitly (health, schema/docs, and the sign-in/registration/reset/verification endpoints). Endpoint list: `docs/api-contract.md`.

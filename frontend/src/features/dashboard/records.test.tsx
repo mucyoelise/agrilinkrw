@@ -33,7 +33,13 @@ describe('farm dashboard', () => {
     renderRoute('/farms/10')
 
     expect(await screen.findByRole('heading', { name: 'Getting started' })).toBeInTheDocument()
-    expect(screen.getByText('1 of 6 done')).toBeInTheDocument()
+    expect(screen.getByText('1 of 7 done')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'Getting started' })).getByRole('link', {
+        name: /Register your animals/,
+      }),
+    ).toHaveAttribute('href', '/farms/10/livestock')
+    expect(screen.getByText('None registered yet')).toBeInTheDocument()
     const checklist = screen.getByRole('region', { name: 'Getting started' })
     expect(within(checklist).getByRole('link', { name: /Start a planting cycle/ })).toHaveAttribute(
       'href',
@@ -66,6 +72,15 @@ describe('farm dashboard', () => {
         makeDashboard({
           plots: { count: 3, total_area_hectares: '2.0000' },
           crops: { total_cycles: 2, growing_cycles: 1, harvests_last_30_days: 0 },
+          livestock: {
+            head_count: 232,
+            animals: 2,
+            active_batches: 2,
+            by_species: [
+              { species: { id: 1, name: 'Cattle' }, total: 2 },
+              { species: { id: 5, name: 'Chicken' }, total: 230 },
+            ],
+          },
           activities: { total: 4, due_today: 1, overdue: 1, upcoming: 2, done_last_30_days: 1 },
           agenda: [makeActivity({ id: 5, title: 'Spray maize' })],
           overdue: [makeActivity({ id: 6, title: 'Mend fence', date: '2026-11-19' })],
@@ -81,6 +96,7 @@ describe('farm dashboard', () => {
     expect(await screen.findByText('2 ha in total · 1 crop growing')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Getting started' })).not.toBeInTheDocument()
     expect(screen.getByText('2 more in the next 6 days')).toBeInTheDocument()
+    expect(screen.getByText('Cattle 2 · Chicken 230')).toBeInTheDocument()
     expect(screen.getByText(/74,999\.50/)).toBeInTheDocument()
     const attention = screen.getByRole('region', { name: 'Needs attention' })
     expect(within(attention).getByText('Mend fence')).toBeInTheDocument()

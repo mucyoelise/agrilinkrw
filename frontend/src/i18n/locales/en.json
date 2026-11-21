@@ -307,7 +307,8 @@
     "activities": "Activities",
     "finance": "Finance",
     "settings": "Farm & team",
-    "crops": "Crops"
+    "crops": "Crops",
+    "livestock": "Livestock"
   },
   "records": {
     "notFound": "This record was not found. It may have been removed.",
@@ -437,7 +438,8 @@
     "transport": "Transport",
     "land_rent": "Land rent",
     "utilities": "Water and electricity",
-    "other_expense": "Other expense"
+    "other_expense": "Other expense",
+    "livestock_purchase": "Animal purchase"
   },
   "finance": {
     "title": "Finance",
@@ -494,11 +496,12 @@
       "noCycle": "Not for a specific planting cycle"
     },
     "linked": {
-      "locked": "This entry was added automatically from a crop input. Change or delete the input on its planting cycle instead.",
+      "locked": "This entry was added automatically from a crop input or a livestock purchase or sale. Change or remove it there instead.",
       "open": "Open {{label}}"
     },
     "sources": {
-      "crop_input": "From a crop input"
+      "crop_input": "From a crop input",
+      "livestock": "From livestock"
     }
   },
   "dashboard": {
@@ -518,7 +521,9 @@
       "totalActivities": "Activities recorded",
       "totalActivitiesHint": "Planned and done, all time",
       "growing_one": "{{count}} crop growing",
-      "growing_other": "{{count}} crops growing"
+      "growing_other": "{{count}} crops growing",
+      "animals": "Animals",
+      "noAnimals": "None registered yet"
     },
     "overdue": {
       "title": "Needs attention",
@@ -550,6 +555,10 @@
         "cycle": {
           "title": "Start a planting cycle",
           "body": "Record what you planted, where and when."
+        },
+        "livestock": {
+          "title": "Register your animals",
+          "body": "Individual animals with their tag, or flocks and other groups."
         },
         "activity": {
           "title": "Plan or record an activity",
@@ -723,6 +732,125 @@
       "harvested": "Harvested",
       "tableCaption": "Planting cycles with recorded costs, income and profit",
       "explain": "Calculated only from Finance entries linked to planting cycles. Costs or sales not linked to a cycle, and anything not recorded, are not included, so treat profit as an estimate."
+    }
+  },
+  "sexes": {
+    "female": "Female",
+    "male": "Male",
+    "unknown": "Unknown"
+  },
+  "animalStatuses": {
+    "active": "On the farm",
+    "sold": "Sold",
+    "dead": "Died",
+    "slaughtered": "Slaughtered",
+    "transferred": "Transferred out",
+    "all": "All animals"
+  },
+  "movementTypes": {
+    "purchase": "Bought",
+    "birth": "Born / hatched here",
+    "transfer_in": "Received from elsewhere",
+    "sale": "Sold",
+    "death": "Died",
+    "slaughter": "Slaughtered for use",
+    "transfer_out": "Given or moved away",
+    "correction": "Count correction"
+  },
+  "livestock": {
+    "title": "Livestock",
+    "description": "Animals kept one by one, and groups such as flocks counted together. Counts come from recorded arrivals and departures.",
+    "forbidden": "Only farm owners and managers can register or change animals and batches.",
+    "tabs": {
+      "animals": "Individual animals",
+      "batches": "Batches and flocks"
+    },
+    "summary": {
+      "title": "On the farm now",
+      "head_one": "{{count}} animal",
+      "head_other": "{{count}} animals",
+      "split": "{{animals}} individual, {{batches}} in batches"
+    },
+    "fields": {
+      "species": "Species",
+      "usuallyIndividual": "Usually kept one by one",
+      "usuallyBatch": "Usually kept in groups",
+      "tag": "Tag or number",
+      "tagHint": "Ear tag or farm number, e.g. 015. Must be unique on this farm.",
+      "name": "Name",
+      "breed": "Breed",
+      "sex": "Sex",
+      "birthDate": "Birth date",
+      "estimated": "Birth date is an estimate",
+      "approx": "approx.",
+      "age": "Age",
+      "ageValue": "{{years}} y {{months}} m",
+      "mother": "Mother",
+      "noMother": "Unknown / not on this farm",
+      "arrival": "How did it arrive?",
+      "arrivedOn": "Arrived on",
+      "notes": "Notes",
+      "batchName": "Batch name",
+      "batchNameHint": "For example: Layers house 1, or Broilers Nov 2026.",
+      "purpose": "Purpose",
+      "purposeHint": "For example: eggs, meat, breeding.",
+      "firstArrival": "First arrival",
+      "startedOn": "Date",
+      "initialCount": "Number of animals"
+    },
+    "animals": {
+      "add": "Register an animal",
+      "editTitle": "Edit animal",
+      "submit": "Register animal",
+      "show": "Show",
+      "search": "Search",
+      "history": "Arrival and departure",
+      "recordDeparture": "Record a departure",
+      "bought": "Bought for {{price}}.",
+      "undoHint": "Recorded the departure by mistake? Remove it above to bring the animal back.",
+      "deleteConfirm": "Delete {{title}}? Use this only for an animal registered by mistake.",
+      "empty": {
+        "title": "No animals registered",
+        "body": "Register animals you keep one by one, such as cows, goats or pigs, with their tag.",
+        "bodyWorker": "The farm owner or manager has not registered any animals yet."
+      }
+    },
+    "batches": {
+      "add": "Start a batch",
+      "editTitle": "Edit batch",
+      "submit": "Start batch",
+      "formHint": "A batch is a group counted together, such as a flock of layers. Its count changes only through recorded arrivals and departures.",
+      "count_one": "{{count}} animal",
+      "count_other": "{{count}} animals",
+      "since": "since {{date}}",
+      "current": "Animals in this batch now",
+      "countExplain": "Calculated from the movements below; it cannot go below zero.",
+      "recordChange": "Record a change",
+      "history": "Movements",
+      "deleteConfirm": "Delete the batch {{name}}? Use this only for a batch started by mistake.",
+      "empty": {
+        "title": "No batches yet",
+        "body": "Start a batch for animals you count as a group, such as chickens, rabbits or fish.",
+        "bodyWorker": "The farm owner or manager has not started any batches yet."
+      }
+    },
+    "movements": {
+      "type": "What happened",
+      "date": "Date",
+      "count": "How many",
+      "countInvalid": "Enter a whole number, 1 or more.",
+      "direction": "Correction",
+      "increase": "Add animals (count was too low)",
+      "decrease": "Remove animals (count was too high)",
+      "salePrice": "Sale price (RWF)",
+      "purchasePrice": "Purchase price (RWF)",
+      "priceHint": "Added to Finance automatically.",
+      "notes": "Notes",
+      "submit": "Save",
+      "remove": "Remove",
+      "removeNamed": "Remove {{type}} of {{date}}",
+      "removeConfirm": "Remove this movement? Counts are recalculated.",
+      "removeConfirmPrice": "Remove this movement? Counts are recalculated and its Finance entry is voided (kept as a record)."
     }
   }
 }

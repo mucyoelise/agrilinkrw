@@ -19,6 +19,7 @@ from apps.farms.models import (
     Plot,
     TransactionKind,
 )
+from apps.livestock.summaries import livestock_counts
 
 CENT = Decimal("0.01")
 FINANCE_WINDOW_DAYS = 30
@@ -134,6 +135,7 @@ def farm_dashboard(farm: Farm, include_finance: bool) -> dict:
         },
         "activities": counts,
         "crops": crops,
+        "livestock": livestock_counts(farm),
         "agenda": list(agenda),
         "overdue": list(overdue),
         "finance": finance,
