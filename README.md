@@ -3,7 +3,13 @@
 A unified web platform for crop farmers, livestock farmers, agricultural buyers, and suppliers in Rwanda. Expansion modules include transport/logistics and agricultural community/knowledge, with cooperatives and agricultural experts as future audiences.
 
 ## Status
-**Phase 1 (authentication and farm registration) is implemented, pending review.** Users can register with email, confirm their email, sign in and out, reset their password, manage their profile and platform roles, register crop/livestock/mixed farms with Rwanda locations, manage owner/manager/worker memberships, and switch between farms. Crop and livestock records, dashboards, finance and the marketplace come in later phases (see `docs/implementation-plan.md`). The technology choices and phase schedule are still recommendations pending stakeholder confirmation (`docs/decisions.md`).
+**Phase 2 (farm dashboard, plots, activities and basic finance) is implemented, pending review.** On top of Phase 1 (email accounts, profiles and roles, farms with Rwanda locations, owner/manager/worker memberships), each farm now has a workspace with:
+- an overview dashboard: getting-started checklist, figures computed by the API from saved records, overdue tasks, a 7-day calendar and quick actions
+- plots with their area in hectares, ares or m²
+- activities: work done and planned tasks, which members can tick off
+- income and expenses in RWF with period totals and category breakdowns
+
+Crop cycles, livestock, the marketplace and payments come in later phases (see `docs/implementation-plan.md`). The technology choices and phase schedule are still recommendations pending stakeholder confirmation (`docs/decisions.md`).
 
 ## Directory layout
 ```text
@@ -13,7 +19,8 @@ A unified web platform for crop farmers, livestock farmers, agricultural buyers,
 │   ├── apps/core/            platform plumbing: health endpoint, pagination, JSON 404
 │   ├── apps/accounts/        email login, profile, roles, verification, password reset
 │   ├── apps/locations/       Rwanda administrative areas + CSV import command
-│   ├── apps/farms/           farms, memberships, farm-scoped access rules (access.py)
+│   ├── apps/farms/           farms, memberships, access rules (access.py), plots, activities,
+│   │                         finance entries (record_*.py) and derived figures (summaries.py)
 │   ├── requirements.txt      pinned runtime deps
 │   ├── requirements-dev.txt  + pytest, pytest-django, ruff
 │   ├── pyproject.toml        ruff + pytest configuration
@@ -21,7 +28,8 @@ A unified web platform for crop farmers, livestock farmers, agricultural buyers,
 ├── frontend/                 React + TypeScript + Vite
 │   ├── src/components/ui/    shadcn/ui-compatible primitives (Button, Card, Badge)
 │   ├── src/components/layout app shell, brand mark, language switcher
-│   ├── src/features/         feature modules: auth/, account/, farms/, system/
+│   ├── src/features/         feature modules: auth/, account/, farms/ (incl. farm workspace
+│   │                         layout), dashboard/, plots/, activities/, finance/, system/
 │   ├── src/i18n/             i18next setup, en.json, rw.json (pending native review)
 │   ├── src/lib/              API client (session + CSRF), RWF/Kigali formatters, cn()
 │   ├── src/pages/            route pages
@@ -110,6 +118,9 @@ Frontend (run from `frontend/`):
 | Production build | `npm run build` (preview: `npm run preview`) |
 | Everything above | `npm run check` |
 
+### Using the farm workspace
+Open a farm from **My farms** (or the farm switcher). The sections are Overview, Plots, Activities, Finance (owners and managers only) and Farm & team (profile, members, archive). Workers can record activities and tick off tasks but cannot see finances (`docs/permissions.md`).
+
 ## Key conventions (Phase 0)
 - API base path `/api/v1/`. DRF requires authentication by default; public endpoints opt out explicitly (health, schema/docs, and the sign-in/registration/reset/verification endpoints). Endpoint list: `docs/api-contract.md`.
 - Farm-private endpoints resolve access only through `apps/farms/access.py`. Non-members get 404 and members without the required role get 403 (`docs/permissions.md`).
@@ -119,7 +130,7 @@ Frontend (run from `frontend/`):
 - Secrets come only from environment variables. `.env` files are git-ignored, and `DJANGO_SECRET_KEY` is required whenever `DJANGO_DEBUG=false`.
 
 ## Working with Claude Code
-Claude Code reads the root `CLAUDE.md`. Work one phase at a time using `tasks/phase-XX-*.md`. The next phase is `tasks/phase-02-dashboard.md` (after Phase 1 review). After each phase, review the diffs, run the checks above, record results in `docs/progress.md`, and commit before you start the next phase.
+Claude Code reads the root `CLAUDE.md`. Work one phase at a time using `tasks/phase-XX-*.md`. The next phase is `tasks/phase-03-crops-livestock.md` (after Phase 2 review). After each phase, review the diffs, run the checks above, record results in `docs/progress.md`, and commit before you start the next phase.
 
 ## Sources and design references
 - Original stakeholder scope: `docs/source/Livestock_and_Agriculture_Management_System.docx`.

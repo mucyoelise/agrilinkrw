@@ -1,5 +1,9 @@
+import type { Activity } from '@/features/activities/api'
 import type { CurrentUser } from '@/features/auth/api'
+import type { Dashboard } from '@/features/dashboard/api'
 import type { Farm, Membership } from '@/features/farms/api'
+import type { FinancialSummary, Transaction } from '@/features/finance/api'
+import type { Plot } from '@/features/plots/api'
 
 export const healthy = {
   status: 'ok',
@@ -60,3 +64,81 @@ export function makeMember(
 
 /** The signed-in fixture user as it appears in a member list. */
 export const meAsMember = { id: 1, email: 'aline@example.com', full_name: 'Aline Uwase' }
+
+export const TODAY = '2026-11-21'
+
+export function makePlot(overrides: Partial<Plot> = {}): Plot {
+  return {
+    id: 3,
+    name: 'Valley plot',
+    area_value: '50.0000',
+    area_unit: 'are',
+    area_hectares: '0.5000',
+    notes: '',
+    created_at: '2026-11-20T08:00:00Z',
+    updated_at: '2026-11-20T08:00:00Z',
+    ...overrides,
+  }
+}
+
+export function makeActivity(overrides: Partial<Activity> = {}): Activity {
+  return {
+    id: 5,
+    title: 'Weed the beans',
+    category: 'weeding',
+    date: TODAY,
+    status: 'planned',
+    plot: null,
+    details: '',
+    completed_at: null,
+    created_by: { id: 1, full_name: 'Aline Uwase' },
+    created_at: '2026-11-20T08:00:00Z',
+    updated_at: '2026-11-20T08:00:00Z',
+    ...overrides,
+  }
+}
+
+export function makeTransaction(overrides: Partial<Transaction> = {}): Transaction {
+  return {
+    id: 7,
+    kind: 'expense',
+    category: 'fertilizer',
+    amount_rwf: '15000.00',
+    date: TODAY,
+    description: '',
+    plot: null,
+    created_by: { id: 1, full_name: 'Aline Uwase' },
+    created_at: '2026-11-20T08:00:00Z',
+    updated_at: '2026-11-20T08:00:00Z',
+    ...overrides,
+  }
+}
+
+export function makeSummary(overrides: Partial<FinancialSummary> = {}): FinancialSummary {
+  return {
+    currency: 'RWF',
+    date_from: '2026-10-23',
+    date_to: TODAY,
+    income: '0.00',
+    expense: '0.00',
+    net: '0.00',
+    transaction_count: 0,
+    by_category: [],
+    ...overrides,
+  }
+}
+
+export function makeDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
+  return {
+    today: TODAY,
+    agenda_start: TODAY,
+    agenda_end: '2026-11-27',
+    my_role: 'owner',
+    plots: { count: 0, total_area_hectares: '0.0000' },
+    activities: { total: 0, due_today: 0, overdue: 0, upcoming: 0, done_last_30_days: 0 },
+    agenda: [],
+    overdue: [],
+    finance: { ...makeSummary(), all_time_transaction_count: 0 },
+    ...overrides,
+  }
+}

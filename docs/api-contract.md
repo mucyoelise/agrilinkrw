@@ -56,8 +56,18 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | GET / PATCH / DELETE | `/farms/{id}/` | Member / owner+manager / owner | DELETE archives (204). Non-members get 404 |
 | GET / POST | `/farms/{id}/members/` | Member / owner+manager | POST `{email, role}` adds an existing user with a confirmed email |
 | PATCH / DELETE | `/farms/{id}/members/{membership_id}/` | Owner / per DEC-15 | Change role / remove or leave. Last-owner safeguard returns 400 |
+| GET | `/farms/{id}/dashboard/` | Member | Derived figures (DEC-23): `today` (Kigali), `plots {count, total_area_hectares}`, `activities {total, due_today, overdue, upcoming, done_last_30_days}`, `agenda` (planned, today + 6 days), `overdue`, `my_role`, and `finance` (last 30 days + `all_time_transaction_count`), which is **null for workers** |
+| GET / POST | `/farms/{id}/plots/` | Member / owner+manager | Active plots (paginated). Body: `name`, `area_value` (> 0, ≤ 4 decimals), `area_unit` (`hectare`\|`are`\|`square_metre`), `notes`. Response adds `area_hectares` |
+| GET / PATCH / DELETE | `/farms/{id}/plots/{plot_id}/` | Member / owner+manager / owner+manager | DELETE archives (204) |
+| GET / POST | `/farms/{id}/activities/` | Member / member | Filters: `status`, `category`, `plot`, `date_from`, `date_to`, `ordering` (`date`\|`-date`, default `-date`). Body: `title`, `category`, `date`, `status` (default `planned`), `plot` (same farm, not archived), `details`. `completed_at` is set by the server |
+| GET / PATCH / DELETE | `/farms/{id}/activities/{activity_id}/` | Member / per DEC-21 / per DEC-21 | Workers: own activities, or `status` only on others' |
+| GET / POST | `/farms/{id}/transactions/` | Owner+manager | Active (non-voided) entries, newest first. Filters: `kind`, `category`, `plot`, `date_from`, `date_to`. Body: `kind`, `category` (must match the kind), `amount_rwf` (decimal string > 0, 2 decimals), `date`, `description`, `plot` |
+| GET / PATCH / DELETE | `/farms/{id}/transactions/{transaction_id}/` | Owner+manager | PATCH corrects (audit-logged); DELETE **voids** (204): kept, excluded from lists and totals |
+| GET | `/farms/{id}/financial-summary/` | Owner+manager | `date_from`/`date_to` (inclusive, ≤ 5 years; default last 30 days). `{currency, date_from, date_to, income, expense, net, transaction_count, by_category[{kind, category, total, count}]}`; money as decimal strings |
 
 Paths above are relative to `/api/v1`. The authoritative contract is the generated schema at `/api/v1/schema/`.
+
+Farm-record endpoints (Phase 2) resolve the farm through the caller's membership first, so non-members get 404 on every method, and record ids from other farms get 404 too. Workers get 403 on finance endpoints. Invalid filter values (unknown choice, malformed date, `date_from` after `date_to`) return 400.
 
 ### Error shape (stable from Phase 1)
 - Field validation: HTTP 400 `{"<field>": ["message", ...]}`. Cross-field or general errors use `{"detail": "message"}`.

@@ -1,0 +1,217 @@
+import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+
+import { Alert } from '@/components/ui/alert'
+import { Field } from '@/components/ui/field'
+import { Input, Select } from '@/components/ui/input'
+import { LoadingState } from '@/components/ui/spinner'
+import { LoadError, SectionHeader } from '@/components/ui/states'
+import { SubmitButton } from '@/components/ui/submit-button'
+import { useFarmContext } from '@/features/farms/farmContext'
+import { usePlots } from '@/features/plots/api'
+import { isApiError } from '@/lib/api'
+import { toFormErrors } from '@/lib/errors'
+import { kigaliToday } from '@/lib/format'
+
+import {
+  CATEGORIES_BY_KIND,
+  isValidAmount,
+  useCreateTransaction,
+  useTransaction,
+  useUpdateTransaction,
+  type Transaction,
+  type TransactionCategory,
+  type TransactionKind,
+} from './api'
+
+export function TransactionFormPage() {
+  const { t } = useTranslation()
+  const { farm, canSeeFinance } = useFarmContext()
+  const txnId = Number(useParams().transactionId)
+  const editing = Number.isInteger(txnId) && txnId > 0
+  const txn = useTransaction(farm.id, canSeeFinance ? txnId : 0)
+
+  if (!canSeeFinance) return <Alert variant="error">{t('finance.forbidden')}</Alert>
+  if (editing && txn.isPending) return <LoadingState label={t('common.loading')} />
+  if (editing && txn.isError) {
+    return isApiError(txn.error, 404) ? (
+      <Alert variant="error">{t('records.notFound')}</Alert>
+    ) : (
+      <LoadError onRetry={() => void txn.refetch()} />
+    )
+  }
+  return <TransactionForm key={txn.data?.id ?? 'new'} txn={editing ? txn.data : undefined} />
+}
+
+/** Amount without trailing ".00" for editing ("15000.00" -> "15000", "15000.50" stays). */
+function editableAmount(amount: string): string {
+  return amount.endsWith('.00') ? amount.slice(0, -3) : amount
+}
+
+function TransactionForm({ txn }: { txn?: Transaction }) {
+  const { t } = useTranslation()
+  const { farm } = useFarmContext()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const plots = usePlots(farm.id)
+  const create = useCreateTransaction(farm.id)
+  const update = useUpdateTransaction(farm.id, txn?.id ?? 0)
+  const mutation = txn ? update : create
+
+  const [kind, setKind] = useState<TransactionKind>(
+    txn?.kind ?? (params.get('kind') === 'income' ? 'income' : 'expense'),
+  )
+  const [category, setCategory] = useState<TransactionCategory | ''>(txn?.category ?? '')
+  const [amount, setAmount] = useState(txn ? editableAmount(txn.amount_rwf) : '')
+  const [date, setDate] = useState(txn?.date ?? kigaliToday())
+  const [plot, setPlot] = useState<number | null>(txn?.plot?.id ?? null)
+  const [description, setDescription] = useState(txn?.description ?? '')
+  const [local, setLocal] = useState<Record<string, string>>({})
+  const errors = toFormErrors(mutation.error, t)
+  const err = (field: string) => local[field] ?? errors.fields[field]
+  const listUrl = `/farms/${farm.id}/finance`
+  const categories: readonly TransactionCategory[] = CATEGORIES_BY_KIND[kind]
+  const archivedPlot = txn?.plot?.archived ? txn.plot : null
+
+  function chooseKind(next: TransactionKind) {
+    setKind(next)
+    if (category && !(CATEGORIES_BY_KIND[next] as readonly string[]).includes(category)) {
+      setCategory('')
+    }
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    const missing: Record<string, string> = {}
+    if (!category) missing.category = t('errors.required')
+    if (!amount.trim()) missing.amount_rwf = t('errors.required')
+    else if (!isValidAmount(amount)) missing.amount_rwf = t('finance.form.amountInvalid')
+    if (!date) missing.date = t('errors.required')
+    setLocal(missing)
+    if (Object.keys(missing).length > 0 || !category) return
+    const input = {
+      kind,
+      category,
+      amount_rwf: amount.trim(),
+      date,
+      description: description.trim(),
+    }
+    const withPlot = archivedPlot && plot === archivedPlot.id ? input : { ...input, plot }
+    const onSuccess = () => navigate(listUrl)
+    if (txn) update.mutate(withPlot, { onSuccess })
+    else create.mutate({ ...input, plot }, { onSuccess })
+  }
+
+  const heading = txn
+    ? t('finance.form.editTitle')
+    : kind === 'income'
+      ? t('finance.recordIncome')
+      : t('finance.recordExpense')
+
+  return (
+    <div className="max-w-xl space-y-5">
+      <SectionHeader title={heading} />
+      <form onSubmit={submit} noValidate className="space-y-5">
+        {errors.form && <Alert variant="error">{errors.form}</Alert>}
+
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">{t('finance.form.kind')}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(['expense', 'income'] as const).map((value) => (
+              <label
+                key={value}
+                className="has-[:checked]:border-primary has-[:checked]:bg-accent/50 flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm"
+              >
+                <input
+                  type="radio"
+                  name="kind"
+                  className="accent-primary size-4"
+                  checked={kind === value}
+                  onChange={() => chooseKind(value)}
+                />
+                {t(`finance.kinds.${value}`)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t('finance.form.category')} error={err('category')}>
+            <Select
+              required
+              value={category}
+              onChange={(e) => setCategory(e.target.value as TransactionCategory)}
+            >
+              <option value="">{t('common.choose')}</option>
+              {categories.map((value) => (
+                <option key={value} value={value}>
+                  {t(`transactionCategories.${value}`)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field
+            label={t('finance.form.amount')}
+            hint={t('finance.form.amountHint')}
+            error={err('amount_rwf')}
+          >
+            <Input
+              inputMode="decimal"
+              autoComplete="off"
+              required
+              value={amount}
+              onChange={(e) => setAmount(e.target.value.replace(/[\s,]/g, ''))}
+            />
+          </Field>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t('finance.form.date')} error={err('date')}>
+            <Input type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
+          </Field>
+          <Field label={t('finance.form.plot')} optional={t('common.optional')} error={err('plot')}>
+            <Select
+              value={plot ?? ''}
+              onChange={(e) => setPlot(e.target.value ? Number(e.target.value) : null)}
+            >
+              <option value="">{t('finance.form.noPlot')}</option>
+              {archivedPlot && (
+                <option value={archivedPlot.id} disabled>
+                  {t('records.archivedPlot', { name: archivedPlot.name })}
+                </option>
+              )}
+              {(plots.data?.results ?? []).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+
+        <Field
+          label={t('finance.form.description')}
+          optional={t('common.optional')}
+          hint={t('finance.form.descriptionHint')}
+          error={err('description')}
+        >
+          <Input
+            maxLength={255}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </Field>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <SubmitButton pending={mutation.isPending} pendingLabel={t('common.saving')}>
+            {txn ? t('common.saveChanges') : t('finance.form.submit')}
+          </SubmitButton>
+          <Link to={listUrl} className="text-primary text-sm underline-offset-4 hover:underline">
+            {t('common.cancel')}
+          </Link>
+        </div>
+      </form>
+    </div>
+  )
+}

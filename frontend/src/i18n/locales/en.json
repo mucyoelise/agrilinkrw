@@ -62,7 +62,11 @@
     "sending": "Sending…",
     "saveChanges": "Save changes",
     "retry": "Try again",
-    "continue": "Continue"
+    "continue": "Continue",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "choose": "Choose…"
   },
   "nav": {
     "label": "Main",
@@ -264,8 +268,7 @@
       "edit": "Edit farm",
       "profile": "Farm profile",
       "yourRole": "Your role: {{role}}",
-      "hectares": "{{value}} ha",
-      "recordsNotice": "Fields, crops, animals and finances will be added to farms in upcoming releases."
+      "hectares": "{{value}} ha"
     },
     "archive": {
       "title": "Archive farm",
@@ -289,6 +292,261 @@
       "hint": "The person needs an AgriLink account with a confirmed email address.",
       "submit": "Add member",
       "done": "Member added."
+    }
+  },
+  "pager": {
+    "label": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "status": "Page {{page}} of {{pages}}"
+  },
+  "farmNav": {
+    "label": "{{name}} sections",
+    "overview": "Overview",
+    "plots": "Plots",
+    "activities": "Activities",
+    "finance": "Finance",
+    "settings": "Farm & team"
+  },
+  "records": {
+    "notFound": "This record was not found. It may have been removed.",
+    "archivedPlot": "{{name}} (archived)"
+  },
+  "areaUnits": {
+    "hectare": {
+      "label": "Hectares (ha)",
+      "value_one": "{{value}} ha",
+      "value_other": "{{value}} ha"
+    },
+    "are": {
+      "label": "Ares (a)",
+      "value_one": "{{value}} are",
+      "value_other": "{{value}} ares"
+    },
+    "square_metre": {
+      "label": "Square metres (m²)",
+      "value_one": "{{value}} m²",
+      "value_other": "{{value}} m²"
+    }
+  },
+  "plots": {
+    "title": "Plots",
+    "description": "The fields and plots of this farm, with their size.",
+    "add": "Add a plot",
+    "viewActivities": "Activities",
+    "editNamed": "Edit {{name}}",
+    "archive": "Archive",
+    "archiveNamed": "Archive {{name}}",
+    "archiveConfirm": "Archive {{name}}? It will no longer be listed. Its activities and finance entries are kept.",
+    "forbidden": "Only farm owners and managers can add or change plots.",
+    "empty": {
+      "title": "No plots yet",
+      "body": "Add the fields or plots you farm, with their size, to track work and costs per plot.",
+      "bodyWorker": "The farm owner or manager has not added any plots yet.",
+      "cta": "Add your first plot"
+    },
+    "form": {
+      "editTitle": "Edit {{name}}",
+      "name": "Plot name",
+      "nameHint": "For example: Valley beans plot, or Plot 3.",
+      "area": "Size",
+      "areaPositive": "Enter a size greater than zero.",
+      "unit": "Unit",
+      "unitHint": "1 hectare = 100 ares = 10,000 m².",
+      "notes": "Notes",
+      "submit": "Add plot"
+    }
+  },
+  "activityCategories": {
+    "land_preparation": "Land preparation",
+    "planting": "Planting",
+    "fertilizing": "Fertilizing",
+    "crop_protection": "Crop protection",
+    "weeding": "Weeding",
+    "irrigation": "Irrigation",
+    "harvesting": "Harvesting",
+    "animal_care": "Animal care",
+    "maintenance": "Maintenance",
+    "other": "Other"
+  },
+  "activities": {
+    "title": "Activities",
+    "description": "Work done on the farm, and tasks planned for the coming days.",
+    "recordDone": "Record work done",
+    "plan": "Plan a task",
+    "viewLabel": "Show",
+    "views": {
+      "todo": "To do",
+      "done": "Done",
+      "all": "All"
+    },
+    "filterPlot": "Plot",
+    "allPlots": "All plots",
+    "empty": {
+      "todo": {
+        "title": "Nothing to do",
+        "body": "Planned tasks appear here until they are marked done."
+      },
+      "done": {
+        "title": "No work recorded yet",
+        "body": "Record work as it is done, to keep a history of the farm."
+      },
+      "all": {
+        "title": "No activities yet",
+        "body": "Record work done or plan a task to get started."
+      }
+    },
+    "overdue": "Overdue",
+    "markDone": "Mark “{{title}}” as done",
+    "markPlanned": "Mark “{{title}}” as not done",
+    "editNamed": "Edit “{{title}}”",
+    "deleteNamed": "Delete “{{title}}”",
+    "deleteConfirm": "Delete “{{title}}”? This cannot be undone.",
+    "forbidden": "Workers can only edit activities they recorded themselves.",
+    "form": {
+      "editTitle": "Edit activity",
+      "status": "Status",
+      "statusOptions": {
+        "done": "Already done",
+        "planned": "Planned (a task to do)"
+      },
+      "title": "What was done or needs doing?",
+      "titleHint": "For example: Weeded the beans, or Spray maize against fall armyworm.",
+      "category": "Type of work",
+      "date": "Date",
+      "plot": "Plot",
+      "noPlot": "Whole farm / no specific plot",
+      "details": "Details",
+      "submit": "Save activity"
+    }
+  },
+  "transactionCategories": {
+    "crop_sale": "Crop sale",
+    "livestock_sale": "Livestock sale",
+    "animal_product_sale": "Milk, eggs or other animal products",
+    "service_income": "Services provided",
+    "other_income": "Other income",
+    "seeds": "Seeds and seedlings",
+    "fertilizer": "Fertilizer",
+    "pesticides": "Pesticides and crop protection",
+    "feed": "Animal feed",
+    "veterinary": "Veterinary care and medicine",
+    "labour": "Labour",
+    "equipment": "Tools and equipment",
+    "transport": "Transport",
+    "land_rent": "Land rent",
+    "utilities": "Water and electricity",
+    "other_expense": "Other expense"
+  },
+  "finance": {
+    "title": "Finance",
+    "description": "Income and expenses in Rwandan francs. Totals are calculated from the entries recorded here.",
+    "forbidden": "Only farm owners and managers can see or record the farm's finances.",
+    "recordExpense": "Record an expense",
+    "recordIncome": "Record income",
+    "period": "Period",
+    "periods": {
+      "last30": "Last 30 days",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "thisYear": "This year"
+    },
+    "rangeLabel": "{{from}} – {{to}}",
+    "income": "Income",
+    "expense": "Expenses",
+    "net": "Net (income − expenses)",
+    "byCategory": {
+      "income": "Income by category",
+      "expense": "Expenses by category",
+      "none": "Nothing recorded in this period."
+    },
+    "kindLabel": "Entry type",
+    "kinds": {
+      "all": "All",
+      "income": "Income",
+      "expense": "Expense"
+    },
+    "empty": {
+      "title": "No entries in this period",
+      "body": "Record a sale, a feed bag or a vet bill to see your farm's numbers."
+    },
+    "edit": "Edit",
+    "void": "Void",
+    "editNamed": "Edit entry of {{amount}}",
+    "voidNamed": "Void entry of {{amount}}",
+    "voidConfirm": "Void this entry of {{amount}}? It will no longer count in totals. A record of it is kept.",
+    "form": {
+      "editTitle": "Edit entry",
+      "kind": "Type",
+      "category": "Category",
+      "amount": "Amount (RWF)",
+      "amountHint": "Rwandan francs, for example 15000.",
+      "amountInvalid": "Enter an amount greater than zero, with at most 2 decimals.",
+      "date": "Date",
+      "plot": "Plot",
+      "noPlot": "Whole farm / no specific plot",
+      "description": "Note",
+      "descriptionHint": "For example: 2 bags of NPK, or 40 kg of beans to Kimironko market.",
+      "submit": "Save entry"
+    }
+  },
+  "dashboard": {
+    "today": "Today is",
+    "greeting": "Hello, {{name}}.",
+    "stats": {
+      "plots": "Plots",
+      "plotsArea": "{{value}} ha in total",
+      "dueToday": "Tasks due today",
+      "upcoming_one": "{{count}} more in the next 6 days",
+      "upcoming_other": "{{count}} more in the next 6 days",
+      "overdue": "Overdue tasks",
+      "doneRecently_one": "{{count}} activity done in the last 30 days",
+      "doneRecently_other": "{{count}} activities done in the last 30 days",
+      "net": "Net, last 30 days",
+      "incomeExpense": "{{income}} in · {{expense}} out",
+      "totalActivities": "Activities recorded",
+      "totalActivitiesHint": "Planned and done, all time"
+    },
+    "overdue": {
+      "title": "Needs attention",
+      "description": "Planned tasks whose date has passed.",
+      "was": "Planned for {{date}}"
+    },
+    "week": {
+      "title": "This week",
+      "all": "All activities",
+      "empty": "Nothing planned for the next 7 days. Tasks you plan will show up here.",
+      "today": "Today"
+    },
+    "quick": {
+      "title": "Record something"
+    },
+    "start": {
+      "title": "Getting started",
+      "description": "Set up your farm in a few steps.",
+      "progress": "{{done}} of {{total}} done",
+      "steps": {
+        "farm": {
+          "title": "Register your farm",
+          "body": "Done. You can edit the farm profile under Farm & team."
+        },
+        "plot": {
+          "title": "Add your first plot",
+          "body": "Name your fields and plots and record their size."
+        },
+        "activity": {
+          "title": "Plan or record an activity",
+          "body": "Weeding, planting, feeding: plan tasks and log the work."
+        },
+        "finance": {
+          "title": "Record income or an expense",
+          "body": "A sale, a feed bag, a vet bill."
+        },
+        "team": {
+          "title": "Add a manager or worker",
+          "body": "People who already have an AgriLink account with a confirmed email."
+        }
+      }
     }
   }
 }

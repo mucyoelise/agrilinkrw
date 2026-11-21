@@ -1,0 +1,45 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+
+/**
+ * Query keys for a farm's records (plots, activities, finance, dashboard). Every record mutation
+ * invalidates the whole farm prefix, so derived figures such as dashboard totals are refetched
+ * from the API rather than recomputed in the browser.
+ */
+export const recordKeys = {
+  farm: (farmId: number) => ['farm-records', farmId] as const,
+  dashboard: (farmId: number) => [...recordKeys.farm(farmId), 'dashboard'] as const,
+  plots: (farmId: number) => [...recordKeys.farm(farmId), 'plots'] as const,
+  plot: (farmId: number, id: number) => [...recordKeys.plots(farmId), id] as const,
+  activities: (farmId: number, query = '') =>
+    [...recordKeys.farm(farmId), 'activities', query] as const,
+  activity: (farmId: number, id: number) => [...recordKeys.farm(farmId), 'activity', id] as const,
+  transactions: (farmId: number, query = '') =>
+    [...recordKeys.farm(farmId), 'transactions', query] as const,
+  transaction: (farmId: number, id: number) =>
+    [...recordKeys.farm(farmId), 'transaction', id] as const,
+  summary: (farmId: number, query = '') => [...recordKeys.farm(farmId), 'summary', query] as const,
+}
+
+export function useRecordMutation<TInput, TResult>(
+  farmId: number,
+  fn: (input: TInput) => Promise<TResult>,
+) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: recordKeys.farm(farmId) }),
+  })
+}
+
+/** Build a query string from defined, non-empty values (stable order for cache keys). */
+export function toQuery(params: Record<string, string | number | null | undefined>): string {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') search.set(key, String(value))
+  }
+  const text = search.toString()
+  return text ? `?${text}` : ''
+}
+
+export type UserRef = { id: number; full_name: string }
+export type PlotRef = { id: number; name: string; archived: boolean }

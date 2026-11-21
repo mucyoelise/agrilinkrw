@@ -1,0 +1,181 @@
+"""Serializers for farm records: plots, activities and financial transactions (Phase 2).
+
+Every serializer receives the farm in its context (``context["farm"]``). Related plots are looked up
+**only inside that farm**, so an id from another farm is rejected like a non-existent one.
+"""
+
+from decimal import Decimal
+
+from django.utils import timezone
+from rest_framework import serializers
+
+from apps.farms.models import (
+    CATEGORIES_BY_KIND,
+    ActivityStatus,
+    FarmActivity,
+    FinancialTransaction,
+    Plot,
+)
+
+
+def _farm(serializer: serializers.Serializer):
+    return serializer.context.get("farm")
+
+
+def _final(serializer: serializers.Serializer, attrs: dict, field: str):
+    """The value a field will have after this (possibly partial) update."""
+    if field in attrs:
+        return attrs[field]
+    return getattr(serializer.instance, field, None) if serializer.instance else None
+
+
+class PlotRefSerializer(serializers.ModelSerializer):
+    archived = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Plot
+        fields = ["id", "name", "archived"]
+
+    def get_archived(self, plot: Plot) -> bool:
+        return plot.archived_at is not None
+
+
+class UserRefSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    full_name = serializers.CharField()
+
+
+class FarmPlotField(serializers.PrimaryKeyRelatedField):
+    """A plot of the current farm that is not archived."""
+
+    def get_queryset(self):
+        farm = self.context.get("farm")
+        if farm is None:
+            return Plot.objects.none()
+        return Plot.objects.filter(farm=farm, archived_at__isnull=True)
+
+    def use_pk_only_optimization(self) -> bool:
+        return False
+
+    def to_representation(self, value: Plot):
+        return PlotRefSerializer(value).data
+
+
+class PlotSerializer(serializers.ModelSerializer):
+    area_value = serializers.DecimalField(
+        max_digits=12, decimal_places=4, min_value=Decimal("0.0001")
+    )
+    area_hectares = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Plot
+        fields = [
+            "id",
+            "name",
+            "area_value",
+            "area_unit",
+            "area_hectares",
+            "notes",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "created_at", "updated_at"]
+        extra_kwargs = {"notes": {"max_length": 1000}}
+
+    def get_area_hectares(self, plot: Plot) -> str:
+        return f"{plot.area_hectares:.4f}"
+
+    def validate_name(self, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("This field may not be blank.")
+        duplicates = Plot.objects.filter(
+            farm=_farm(self), archived_at__isnull=True, name__iexact=value
+        )
+        if self.instance is not None:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise serializers.ValidationError("This farm already has a plot with this name.")
+        return value
+
+
+class ActivitySerializer(serializers.ModelSerializer):
+    plot = FarmPlotField(required=False, allow_null=True)
+    created_by = serializers.SerializerMethodField()
+
+    class Meta:
+        model = FarmActivity
+        fields = [
+            "id",
+            "title",
+            "category",
+            "date",
+            "status",
+            "plot",
+            "details",
+            "completed_at",
+            "created_by",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "completed_at", "created_at", "updated_at"]
+        extra_kwargs = {"details": {"max_length": 2000}}
+
+    def get_created_by(self, activity: FarmActivity) -> dict | None:
+        user = activity.created_by
+        return {"id": user.pk, "full_name": user.full_name} if user else None
+
+    def validate_title(self, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("This field may not be blank.")
+        return value
+
+    def validate(self, attrs):
+        status = _final(self, attrs, "status") or ActivityStatus.PLANNED
+        previous = self.instance.status if self.instance else None
+        if status == ActivityStatus.DONE and previous != ActivityStatus.DONE:
+            attrs["completed_at"] = timezone.now()
+        elif status == ActivityStatus.PLANNED:
+            attrs["completed_at"] = None
+        return attrs
+
+
+class TransactionSerializer(serializers.ModelSerializer):
+    amount_rwf = serializers.DecimalField(
+        max_digits=14, decimal_places=2, min_value=Decimal("0.01")
+    )
+    plot = FarmPlotField(required=False, allow_null=True)
+    created_by = serializers.SerializerMethodField()
+
+    class Meta:
+        model = FinancialTransaction
+        fields = [
+            "id",
+            "kind",
+            "category",
+            "amount_rwf",
+            "date",
+            "description",
+            "plot",
+            "created_by",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "created_at", "updated_at"]
+
+    def get_created_by(self, txn: FinancialTransaction) -> dict | None:
+        user = txn.created_by
+        return {"id": user.pk, "full_name": user.full_name} if user else None
+
+    def validate_description(self, value: str) -> str:
+        return value.strip()
+
+    def validate(self, attrs):
+        kind = _final(self, attrs, "kind")
+        category = _final(self, attrs, "category")
+        if kind and category and category not in CATEGORIES_BY_KIND[kind]:
+            raise serializers.ValidationError(
+                {"category": [f"This category cannot be used for {kind} entries."]}
+            )
+        return attrs

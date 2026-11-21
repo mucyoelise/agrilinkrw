@@ -57,14 +57,14 @@ export function EditFarmPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-2xl font-bold">{t('farms.edit.title', { name: farm.data.name })}</h1>
+      <h2 className="text-xl font-semibold">{t('farms.edit.title', { name: farm.data.name })}</h2>
       <FarmForm
         farm={farm.data}
         errors={toFormErrors(update.error, t)}
         pending={update.isPending}
         submitLabel={t('common.saveChanges')}
         onSubmit={(input) =>
-          update.mutate(input, { onSuccess: () => navigate(`/farms/${farmId}`) })
+          update.mutate(input, { onSuccess: () => navigate(`/farms/${farmId}/settings`) })
         }
       />
     </div>
