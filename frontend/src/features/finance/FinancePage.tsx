@@ -140,7 +140,9 @@ function FinanceOverview() {
                     <p className="font-medium">{t(`transactionCategories.${txn.category}`)}</p>
                     <p className="text-muted-foreground text-xs">
                       {formatCalendarDate(txn.date, i18n.language)}
-                      {txn.plot && ` · ${txn.plot.name}`}
+                      {txn.planting_cycle
+                        ? ` · ${txn.planting_cycle.label}`
+                        : txn.plot && ` · ${txn.plot.name}`}
                       {txn.description && ` · ${txn.description}`}
                     </p>
                   </div>
@@ -153,28 +155,38 @@ function FinanceOverview() {
                     <span className="sr-only">{t(`finance.kinds.${txn.kind}`)}: </span>
                     {txn.kind === 'income' ? '+' : '−'} {formatRWF(txn.amount_rwf, i18n.language)}
                   </p>
-                  <div className="flex gap-1">
+                  {txn.source !== 'manual' ? (
                     <Link
-                      to={`/farms/${farm.id}/finance/${txn.id}/edit`}
-                      className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-                      aria-label={t('finance.editNamed', {
-                        amount: formatRWF(txn.amount_rwf, i18n.language),
-                      })}
+                      to={`/farms/${farm.id}/crops/${txn.planting_cycle?.id ?? ''}`}
+                      className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"
+                      title={t('finance.linked.locked')}
                     >
-                      {t('common.edit')}
+                      {t(`finance.sources.${txn.source}`)}
                     </Link>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={voidTxn.isPending}
-                      onClick={() => onVoid(txn)}
-                      aria-label={t('finance.voidNamed', {
-                        amount: formatRWF(txn.amount_rwf, i18n.language),
-                      })}
-                    >
-                      {t('finance.void')}
-                    </Button>
-                  </div>
+                  ) : (
+                    <div className="flex gap-1">
+                      <Link
+                        to={`/farms/${farm.id}/finance/${txn.id}/edit`}
+                        className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                        aria-label={t('finance.editNamed', {
+                          amount: formatRWF(txn.amount_rwf, i18n.language),
+                        })}
+                      >
+                        {t('common.edit')}
+                      </Link>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={voidTxn.isPending}
+                        onClick={() => onVoid(txn)}
+                        aria-label={t('finance.voidNamed', {
+                          amount: formatRWF(txn.amount_rwf, i18n.language),
+                        })}
+                      >
+                        {t('finance.void')}
+                      </Button>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

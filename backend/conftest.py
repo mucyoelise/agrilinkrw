@@ -4,6 +4,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User
+from apps.farms.models import Farm, FarmMembership, FarmRole
 from apps.locations.models import AdministrativeArea
 
 PASSWORD = "Kigali-Harvest-2026!"
@@ -64,3 +65,27 @@ def district(db) -> AdministrativeArea:
 @pytest.fixture
 def other_district(db) -> AdministrativeArea:
     return AdministrativeArea.objects.get(level="district", name="Huye")
+
+
+@pytest.fixture
+def make_farm(district):
+    def _make(owner, name="Ubumwe Farm", farm_type="mixed", **extra) -> Farm:
+        farm = Farm.objects.create(
+            name=name,
+            farm_type=farm_type,
+            district=extra.pop("district", district),
+            created_by=owner,
+            **extra,
+        )
+        FarmMembership.objects.create(farm=farm, user=owner, role=FarmRole.OWNER, added_by=owner)
+        return farm
+
+    return _make
+
+
+@pytest.fixture
+def add_member():
+    def _add(farm, user, role) -> FarmMembership:
+        return FarmMembership.objects.create(farm=farm, user=user, role=role)
+
+    return _add

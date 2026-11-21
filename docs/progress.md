@@ -178,3 +178,61 @@ For each phase add: date, Git commit, work completed, migrations, tests executed
 - **Local dev data:** the E2E and UI runs left local accounts `e2e-p2-{owner,worker,outsider}@example.com` (created with the Django shell, password in the scratchpad script only) and farms "E2E Phase 2 Farm …", "E2E Outsider Farm …" and "Ubumwe UI Farm". They exist only in the local Docker database.
 
 **Next phase:** `tasks/phase-03-crops-livestock.md`, after review and approval of Phase 2. Before it, confirm DEC-21 with stakeholders, and answer question 5 (which crop categories and livestock species are needed at launch).
+
+### Phase 3a — Crop production (2026-11-21)
+**Git commit:** "Phase 3a: crop production" on branch `phase-3a-crops`, pushed with the user's approval and opened as a pull request against `main` for review (not merged). Phase 3 is delivered as three PRs (3a crops, 3b livestock register, 3c animal care and reminders), as chosen by the product owner.
+
+**Decisions applied:** crop permissions (DEC-24), automatic linked Finance entries for costs (DEC-25), and a starter crop catalog that farms can add to (DEC-26). All three were chosen by the product owner on 2026-11-21.
+
+**Work completed (backend)**
+- New `crops` app:
+  - `CropType`: 33 seeded catalog crops plus farm-private additions.
+  - `PlantingCycle`: plot, crop, variety, season A/B/C + year, dates, status.
+  - `CropInput`: quantity and unit; its cost goes to Finance.
+  - `Harvest`: repeated harvests, units never summed together.
+- **Finance link** (`crops/finance.py`): an input with a cost owns exactly one linked expense. Editing the input updates it; removing the cost or deleting the input voids it. All changes are audit-logged.
+- **`FinancialTransaction`** gained `planting_cycle` and `source`:
+  - Sales and other costs can be linked to a cycle; the plot is filled in from the cycle.
+  - Entries posted from an input can't be edited or voided in Finance (400).
+- **Endpoints** under `/farms/{id}/`:
+  - `crop-types/`
+  - `planting-cycles/`, plus nested `inputs/` and `harvests/`
+  - `crop-summary/`
+  - filters on planting cycles, and a `planting_cycle` filter on transactions
+- **Figures** (`crops/summaries.py`): per-cycle recorded cost, income and profit, computed with subqueries so joins can't multiply rows. Harvest totals per unit. A season summary with harvest by crop.
+- **Dashboard:** new `crops` block (total cycles, growing cycles, harvests in the last 30 days).
+- **Refactor (no behavior change):** the farm-scoped view base and query-parameter helpers moved to `farms/scoped.py`. The farm test fixtures moved to the root `conftest.py`.
+
+**Work completed (frontend)**
+- **Crops section** (crop and mixed farms):
+  - cycle list with status tabs, harvest totals and recorded money
+  - start/edit cycle form: crops grouped by category, season and year, a "needs a plot first" state
+  - cycle detail: status change, recorded money with an explanation of what it covers, and "Record a sale / another cost" links prefilled for Finance
+  - harvests and inputs, each with its own list and form; workers see no cost field
+  - farm crop list management
+  - season summary with a per-cycle table
+- **Finance:**
+  - optional planting cycle on entries (preselected when opened from a cycle; the plot is then taken from the cycle)
+  - linked entries show "From a crop input" and are locked, with a link to the cycle
+- **Dashboard:** growing crops on the Plots card, a "Start a planting cycle" checklist step and quick action.
+
+**Checks executed (actual results, 2026-11-21)**
+| Check | Result |
+|---|---|
+| `ruff format --check .` / `ruff check .` | 73 files formatted / All checks passed |
+| `manage.py check`, `makemigrations --check --dry-run`, OpenAPI `--validate --fail-on-warn` | No issues / No changes / Valid |
+| Migration check on a scratch database | Forward, back to `farms.0002` / `crops zero`, and forward again: OK; catalog re-seeded (33). Scratch database dropped |
+| `pytest` (PostgreSQL, DEBUG on and off) | **224 passed** (47 new). Covers catalog/farm crop types, cycle validation, cross-farm plot/crop/cycle ids, plot lock, delete rules, the input→Finance posting lifecycle (create, update, keep, void, re-add, delete), locked linked entries, the worker matrix, repeated harvests in separate units, exact recorded profit (voided and unlinked entries excluded), season summary, 404 for non-members on every crop endpoint and method, and dashboard counts |
+| `npm run check` | All pass; **76 tests** (10 new); build OK (largest chunk 289 kB) |
+| End-to-end API script through the Vite proxy against real PostgreSQL | **35/35 passed.** Acceptance: field + cycle, costs, harvest and sale give a transparent recorded profit (352,499.50, then 382,500.00 after an input was deleted). No duplicate entries on edit. Farm finance totals are consistent. Records persist across a new session. Outsider 404s, the worker matrix, and dashboard counts |
+| Headless Chrome (desktop 1280 px, mobile 390 px) | **10/10 passed.** Start a cycle and record a harvest through the forms; cycle money, season summary, linked entries in Finance; no mobile page overflow (the summary table scrolls inside its box); worker sees no money. The first run's 2 failures were script issues (non-breaking space in "RWF 37,500", year field not cleared), fixed in the script |
+
+**Known limitations / caveats**
+- **Crop and unit lists:** the catalog and units are code/seed lists and need agronomist review. "Bag" sizes vary and are not converted. Units are never converted (kg and tonne are shown separately).
+- **Linking to cycles:** labour or other farm activities are not linked to cycles (record such costs in Finance with the cycle). Harvests are not linked to sales or stock (marketplace/stock is Phase 4/5).
+- **Profit is an estimate:** it covers recorded, cycle-linked entries only, and the UI says so.
+- **Cycles:** no per-cycle planted area (the plot's area applies) and no multi-plot cycles.
+- **Workers** see harvest quantities but no money, by design.
+- **Local dev data:** the E2E/UI runs left "E2E Crops Farm …" (with extra Beans cycles from repeated UI runs) and "E2E Outsider Crops …" in the local database.
+
+**Next step:** after review/merge of 3a, **Phase 3b — livestock register** (species catalog, individual animals such as Cow #015, batches with a movement ledger so counts are never double-counted, purchase/sale postings to Finance using DEC-25).

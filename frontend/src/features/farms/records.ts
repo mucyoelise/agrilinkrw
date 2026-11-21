@@ -18,6 +18,13 @@ export const recordKeys = {
   transaction: (farmId: number, id: number) =>
     [...recordKeys.farm(farmId), 'transaction', id] as const,
   summary: (farmId: number, query = '') => [...recordKeys.farm(farmId), 'summary', query] as const,
+  cropTypes: (farmId: number) => [...recordKeys.farm(farmId), 'crop-types'] as const,
+  cycles: (farmId: number, query = '') => [...recordKeys.farm(farmId), 'cycles', query] as const,
+  cycle: (farmId: number, id: number) => [...recordKeys.farm(farmId), 'cycle', id] as const,
+  cycleRecords: (farmId: number, id: number, kind: 'inputs' | 'harvests') =>
+    [...recordKeys.farm(farmId), 'cycle', id, kind] as const,
+  cropSummary: (farmId: number, query = '') =>
+    [...recordKeys.farm(farmId), 'crop-summary', query] as const,
 }
 
 export function useRecordMutation<TInput, TResult>(
@@ -43,3 +50,4 @@ export function toQuery(params: Record<string, string | number | null | undefine
 
 export type UserRef = { id: number; full_name: string }
 export type PlotRef = { id: number; name: string; archived: boolean }
+export type CycleRef = { id: number; label: string }

@@ -1,5 +1,6 @@
 import type { Activity } from '@/features/activities/api'
 import type { CurrentUser } from '@/features/auth/api'
+import type { CropType, PlantingCycle } from '@/features/crops/api'
 import type { Dashboard } from '@/features/dashboard/api'
 import type { Farm, Membership } from '@/features/farms/api'
 import type { FinancialSummary, Transaction } from '@/features/finance/api'
@@ -107,6 +108,8 @@ export function makeTransaction(overrides: Partial<Transaction> = {}): Transacti
     date: TODAY,
     description: '',
     plot: null,
+    planting_cycle: null,
+    source: 'manual',
     created_by: { id: 1, full_name: 'Aline Uwase' },
     created_at: '2026-11-20T08:00:00Z',
     updated_at: '2026-11-20T08:00:00Z',
@@ -136,9 +139,43 @@ export function makeDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
     my_role: 'owner',
     plots: { count: 0, total_area_hectares: '0.0000' },
     activities: { total: 0, due_today: 0, overdue: 0, upcoming: 0, done_last_30_days: 0 },
+    crops: { total_cycles: 0, growing_cycles: 0, harvests_last_30_days: 0 },
     agenda: [],
     overdue: [],
     finance: { ...makeSummary(), all_time_transaction_count: 0 },
+    ...overrides,
+  }
+}
+
+export const maizeType: CropType = { id: 1, name: 'Maize', category: 'cereal', custom: false }
+export const beansType: CropType = { id: 2, name: 'Beans', category: 'legume', custom: false }
+
+export function makeCycle(overrides: Partial<PlantingCycle> = {}): PlantingCycle {
+  return {
+    id: 4,
+    crop_type: maizeType,
+    variety: 'ZM 607',
+    plot: { id: 3, name: 'Valley plot', archived: false },
+    season_year: 2026,
+    season: 'A',
+    season_label: '2026A',
+    planting_date: '2026-09-15',
+    expected_harvest_date: '2027-01-20',
+    ended_on: null,
+    status: 'growing',
+    notes: '',
+    input_count: 0,
+    harvest_count: 0,
+    harvest_totals: [],
+    finance: {
+      currency: 'RWF',
+      recorded_cost: '0.00',
+      recorded_income: '0.00',
+      profit: '0.00',
+      entry_count: 0,
+    },
+    created_at: '2026-09-15T08:00:00Z',
+    updated_at: '2026-09-15T08:00:00Z',
     ...overrides,
   }
 }

@@ -10,6 +10,7 @@ from decimal import Decimal
 from django.db.models import Count, Q, Sum
 from django.utils import timezone
 
+from apps.crops.models import CycleStatus, Harvest, PlantingCycle
 from apps.farms.models import (
     ActivityStatus,
     Farm,
@@ -103,6 +104,18 @@ def farm_dashboard(farm: Farm, include_finance: bool) -> dict:
     overdue = planned.filter(date__lt=today).select_related("plot", "created_by")
     overdue = overdue.order_by("date", "id")[:AGENDA_LIMIT]
 
+    crops = {
+        "total_cycles": PlantingCycle.objects.filter(farm=farm).count(),
+        "growing_cycles": PlantingCycle.objects.filter(
+            farm=farm, status=CycleStatus.GROWING
+        ).count(),
+        "harvests_last_30_days": Harvest.objects.filter(
+            cycle__farm=farm,
+            date__gt=today - timedelta(days=FINANCE_WINDOW_DAYS),
+            date__lte=today,
+        ).count(),
+    }
+
     finance = None
     if include_finance:
         window_start = today - timedelta(days=FINANCE_WINDOW_DAYS - 1)
@@ -120,6 +133,7 @@ def farm_dashboard(farm: Farm, include_finance: bool) -> dict:
             "total_area_hectares": f"{total_hectares:.4f}",
         },
         "activities": counts,
+        "crops": crops,
         "agenda": list(agenda),
         "overdue": list(overdue),
         "finance": finance,

@@ -292,6 +292,13 @@ CATEGORIES_BY_KIND = {
 }
 
 
+class TransactionSource(models.TextChoices):
+    """Where an entry came from. Entries posted from another record are changed through it."""
+
+    MANUAL = "manual", "Entered in Finance"
+    CROP_INPUT = "crop_input", "Crop input"
+
+
 class FinancialTransactionQuerySet(models.QuerySet):
     def active(self):
         return self.filter(voided_at__isnull=True)
@@ -308,6 +315,17 @@ class FinancialTransaction(models.Model):
     description = models.CharField(max_length=255, blank=True, default="")
     plot = models.ForeignKey(
         Plot, on_delete=models.PROTECT, null=True, blank=True, related_name="transactions"
+    )
+    # Optional link to a planting cycle, for cycle/season costs, revenue and profit (Phase 3a).
+    planting_cycle = models.ForeignKey(
+        "crops.PlantingCycle",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="transactions",
+    )
+    source = models.CharField(
+        max_length=16, choices=TransactionSource.choices, default=TransactionSource.MANUAL
     )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"

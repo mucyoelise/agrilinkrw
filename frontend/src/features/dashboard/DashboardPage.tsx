@@ -36,6 +36,7 @@ function DashboardView({ data }: { data: Dashboard }) {
   const [actionError, setActionError] = useState<unknown>(null)
   const lang = i18n.language
   const base = `/farms/${farm.id}`
+  const growsCrops = farm.farm_type !== 'livestock'
 
   return (
     <div className="space-y-6">
@@ -61,11 +62,16 @@ function DashboardView({ data }: { data: Dashboard }) {
         <StatCard
           label={t('dashboard.stats.plots')}
           value={String(data.plots.count)}
-          detail={t('dashboard.stats.plotsArea', {
-            value: new Intl.NumberFormat(lang === 'rw' ? 'rw-RW' : 'en-RW', {
-              maximumFractionDigits: 2,
-            }).format(Number(data.plots.total_area_hectares)),
-          })}
+          detail={[
+            t('dashboard.stats.plotsArea', {
+              value: new Intl.NumberFormat(lang === 'rw' ? 'rw-RW' : 'en-RW', {
+                maximumFractionDigits: 2,
+              }).format(Number(data.plots.total_area_hectares)),
+            }),
+            ...(growsCrops
+              ? [t('dashboard.stats.growing', { count: data.crops.growing_cycles })]
+              : []),
+          ].join(' · ')}
         />
         <StatCard
           label={t('dashboard.stats.dueToday')}
@@ -139,6 +145,9 @@ function DashboardView({ data }: { data: Dashboard }) {
             {t('activities.plan')}
           </QuickAction>
           {canEdit && <QuickAction to={`${base}/plots/new`}>{t('plots.add')}</QuickAction>}
+          {canEdit && growsCrops && (
+            <QuickAction to={`${base}/crops/new`}>{t('crops.start')}</QuickAction>
+          )}
           {data.finance && (
             <>
               <QuickAction to={`${base}/finance/new?kind=expense`}>
@@ -284,6 +293,15 @@ function GettingStarted({ data }: { data: Dashboard }) {
   const steps: Step[] = [
     { key: 'farm', done: true },
     ...(canEdit ? [{ key: 'plot', done: data.plots.count > 0, to: `${base}/plots/new` }] : []),
+    ...(canEdit && farm.farm_type !== 'livestock'
+      ? [
+          {
+            key: 'cycle',
+            done: data.crops.total_cycles > 0,
+            to: `${base}/crops/new`,
+          },
+        ]
+      : []),
     {
       key: 'activity',
       done: data.activities.total > 0,

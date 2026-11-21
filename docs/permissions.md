@@ -42,7 +42,7 @@ Definitions to clarify during Phase 1: whether farm workers can edit all records
 | Edit / delete an activity | Any | Any | Only ones they created (403 otherwise) | 404 |
 | Transactions and financial summary (read, create, correct, void) | Yes | Yes | 403 | 404 |
 
-Record ids are always looked up inside the farm in the URL, so another farm's plot, activity or transaction id returns 404, and a plot id from another farm in a request body is rejected with 400. Crop and livestock record permissions are decided in Phase 3.
+Record ids are always looked up inside the farm in the URL, so another farm's plot, activity or transaction id returns 404, and a plot id from another farm in a request body is rejected with 400. Crop record permissions are below (Phase 3a); livestock follows in Phase 3b/3c.
 
 ## Required authorization test cases
 1. A user with access to Farm A cannot list or retrieve private records of Farm B.
@@ -51,3 +51,19 @@ Record ids are always looked up inside the farm in the URL, so another farm's pl
 4. A seller cannot modify another seller's listing or inquiry.
 5. Public APIs cannot expose contact or personally identifiable details beyond explicitly published fields.
 6. Role changes revoke or grant access without requiring a user to create a second account.
+
+### Implemented in Phase 3a (DEC-24; pending stakeholder confirmation)
+| Crop operation | Owner | Manager | Worker | Non-member |
+|---|---|---|---|---|
+| List crop types (catalog + farm's own) | Yes | Yes | Yes | 404 |
+| Add / rename / delete the farm's own crop types | Yes | Yes | 403 | 404 |
+| Change catalog crop types | 403 (admin only) | 403 | 403 | 404 |
+| List / read planting cycles | Yes, with money | Yes, with money | Yes, `finance` is null | 404 |
+| Start / edit / delete planting cycles | Yes | Yes | 403 | 404 |
+| Record inputs | Yes, with cost | Yes, with cost | Yes, without cost (403 if a cost is sent) | 404 |
+| Edit / delete inputs | Any | Any | Own inputs without a cost only | 404 |
+| Record harvests | Yes | Yes | Yes | 404 |
+| Edit / delete harvests | Any | Any | Own only | 404 |
+| Season summary (money) | Yes | Yes | 403 | 404 |
+
+Cycle, input and harvest ids are looked up inside the farm (and the cycle) in the URL. A plot, crop type or planting cycle id from another farm in a request body is rejected with 400.

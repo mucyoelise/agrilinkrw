@@ -13,35 +13,39 @@ requesting member's farm.
 """
 
 import logging
-from datetime import date, timedelta
+from datetime import timedelta
 
-from django.db.models import QuerySet
-from django.http import Http404
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.exceptions import PermissionDenied, ValidationError
-from rest_framework.generics import GenericAPIView
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from apps.farms.access import EDITORS, get_membership, require_role
+from apps.farms.access import EDITORS, require_role
 from apps.farms.models import (
     ActivityCategory,
     ActivityStatus,
     FarmActivity,
-    FarmMembership,
     FarmRole,
     FinancialTransaction,
     Plot,
     TransactionCategory,
     TransactionKind,
+    TransactionSource,
 )
 from apps.farms.record_serializers import (
     ActivitySerializer,
     PlotSerializer,
     TransactionSerializer,
+)
+from apps.farms.scoped import (
+    DATE_PARAMS,
+    FarmScopedView,
+    choice_param,
+    date_range,
+    int_param,
 )
 from apps.farms.summaries import FINANCE_WINDOW_DAYS, farm_dashboard, financial_summary
 
@@ -51,81 +55,6 @@ FINANCE_DENIED = "Only farm owners and managers can see or record farm finances.
 PLOTS_DENIED = "Only farm owners and managers can change plots."
 ACTIVITY_DENIED = "Workers can only edit or delete activities they recorded themselves."
 MAX_RANGE_DAYS = 366 * 5
-
-DATE_PARAMS = [
-    OpenApiParameter("date_from", OpenApiTypes.DATE, description="Inclusive start date"),
-    OpenApiParameter("date_to", OpenApiTypes.DATE, description="Inclusive end date"),
-]
-
-
-def _date_param(request: Request, name: str) -> date | None:
-    raw = request.query_params.get(name)
-    if not raw:
-        return None
-    try:
-        return date.fromisoformat(raw)
-    except ValueError:
-        raise ValidationError({name: ["Use the date format YYYY-MM-DD."]}) from None
-
-
-def _date_range(request: Request) -> tuple[date | None, date | None]:
-    date_from = _date_param(request, "date_from")
-    date_to = _date_param(request, "date_to")
-    if date_from and date_to and date_from > date_to:
-        raise ValidationError({"date_to": ["The end date must not be before the start date."]})
-    return date_from, date_to
-
-
-def _choice_param(request: Request, name: str, choices) -> str | None:
-    raw = request.query_params.get(name)
-    if not raw:
-        return None
-    if raw not in choices:
-        raise ValidationError({name: [f'"{raw}" is not a valid choice.']})
-    return raw
-
-
-def _int_param(request: Request, name: str) -> int | None:
-    raw = request.query_params.get(name)
-    if not raw:
-        return None
-    if not raw.isdigit():
-        raise ValidationError({name: ["Must be a numeric id."]})
-    return int(raw)
-
-
-class FarmScopedView(GenericAPIView):
-    """Resolves the requesting user's membership once per request (404 for non-members)."""
-
-    membership: FarmMembership
-
-    def initial(self, request, *args, **kwargs):
-        super().initial(request, *args, **kwargs)
-        self.membership = get_membership(request.user, kwargs["farm_id"])
-
-    @property
-    def farm(self):
-        return self.membership.farm
-
-    @property
-    def is_editor(self) -> bool:
-        return self.membership.role in EDITORS
-
-    def get_serializer_context(self):
-        context = super().get_serializer_context()
-        if not getattr(self, "swagger_fake_view", False) and hasattr(self, "membership"):
-            context["farm"] = self.farm
-        return context
-
-    def get_object_or_404(self, queryset: QuerySet, pk):
-        obj = queryset.filter(pk=pk).first()
-        if obj is None:
-            raise Http404
-        return obj
-
-    def paginated(self, queryset: QuerySet) -> Response:
-        page = self.paginate_queryset(queryset)
-        return self.get_paginated_response(self.get_serializer(page, many=True).data)
 
 
 # --- Plots ------------------------------------------------------------------------------------
@@ -205,18 +134,18 @@ class ActivityListView(ActivityQuerysetMixin, FarmScopedView):
     )
     def get(self, request: Request, farm_id: int) -> Response:
         qs = self.get_queryset()
-        date_from, date_to = _date_range(request)
+        date_from, date_to = date_range(request)
         if date_from:
             qs = qs.filter(date__gte=date_from)
         if date_to:
             qs = qs.filter(date__lte=date_to)
-        if value := _choice_param(request, "status", ActivityStatus.values):
+        if value := choice_param(request, "status", ActivityStatus.values):
             qs = qs.filter(status=value)
-        if value := _choice_param(request, "category", ActivityCategory.values):
+        if value := choice_param(request, "category", ActivityCategory.values):
             qs = qs.filter(category=value)
-        if (plot_id := _int_param(request, "plot")) is not None:
+        if (plot_id := int_param(request, "plot")) is not None:
             qs = qs.filter(plot_id=plot_id)
-        ordering = _choice_param(request, "ordering", ["date", "-date"]) or "-date"
+        ordering = choice_param(request, "ordering", ["date", "-date"]) or "-date"
         qs = qs.order_by(ordering, "id" if ordering == "date" else "-id")
         return self.paginated(qs)
 
@@ -277,7 +206,9 @@ class FinanceView(FarmScopedView):
         return (
             FinancialTransaction.objects.active()
             .filter(farm=self.farm)
-            .select_related("plot", "created_by")
+            .select_related(
+                "plot", "created_by", "planting_cycle__crop_type", "planting_cycle__plot"
+            )
         )
 
 
@@ -291,22 +222,25 @@ class TransactionListView(FinanceView):
             OpenApiParameter("kind", OpenApiTypes.STR, enum=TransactionKind.values),
             OpenApiParameter("category", OpenApiTypes.STR, enum=TransactionCategory.values),
             OpenApiParameter("plot", OpenApiTypes.INT),
+            OpenApiParameter("planting_cycle", OpenApiTypes.INT),
         ],
         responses=TransactionSerializer(many=True),
     )
     def get(self, request: Request, farm_id: int) -> Response:
         qs = self.get_queryset()
-        date_from, date_to = _date_range(request)
+        date_from, date_to = date_range(request)
         if date_from:
             qs = qs.filter(date__gte=date_from)
         if date_to:
             qs = qs.filter(date__lte=date_to)
-        if value := _choice_param(request, "kind", TransactionKind.values):
+        if value := choice_param(request, "kind", TransactionKind.values):
             qs = qs.filter(kind=value)
-        if value := _choice_param(request, "category", TransactionCategory.values):
+        if value := choice_param(request, "category", TransactionCategory.values):
             qs = qs.filter(category=value)
-        if (plot_id := _int_param(request, "plot")) is not None:
+        if (plot_id := int_param(request, "plot")) is not None:
             qs = qs.filter(plot_id=plot_id)
+        if (cycle_id := int_param(request, "planting_cycle")) is not None:
+            qs = qs.filter(planting_cycle_id=cycle_id)
         return self.paginated(qs.order_by("-date", "-id"))
 
     @extend_schema(
@@ -327,6 +261,15 @@ class TransactionListView(FinanceView):
         return Response(self.get_serializer(txn).data, status=status.HTTP_201_CREATED)
 
 
+LINKED_ENTRY = "This entry was recorded from a crop input. Change or delete the input instead."
+
+
+def _check_manual(txn: FinancialTransaction) -> None:
+    """Entries posted from another record (DEC-25) are only changed through that record."""
+    if txn.source != TransactionSource.MANUAL:
+        raise ValidationError({"detail": LINKED_ENTRY})
+
+
 class TransactionDetailView(FinanceView):
     serializer_class = TransactionSerializer
 
@@ -338,6 +281,7 @@ class TransactionDetailView(FinanceView):
     @extend_schema(summary="Correct a transaction (owner/manager)", responses=TransactionSerializer)
     def patch(self, request: Request, farm_id: int, transaction_id: int) -> Response:
         txn = self.get_object_or_404(self.get_queryset(), transaction_id)
+        _check_manual(txn)
         before = (txn.kind, txn.category, txn.amount_rwf, txn.date)
         serializer = self.get_serializer(txn, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
@@ -359,6 +303,7 @@ class TransactionDetailView(FinanceView):
     )
     def delete(self, request: Request, farm_id: int, transaction_id: int) -> Response:
         txn = self.get_object_or_404(self.get_queryset(), transaction_id)
+        _check_manual(txn)
         txn.voided_at = timezone.now()
         txn.voided_by = request.user
         txn.save(update_fields=["voided_at", "voided_by", "updated_at"])
@@ -402,7 +347,7 @@ class FinancialSummaryView(FinanceView):
         responses=inline_serializer("FinancialSummary", fields=_summary_fields),
     )
     def get(self, request: Request, farm_id: int) -> Response:
-        date_from, date_to = _date_range(request)
+        date_from, date_to = date_range(request)
         if date_from is None and date_to is None:
             date_to = timezone.localdate()
             date_from = date_to - timedelta(days=FINANCE_WINDOW_DAYS - 1)
@@ -444,6 +389,14 @@ class DashboardView(FarmScopedView):
                             "upcoming",
                             "done_last_30_days",
                         )
+                    },
+                ),
+                "crops": inline_serializer(
+                    "DashboardCrops",
+                    fields={
+                        "total_cycles": serializers.IntegerField(),
+                        "growing_cycles": serializers.IntegerField(),
+                        "harvests_last_30_days": serializers.IntegerField(),
                     },
                 ),
                 "agenda": ActivitySerializer(many=True),

@@ -9,6 +9,7 @@ import { LoadingState } from '@/components/ui/spinner'
 import { LoadError, SectionHeader } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarmContext } from '@/features/farms/farmContext'
+import { cycleTitle, useCycles } from '@/features/crops/api'
 import { usePlots } from '@/features/plots/api'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
@@ -41,6 +42,22 @@ export function TransactionFormPage() {
       <LoadError onRetry={() => void txn.refetch()} />
     )
   }
+  if (editing && txn.data && txn.data.source !== 'manual') {
+    const cycle = txn.data.planting_cycle
+    return (
+      <Alert variant="info" className="space-y-2">
+        <p>{t('finance.linked.locked')}</p>
+        {cycle && (
+          <Link
+            to={`/farms/${farm.id}/crops/${cycle.id}`}
+            className="text-primary font-medium underline-offset-4 hover:underline"
+          >
+            {t('finance.linked.open', { label: cycle.label })}
+          </Link>
+        )}
+      </Alert>
+    )
+  }
   return <TransactionForm key={txn.data?.id ?? 'new'} txn={editing ? txn.data : undefined} />
 }
 
@@ -55,6 +72,7 @@ function TransactionForm({ txn }: { txn?: Transaction }) {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const plots = usePlots(farm.id)
+  const cycles = useCycles(farm.id, { page_size: 100 })
   const create = useCreateTransaction(farm.id)
   const update = useUpdateTransaction(farm.id, txn?.id ?? 0)
   const mutation = txn ? update : create
@@ -66,6 +84,9 @@ function TransactionForm({ txn }: { txn?: Transaction }) {
   const [amount, setAmount] = useState(txn ? editableAmount(txn.amount_rwf) : '')
   const [date, setDate] = useState(txn?.date ?? kigaliToday())
   const [plot, setPlot] = useState<number | null>(txn?.plot?.id ?? null)
+  const [cycle, setCycle] = useState<number | null>(
+    txn ? (txn.planting_cycle?.id ?? null) : Number(params.get('cycle')) || null,
+  )
   const [description, setDescription] = useState(txn?.description ?? '')
   const [local, setLocal] = useState<Record<string, string>>({})
   const errors = toFormErrors(mutation.error, t)
@@ -97,10 +118,14 @@ function TransactionForm({ txn }: { txn?: Transaction }) {
       date,
       description: description.trim(),
     }
-    const withPlot = archivedPlot && plot === archivedPlot.id ? input : { ...input, plot }
-    const onSuccess = () => navigate(listUrl)
+    // With a planting cycle, the API files the entry under the cycle's plot.
+    const placed = { ...input, planting_cycle: cycle, plot: cycle ? null : plot }
+    const keepArchivedPlot = !cycle && archivedPlot && plot === archivedPlot.id
+    const withPlot = keepArchivedPlot ? { ...input, planting_cycle: null } : placed
+    const backTo = params.get('cycle') ? `/farms/${farm.id}/crops/${params.get('cycle')}` : listUrl
+    const onSuccess = () => navigate(backTo)
     if (txn) update.mutate(withPlot, { onSuccess })
-    else create.mutate({ ...input, plot }, { onSuccess })
+    else create.mutate(placed, { onSuccess })
   }
 
   const heading = txn
@@ -170,24 +195,50 @@ function TransactionForm({ txn }: { txn?: Transaction }) {
           <Field label={t('finance.form.date')} error={err('date')}>
             <Input type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
-          <Field label={t('finance.form.plot')} optional={t('common.optional')} error={err('plot')}>
-            <Select
-              value={plot ?? ''}
-              onChange={(e) => setPlot(e.target.value ? Number(e.target.value) : null)}
+          {(cycles.data?.count ?? 0) > 0 && (
+            <Field
+              label={t('finance.form.cycle')}
+              optional={t('common.optional')}
+              hint={t('finance.form.cycleHint')}
+              error={err('planting_cycle')}
             >
-              <option value="">{t('finance.form.noPlot')}</option>
-              {archivedPlot && (
-                <option value={archivedPlot.id} disabled>
-                  {t('records.archivedPlot', { name: archivedPlot.name })}
-                </option>
-              )}
-              {(plots.data?.results ?? []).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
+              <Select
+                value={cycle ?? ''}
+                onChange={(e) => setCycle(e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">{t('finance.form.noCycle')}</option>
+                {(cycles.data?.results ?? []).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {[cycleTitle(c), c.plot.name, c.season_label].filter(Boolean).join(' · ')}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
+          {!cycle && (
+            <Field
+              label={t('finance.form.plot')}
+              optional={t('common.optional')}
+              error={err('plot')}
+            >
+              <Select
+                value={plot ?? ''}
+                onChange={(e) => setPlot(e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">{t('finance.form.noPlot')}</option>
+                {archivedPlot && (
+                  <option value={archivedPlot.id} disabled>
+                    {t('records.archivedPlot', { name: archivedPlot.name })}
+                  </option>
+                )}
+                {(plots.data?.results ?? []).map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
         </div>
 
         <Field

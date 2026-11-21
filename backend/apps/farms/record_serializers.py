@@ -9,6 +9,7 @@ from decimal import Decimal
 from django.utils import timezone
 from rest_framework import serializers
 
+from apps.crops.refs import FarmCycleField
 from apps.farms.models import (
     CATEGORIES_BY_KIND,
     ActivityStatus,
@@ -146,6 +147,7 @@ class TransactionSerializer(serializers.ModelSerializer):
         max_digits=14, decimal_places=2, min_value=Decimal("0.01")
     )
     plot = FarmPlotField(required=False, allow_null=True)
+    planting_cycle = FarmCycleField(required=False, allow_null=True)
     created_by = serializers.SerializerMethodField()
 
     class Meta:
@@ -158,11 +160,13 @@ class TransactionSerializer(serializers.ModelSerializer):
             "date",
             "description",
             "plot",
+            "planting_cycle",
+            "source",
             "created_by",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        read_only_fields = ["id", "source", "created_at", "updated_at"]
 
     def get_created_by(self, txn: FinancialTransaction) -> dict | None:
         user = txn.created_by
@@ -178,4 +182,14 @@ class TransactionSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"category": [f"This category cannot be used for {kind} entries."]}
             )
+        cycle = attrs.get("planting_cycle")
+        if cycle is not None:
+            # An entry for a planting cycle belongs to that cycle's plot.
+            plot = attrs.get("plot", serializers.empty)
+            if plot is serializers.empty or plot is None:
+                attrs["plot"] = cycle.plot
+            elif plot != cycle.plot:
+                raise serializers.ValidationError(
+                    {"plot": ["This plot does not match the planting cycle's plot."]}
+                )
         return attrs
