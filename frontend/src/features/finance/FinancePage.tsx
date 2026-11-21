@@ -14,6 +14,7 @@ import { formatCalendarDate, formatRWF, kigaliToday } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 import {
+  originPath,
   useFinancialSummary,
   useTransactions,
   useVoidTransaction,
@@ -24,6 +25,7 @@ import {
 import { PERIODS, periodRange, type Period } from './periods'
 
 const KINDS = ['all', 'income', 'expense'] as const
+
 const PAGE_SIZE = 20
 
 export function FinancePage() {
@@ -140,9 +142,11 @@ function FinanceOverview() {
                     <p className="font-medium">{t(`transactionCategories.${txn.category}`)}</p>
                     <p className="text-muted-foreground text-xs">
                       {formatCalendarDate(txn.date, i18n.language)}
-                      {txn.planting_cycle
-                        ? ` · ${txn.planting_cycle.label}`
-                        : txn.plot && ` · ${txn.plot.name}`}
+                      {txn.origin
+                        ? ` · ${txn.origin.label}`
+                        : txn.planting_cycle
+                          ? ` · ${txn.planting_cycle.label}`
+                          : txn.plot && ` · ${txn.plot.name}`}
                       {txn.description && ` · ${txn.description}`}
                     </p>
                   </div>
@@ -157,7 +161,7 @@ function FinanceOverview() {
                   </p>
                   {txn.source !== 'manual' ? (
                     <Link
-                      to={`/farms/${farm.id}/crops/${txn.planting_cycle?.id ?? ''}`}
+                      to={originPath(farm.id, txn)}
                       className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"
                       title={t('finance.linked.locked')}
                     >

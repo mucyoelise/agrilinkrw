@@ -266,6 +266,7 @@ class TransactionCategory(models.TextChoices):
     SEEDS = "seeds", "Seeds and seedlings"
     FERTILIZER = "fertilizer", "Fertilizer"
     PESTICIDES = "pesticides", "Pesticides and crop protection"
+    LIVESTOCK_PURCHASE = "livestock_purchase", "Animal purchase"
     FEED = "feed", "Animal feed"
     VETERINARY = "veterinary", "Veterinary care and medicine"
     LABOUR = "labour", "Labour"
@@ -297,6 +298,7 @@ class TransactionSource(models.TextChoices):
 
     MANUAL = "manual", "Entered in Finance"
     CROP_INPUT = "crop_input", "Crop input"
+    LIVESTOCK = "livestock", "Livestock purchase or sale"
 
 
 class FinancialTransactionQuerySet(models.QuerySet):

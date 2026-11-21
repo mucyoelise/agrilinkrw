@@ -49,6 +49,14 @@ const CropSummaryPage = lazyPage(
   () => import('@/features/crops/CropSummaryPage'),
   'CropSummaryPage',
 )
+const LivestockPage = lazyPage(() => import('@/features/livestock/LivestockPage'), 'LivestockPage')
+const AnimalFormPage = lazyPage(() => import('@/features/livestock/AnimalPages'), 'AnimalFormPage')
+const AnimalDetailPage = lazyPage(
+  () => import('@/features/livestock/AnimalPages'),
+  'AnimalDetailPage',
+)
+const BatchFormPage = lazyPage(() => import('@/features/livestock/BatchPages'), 'BatchFormPage')
+const BatchDetailPage = lazyPage(() => import('@/features/livestock/BatchPages'), 'BatchDetailPage')
 const FarmSettingsPage = lazyPage(
   () => import('@/features/farms/FarmSettingsPage'),
   'FarmSettingsPage',
@@ -89,6 +97,13 @@ export const routes: RouteObject[] = [
           { path: 'crops/summary', element: <CropSummaryPage /> },
           { path: 'crops/:cycleId', element: <CycleDetailPage /> },
           { path: 'crops/:cycleId/edit', element: <CycleFormPage /> },
+          { path: 'livestock', element: <LivestockPage /> },
+          { path: 'livestock/animals/new', element: <AnimalFormPage /> },
+          { path: 'livestock/animals/:animalId', element: <AnimalDetailPage /> },
+          { path: 'livestock/animals/:animalId/edit', element: <AnimalFormPage /> },
+          { path: 'livestock/batches/new', element: <BatchFormPage /> },
+          { path: 'livestock/batches/:batchId', element: <BatchDetailPage /> },
+          { path: 'livestock/batches/:batchId/edit', element: <BatchFormPage /> },
           { path: 'activities', element: <ActivitiesPage /> },
           { path: 'activities/new', element: <ActivityFormPage /> },
           { path: 'activities/:activityId/edit', element: <ActivityFormPage /> },

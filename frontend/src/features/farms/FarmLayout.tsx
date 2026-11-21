@@ -8,6 +8,7 @@ import {
   ActivityIcon,
   CropIcon,
   FinanceIcon,
+  LivestockIcon,
   OverviewIcon,
   PlotIcon,
   SettingsIcon,
@@ -47,6 +48,9 @@ export function FarmLayout() {
     { to: `${base}/plots`, label: t('farmNav.plots'), icon: PlotIcon },
     ...(data.farm_type !== 'livestock'
       ? [{ to: `${base}/crops`, label: t('farmNav.crops'), icon: CropIcon }]
+      : []),
+    ...(data.farm_type !== 'crop'
+      ? [{ to: `${base}/livestock`, label: t('farmNav.livestock'), icon: LivestockIcon }]
       : []),
     { to: `${base}/activities`, label: t('farmNav.activities'), icon: ActivityIcon },
     ...(context.canSeeFinance

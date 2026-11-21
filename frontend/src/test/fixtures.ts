@@ -4,6 +4,7 @@ import type { CropType, PlantingCycle } from '@/features/crops/api'
 import type { Dashboard } from '@/features/dashboard/api'
 import type { Farm, Membership } from '@/features/farms/api'
 import type { FinancialSummary, Transaction } from '@/features/finance/api'
+import type { Animal, Batch, Species } from '@/features/livestock/api'
 import type { Plot } from '@/features/plots/api'
 
 export const healthy = {
@@ -110,6 +111,7 @@ export function makeTransaction(overrides: Partial<Transaction> = {}): Transacti
     plot: null,
     planting_cycle: null,
     source: 'manual',
+    origin: null,
     created_by: { id: 1, full_name: 'Aline Uwase' },
     created_at: '2026-11-20T08:00:00Z',
     updated_at: '2026-11-20T08:00:00Z',
@@ -140,6 +142,7 @@ export function makeDashboard(overrides: Partial<Dashboard> = {}): Dashboard {
     plots: { count: 0, total_area_hectares: '0.0000' },
     activities: { total: 0, due_today: 0, overdue: 0, upcoming: 0, done_last_30_days: 0 },
     crops: { total_cycles: 0, growing_cycles: 0, harvests_last_30_days: 0 },
+    livestock: { head_count: 0, animals: 0, active_batches: 0, by_species: [] },
     agenda: [],
     overdue: [],
     finance: { ...makeSummary(), all_time_transaction_count: 0 },
@@ -176,6 +179,66 @@ export function makeCycle(overrides: Partial<PlantingCycle> = {}): PlantingCycle
     },
     created_at: '2026-09-15T08:00:00Z',
     updated_at: '2026-09-15T08:00:00Z',
+    ...overrides,
+  }
+}
+
+export const cattleSpecies: Species = {
+  id: 1,
+  name: 'Cattle',
+  default_tracking: 'individual',
+  custom: false,
+}
+export const chickenSpecies: Species = {
+  id: 5,
+  name: 'Chicken',
+  default_tracking: 'batch',
+  custom: false,
+}
+
+export function makeAnimal(overrides: Partial<Animal> = {}): Animal {
+  return {
+    id: 21,
+    species: cattleSpecies,
+    tag: '015',
+    name: 'Gatare',
+    breed: 'Friesian',
+    sex: 'female',
+    birth_date: '2023-05-01',
+    birth_date_estimated: false,
+    mother: null,
+    status: 'active',
+    notes: '',
+    arrival: {
+      id: 31,
+      movement_type: 'purchase',
+      date: '2026-09-01',
+      count: 1,
+      count_change: 1,
+      notes: '',
+      price_rwf: '450000.00',
+      created_by: null,
+      created_at: '2026-09-01T08:00:00Z',
+    },
+    departure: null,
+    created_at: '2026-09-01T08:00:00Z',
+    updated_at: '2026-09-01T08:00:00Z',
+    ...overrides,
+  }
+}
+
+export function makeBatch(overrides: Partial<Batch> = {}): Batch {
+  return {
+    id: 41,
+    species: chickenSpecies,
+    name: 'Layers house 1',
+    purpose: 'Eggs',
+    started_on: '2026-09-01',
+    notes: '',
+    current_count: 200,
+    movement_count: 1,
+    created_at: '2026-09-01T08:00:00Z',
+    updated_at: '2026-09-01T08:00:00Z',
     ...overrides,
   }
 }

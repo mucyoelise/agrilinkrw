@@ -214,6 +214,11 @@ describe('crop finance links', () => {
           makeTransaction({
             source: 'crop_input',
             planting_cycle: { id: 4, label: 'Maize (ZM 607) · Valley plot · 2026A' },
+            origin: {
+              kind: 'planting_cycle',
+              id: 4,
+              label: 'Maize (ZM 607) · Valley plot · 2026A',
+            },
           }),
         ]),
       ],

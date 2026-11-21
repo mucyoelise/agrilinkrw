@@ -18,6 +18,7 @@ export const CATEGORIES_BY_KIND = {
     'seeds',
     'fertilizer',
     'pesticides',
+    'livestock_purchase',
     'feed',
     'veterinary',
     'labour',
@@ -43,7 +44,9 @@ export type Transaction = {
   plot: PlotRef | null
   planting_cycle: CycleRef | null
   /** `manual` entries are edited in Finance; others only through the record that posted them. */
-  source: 'manual' | 'crop_input'
+  source: 'manual' | 'crop_input' | 'livestock'
+  /** The record that posted this entry; null for entries made in Finance. */
+  origin: { kind: 'planting_cycle' | 'animal' | 'batch'; id: number; label: string } | null
   created_by: UserRef | null
   created_at: string
   updated_at: string
@@ -127,4 +130,12 @@ export function useVoidTransaction(farmId: number) {
 /** A valid RWF amount: positive, at most 12 whole digits and 2 decimals (matches the API). */
 export function isValidAmount(value: string): boolean {
   return /^\d{1,12}(\.\d{1,2})?$/.test(value.trim()) && Number(value) > 0
+}
+
+/** Where to change an entry that another record posted (DEC-25). */
+export function originPath(farmId: number, txn: Transaction): string {
+  const origin = txn.origin
+  if (!origin) return `/farms/${farmId}/finance`
+  if (origin.kind === 'planting_cycle') return `/farms/${farmId}/crops/${origin.id}`
+  return `/farms/${farmId}/livestock/${origin.kind === 'animal' ? 'animals' : 'batches'}/${origin.id}`
 }

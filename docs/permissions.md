@@ -42,7 +42,7 @@ Definitions to clarify during Phase 1: whether farm workers can edit all records
 | Edit / delete an activity | Any | Any | Only ones they created (403 otherwise) | 404 |
 | Transactions and financial summary (read, create, correct, void) | Yes | Yes | 403 | 404 |
 
-Record ids are always looked up inside the farm in the URL, so another farm's plot, activity or transaction id returns 404, and a plot id from another farm in a request body is rejected with 400. Crop record permissions are below (Phase 3a); livestock follows in Phase 3b/3c.
+Record ids are always looked up inside the farm in the URL, so another farm's plot, activity or transaction id returns 404, and a plot id from another farm in a request body is rejected with 400. Crop record permissions are below (Phase 3a), followed by livestock (Phase 3b); animal care follows in Phase 3c.
 
 ## Required authorization test cases
 1. A user with access to Farm A cannot list or retrieve private records of Farm B.
@@ -67,3 +67,16 @@ Record ids are always looked up inside the farm in the URL, so another farm's pl
 | Season summary (money) | Yes | Yes | 403 | 404 |
 
 Cycle, input and harvest ids are looked up inside the farm (and the cycle) in the URL. A plot, crop type or planting cycle id from another farm in a request body is rejected with 400.
+
+### Implemented in Phase 3b (DEC-27; pending stakeholder confirmation)
+| Livestock operation | Owner | Manager | Worker | Non-member |
+|---|---|---|---|---|
+| List species (catalog + farm's own) | Yes | Yes | Yes | 404 |
+| Add / rename / delete the farm's own species | Yes | Yes | 403 | 404 |
+| List / read animals, batches, movements, livestock summary | Yes, with prices | Yes, with prices | Yes, prices omitted | 404 |
+| Register / edit / delete animals and batches | Yes | Yes | 403 | 404 |
+| Record births and deaths | Yes | Yes | Yes (no price) | 404 |
+| Record purchases, sales, slaughter, transfers, corrections | Yes | Yes | 403 | 404 |
+| Correct or remove a movement | Yes | Yes | 403 | 404 |
+
+Animal, batch and movement ids are looked up inside the farm (and the animal or batch) in the URL. A mother or species from another farm in a request body is rejected with 400.

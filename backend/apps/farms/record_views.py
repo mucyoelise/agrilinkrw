@@ -261,7 +261,10 @@ class TransactionListView(FinanceView):
         return Response(self.get_serializer(txn).data, status=status.HTTP_201_CREATED)
 
 
-LINKED_ENTRY = "This entry was recorded from a crop input. Change or delete the input instead."
+LINKED_ENTRY = (
+    "This entry was recorded from a crop input or a livestock movement. Change or remove it "
+    "there instead."
+)
 
 
 def _check_manual(txn: FinancialTransaction) -> None:
@@ -397,6 +400,15 @@ class DashboardView(FarmScopedView):
                         "total_cycles": serializers.IntegerField(),
                         "growing_cycles": serializers.IntegerField(),
                         "harvests_last_30_days": serializers.IntegerField(),
+                    },
+                ),
+                "livestock": inline_serializer(
+                    "DashboardLivestock",
+                    fields={
+                        "head_count": serializers.IntegerField(),
+                        "animals": serializers.IntegerField(),
+                        "active_batches": serializers.IntegerField(),
+                        "by_species": serializers.ListField(child=serializers.DictField()),
                     },
                 ),
                 "agenda": ActivitySerializer(many=True),

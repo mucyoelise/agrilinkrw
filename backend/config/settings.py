@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "apps.locations",
     "apps.farms",
     "apps.crops",
+    "apps.livestock",
 ]
 
 MIDDLEWARE = [

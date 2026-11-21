@@ -236,3 +236,55 @@ For each phase add: date, Git commit, work completed, migrations, tests executed
 - **Local dev data:** the E2E/UI runs left "E2E Crops Farm …" (with extra Beans cycles from repeated UI runs) and "E2E Outsider Crops …" in the local database.
 
 **Next step:** after review/merge of 3a, **Phase 3b — livestock register** (species catalog, individual animals such as Cow #015, batches with a movement ledger so counts are never double-counted, purchase/sale postings to Finance using DEC-25).
+
+### Phase 3b — Livestock register (2026-11-21)
+**Git commit:** "Phase 3b: livestock register" on branch `phase-3b-livestock`, pushed with the user's approval and opened as a pull request against `main` for review (not merged).
+
+**Decisions applied:** livestock permissions (DEC-27), the counting model with a movement ledger (DEC-28), and a starter species catalog plus farm species (DEC-29). Prices post to Finance as linked entries, as in DEC-25.
+
+**Work completed (backend)**
+- **New `livestock` app:**
+  - `Species`: 9 seeded, plus farm-private species.
+  - `Animal`: tag unique per farm, sex, birth date with an "estimated" flag, mother (same farm, same species, female), status.
+  - `AnimalBatch`: name unique per farm, purpose, start date.
+  - `LivestockMovement`: the ledger. Signed `count_change` with database constraints for sign/type, a single target, ±1 for animals, and one arrival / at most one departure per animal.
+- **`livestock/services.py`:**
+  - batch counts = sum of movements; every change locks the batch row and refuses to go below zero
+  - departures set the animal's status, and removing one brings the animal back
+  - purchase and sale prices create, update or void exactly one linked Finance entry
+  - deletes are allowed only for records entered by mistake (nothing besides the arrival)
+- **Endpoints** under `/farms/{id}/`: `species/`, `animals/` (+ `movements/`), `batches/` (+ `movements/`), `livestock-summary/`. Non-members get 404, record ids are looked up inside the farm, and workers have the DEC-27 rights.
+- **Finance:** new expense category "Animal purchase" and source `livestock`. Transactions expose `origin` (planting cycle, animal or batch) so the UI links back to the record that posted the entry. Linked entries stay locked in Finance.
+- **Dashboard:** `livestock` block (head count, animals, active batches, by species).
+
+**Work completed (frontend)**
+- **Livestock section** (livestock and mixed farms):
+  - overview with head count per species and Individual / Batches tabs (status filter and search)
+  - animal form (species grouped by usual tracking, tag, breed, sex, birth date + estimate, mother picker, arrival with purchase price)
+  - animal detail: facts, age, arrival/departure history, "Record a departure" form, undo
+  - batch form (first arrival, count, price) and batch detail: derived count, movement form with correction direction, history with removal (the first arrival can't be removed)
+  - workers only see "born" and "died" options and no prices
+- **Finance:** "From livestock" links to the animal or batch.
+- **Dashboard:** Animals card (per species), a "Register your animals" checklist step, and quick actions.
+
+**Checks executed (actual results, 2026-11-21)**
+| Check | Result |
+|---|---|
+| `ruff format --check .` / `ruff check .` | 86 files formatted / All checks passed |
+| `manage.py check`, `makemigrations --check`, OpenAPI `--validate --fail-on-warn` | No issues / No changes / Valid |
+| Migration check on a scratch database | Forward, back (`livestock zero`, `farms 0003`), forward again: OK; species re-seeded (9). Scratch database dropped |
+| `pytest` (PostgreSQL, DEBUG on and off) | **266 passed** (42 new) |
+| Concurrency test | Two threads record 6 deaths each on a batch of 10 at the same time: exactly one succeeds and the count is 4. With the row lock disabled, the same test **failed 3/3**, so it really detects the race |
+| `npm run check` | All pass; **85 tests** (9 new); build OK (largest chunk 294 kB) |
+| End-to-end API script against real PostgreSQL | **30/30 passed.** Covers: Cow #015 bought (one linked expense, locked in Finance), a calf with its mother; a poultry batch of 200 → 145 after deaths and a sale, a death of 500 refused; worker rights; sale, undo and status; per-species summary 145 with no double counting; farm finance totals exclude a voided sale; persistence across sessions; outsider 404s; a mother from another farm refused |
+| Headless Chrome (desktop 1280 px, mobile 390 px) | **11/11 passed.** Register a goat and record its death through the forms; batch death through the form (143 → 140); Finance links; dashboard per species; no mobile overflow; worker sees no price and only "Died". The first runs failed because of my script (a duplicate tag on rerun, a selector run before render), which was fixed. The screenshots showed two UI issues, fixed: "Remove" offered on a batch's first arrival, and duplicate headings |
+
+**Known limitations / caveats**
+- **No transfers between batches** or from a batch to an individual record. Use a departure from one and an arrival to the other.
+- **Animal–batch overlap:** an animal registered individually and also counted in a batch would be counted twice. The UI and docs explain that each animal belongs to one or the other; this isn't checked automatically.
+- **Movement editing:** the count of an animal movement is always 1, and the type of a recorded movement can't be changed (remove it and record again).
+- **Lists:** species and breeds are free-text or seed lists and need veterinary/extension review.
+- **Not yet built:** health, vaccination, feeding, breeding, production and reminders come in **Phase 3c**.
+- **Local dev data:** the E2E/UI runs left "E2E Livestock Farm …" (with a goat added on each UI run) and "E2E Outsider Livestock …".
+
+**Next step:** after review/merge of 3b, **Phase 3c — animal care and reminders**: health events, vaccinations with next-due dates, feeding (quantity and cost → Finance), breeding and births, production (milk, eggs), and an upcoming-care list on the dashboard and calendar.
