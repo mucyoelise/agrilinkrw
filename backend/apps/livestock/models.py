@@ -32,6 +32,11 @@ class Species(models.Model):
 
     name = models.CharField(max_length=80)
     default_tracking = models.CharField(max_length=16, choices=Tracking.choices)
+    gestation_days = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        help_text="Typical pregnancy length, used to suggest expected birth dates.",
+    )
     farm = models.ForeignKey(
         Farm, on_delete=models.PROTECT, null=True, blank=True, related_name="species"
     )
@@ -240,3 +245,257 @@ class LivestockMovement(models.Model):
     @property
     def target(self):
         return self.animal or self.batch
+
+
+# --- Phase 3c: animal care -------------------------------------------------------------------
+# Each care record belongs to exactly one animal or one batch of the same farm (DEC-31). Costs
+# live in Finance as one linked entry per record (DEC-25), never here.
+
+
+class CareRecord(models.Model):
+    farm = models.ForeignKey(Farm, on_delete=models.PROTECT, related_name="+")
+    animal = models.ForeignKey(
+        Animal, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    batch = models.ForeignKey(
+        AnimalBatch, on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    date = models.DateField()
+    notes = models.CharField(max_length=500, blank=True, default="")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+        ordering = ["-date", "-id"]
+
+    @property
+    def target(self):
+        return self.animal or self.batch
+
+
+def _one_target(name: str) -> models.CheckConstraint:
+    return models.CheckConstraint(
+        condition=(
+            Q(animal__isnull=False, batch__isnull=True)
+            | Q(animal__isnull=True, batch__isnull=False)
+        ),
+        name=name,
+    )
+
+
+class HealthKind(models.TextChoices):
+    VACCINATION = "vaccination", "Vaccination"
+    DEWORMING = "deworming", "Deworming"
+    TREATMENT = "treatment", "Treatment"
+    ILLNESS = "illness", "Illness or symptoms"
+    INJURY = "injury", "Injury"
+    CHECKUP = "checkup", "Check-up"
+    OTHER = "other", "Other"
+
+
+class HealthRecord(CareRecord):
+    """A health event. ``next_due_date`` (e.g. a booster) becomes a reminder until resolved."""
+
+    animal = models.ForeignKey(
+        Animal, on_delete=models.PROTECT, null=True, blank=True, related_name="health_records"
+    )
+    batch = models.ForeignKey(
+        AnimalBatch,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="health_records",
+    )
+    kind = models.CharField(max_length=16, choices=HealthKind.choices)
+    title = models.CharField(
+        max_length=120, help_text="Vaccine, medicine or condition, e.g. 'Lumpy skin vaccine'."
+    )
+    given_by = models.CharField(max_length=120, blank=True, default="")
+    next_due_date = models.DateField(null=True, blank=True)
+    reminder_resolved_at = models.DateTimeField(null=True, blank=True)
+    transaction = models.OneToOneField(
+        "farms.FinancialTransaction",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="health_record",
+    )
+
+    class Meta(CareRecord.Meta):
+        indexes = [models.Index(fields=["farm", "next_due_date"], name="livestock_health_due")]
+        constraints = [
+            _one_target("livestock_health_one_target"),
+            models.CheckConstraint(
+                condition=Q(kind__in=HealthKind.values), name="livestock_health_kind_valid"
+            ),
+            models.CheckConstraint(
+                condition=Q(next_due_date__isnull=True) | Q(next_due_date__gt=models.F("date")),
+                name="livestock_health_due_after_date",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.kind}: {self.title} ({self.date})"
+
+
+class FeedUnit(models.TextChoices):
+    KG = "kg", "kg"
+    BAG = "bag", "bags"
+    LITRE = "litre", "litres"
+    BALE = "bale", "bales"
+    BUNDLE = "bundle", "bundles"
+
+
+class FeedingRecord(CareRecord):
+    animal = models.ForeignKey(
+        Animal, on_delete=models.PROTECT, null=True, blank=True, related_name="feeding_records"
+    )
+    batch = models.ForeignKey(
+        AnimalBatch,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="feeding_records",
+    )
+    feed = models.CharField(max_length=120, help_text="e.g. 'Layers mash' or 'Napier grass'.")
+    quantity = models.DecimalField(max_digits=12, decimal_places=3)
+    unit = models.CharField(max_length=8, choices=FeedUnit.choices)
+    transaction = models.OneToOneField(
+        "farms.FinancialTransaction",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="feeding_record",
+    )
+
+    class Meta(CareRecord.Meta):
+        constraints = [
+            _one_target("livestock_feeding_one_target"),
+            models.CheckConstraint(
+                condition=Q(quantity__gt=0), name="livestock_feeding_quantity_positive"
+            ),
+            models.CheckConstraint(
+                condition=Q(unit__in=FeedUnit.values), name="livestock_feeding_unit_valid"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.feed} {self.quantity} {self.unit} ({self.date})"
+
+
+class ProductType(models.TextChoices):
+    MILK = "milk", "Milk"
+    EGGS = "eggs", "Eggs"
+    MEAT = "meat", "Meat"
+    MANURE = "manure", "Manure"
+    OTHER = "other", "Other"
+
+
+class ProductUnit(models.TextChoices):
+    LITRE = "litre", "litres"
+    EGG = "egg", "eggs"
+    TRAY = "tray", "trays (30 eggs)"
+    KG = "kg", "kg"
+
+
+class ProductionRecord(CareRecord):
+    """Milk, eggs and other products. Quantities in different units are never added together."""
+
+    animal = models.ForeignKey(
+        Animal,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="production_records",
+    )
+    batch = models.ForeignKey(
+        AnimalBatch,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="production_records",
+    )
+    product = models.CharField(max_length=16, choices=ProductType.choices)
+    quantity = models.DecimalField(max_digits=12, decimal_places=3)
+    unit = models.CharField(max_length=8, choices=ProductUnit.choices)
+
+    class Meta(CareRecord.Meta):
+        indexes = [models.Index(fields=["farm", "date"], name="livestock_production_date")]
+        constraints = [
+            _one_target("livestock_production_one_target"),
+            models.CheckConstraint(
+                condition=Q(quantity__gt=0), name="livestock_production_quantity_positive"
+            ),
+            models.CheckConstraint(
+                condition=Q(product__in=ProductType.values),
+                name="livestock_production_product_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(unit__in=ProductUnit.values), name="livestock_production_unit_valid"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.product} {self.quantity} {self.unit} ({self.date})"
+
+
+class BreedingMethod(models.TextChoices):
+    NATURAL = "natural", "Natural mating"
+    AI = "ai", "Artificial insemination"
+
+
+class BreedingOutcome(models.TextChoices):
+    PENDING = "pending", "Waiting"
+    BORN = "born", "Gave birth"
+    NOT_PREGNANT = "not_pregnant", "Not pregnant"
+    LOST = "lost", "Pregnancy lost"
+
+
+class BreedingRecord(CareRecord):
+    """A mating or insemination of a female animal and its outcome (animals only, DEC-31)."""
+
+    animal = models.ForeignKey(Animal, on_delete=models.PROTECT, related_name="breeding_records")
+    batch = None
+    method = models.CharField(max_length=8, choices=BreedingMethod.choices)
+    sire = models.ForeignKey(
+        Animal, on_delete=models.SET_NULL, null=True, blank=True, related_name="sired"
+    )
+    sire_details = models.CharField(
+        max_length=120, blank=True, default="", help_text="Bull/semen code if not on this farm."
+    )
+    expected_birth_date = models.DateField(null=True, blank=True)
+    outcome = models.CharField(
+        max_length=16, choices=BreedingOutcome.choices, default=BreedingOutcome.PENDING
+    )
+    outcome_date = models.DateField(null=True, blank=True)
+    offspring_count = models.PositiveSmallIntegerField(null=True, blank=True)
+    reminder_resolved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta(CareRecord.Meta):
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(method__in=BreedingMethod.values), name="livestock_breeding_method"
+            ),
+            models.CheckConstraint(
+                condition=Q(outcome__in=BreedingOutcome.values), name="livestock_breeding_outcome"
+            ),
+            models.CheckConstraint(
+                condition=Q(expected_birth_date__isnull=True)
+                | Q(expected_birth_date__gt=models.F("date")),
+                name="livestock_breeding_expected_after",
+            ),
+            models.CheckConstraint(
+                condition=Q(outcome_date__isnull=True) | Q(outcome_date__gte=models.F("date")),
+                name="livestock_breeding_outcome_after",
+            ),
+            models.CheckConstraint(
+                condition=~Q(sire=models.F("animal")), name="livestock_breeding_not_self"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Breeding {self.animal} ({self.date})"

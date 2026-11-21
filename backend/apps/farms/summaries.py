@@ -19,6 +19,7 @@ from apps.farms.models import (
     Plot,
     TransactionKind,
 )
+from apps.livestock.care import care_totals, reminders
 from apps.livestock.summaries import livestock_counts
 
 CENT = Decimal("0.01")
@@ -136,7 +137,20 @@ def farm_dashboard(farm: Farm, include_finance: bool) -> dict:
         "activities": counts,
         "crops": crops,
         "livestock": livestock_counts(farm),
+        "care": _care(farm, today, agenda_end),
         "agenda": list(agenda),
         "overdue": list(overdue),
         "finance": finance,
+    }
+
+
+def _care(farm: Farm, today: date, agenda_end: date) -> dict:
+    """Reminders up to the end of the agenda window (overdue included) and last week's output."""
+    items = reminders(farm, agenda_end)
+    week = care_totals(farm, {}, today - timedelta(days=6), today, with_money=False)
+    return {
+        "reminders": items,
+        "overdue": sum(1 for item in items if item["overdue"]),
+        "due_soon": sum(1 for item in items if not item["overdue"]),
+        "production_last_7_days": week["production"],
     }

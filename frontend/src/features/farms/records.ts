@@ -33,6 +33,12 @@ export const recordKeys = {
   movements: (farmId: number, kind: 'animals' | 'batches', id: number) =>
     [...recordKeys.farm(farmId), 'movements', kind, id] as const,
   livestockSummary: (farmId: number) => [...recordKeys.farm(farmId), 'livestock-summary'] as const,
+  care: (farmId: number, kind: string, query = '') =>
+    [...recordKeys.farm(farmId), 'care', kind, query] as const,
+  reminders: (farmId: number, days: number) =>
+    [...recordKeys.farm(farmId), 'reminders', days] as const,
+  careSummary: (farmId: number, query = '') =>
+    [...recordKeys.farm(farmId), 'care-summary', query] as const,
 }
 
 export function useRecordMutation<TInput, TResult>(

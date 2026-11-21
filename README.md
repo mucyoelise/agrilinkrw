@@ -3,7 +3,9 @@
 A unified web platform for crop farmers, livestock farmers, agricultural buyers, and suppliers in Rwanda. Expansion modules include transport/logistics and agricultural community/knowledge, with cooperatives and agricultural experts as future audiences.
 
 ## Status
-**Phase 3b (livestock register) is implemented, pending review.** Farms can register individual animals (tag, breed, sex, birth date, mother) and batches such as flocks. A batch's count is always the sum of recorded arrivals and departures, so it can't be double-counted or go below zero. Purchase and sale prices are added to Finance automatically. Animal care and reminders (3c) follow.
+**Phase 3c (animal care and reminders) is implemented, pending review; it completes Phase 3.** Each animal or batch has health records (including vaccinations with a next-due date), feeding (with costs added to Finance), production (milk, eggs…) and, for females, breeding with an expected birth date. Upcoming vaccinations and births appear as reminders on the Livestock page and on the dashboard calendar.
+
+Phase 3b (livestock register) is merged: individual animals (tag, breed, sex, birth date, mother) and batches such as flocks, whose count is always the sum of recorded arrivals and departures. Purchase and sale prices go to Finance automatically.
 
 Phase 3a (crop production) is merged: farms can start planting cycles (crop, variety, plot, Rwandan season A/B/C), record inputs and harvests, and see a recorded profit per cycle and per season. Input costs are added to Finance automatically as linked entries, so nothing is entered twice.
 
@@ -24,7 +26,8 @@ Crop cycles, livestock, the marketplace and payments come in later phases (see `
 │   ├── apps/accounts/        email login, profile, roles, verification, password reset
 │   ├── apps/locations/       Rwanda administrative areas + CSV import command
 │   ├── apps/crops/           crop catalog, planting cycles, inputs (cost → Finance), harvests
-│   ├── apps/livestock/       species, animals, batches, movement ledger (prices → Finance)
+│   ├── apps/livestock/       species, animals, batches, movement ledger (prices → Finance),
+│   │                         care records and reminders (care*.py)
 │   ├── apps/farms/           farms, memberships, access rules (access.py), plots, activities,
 │   │                         finance entries (record_*.py) and derived figures (summaries.py)
 │   ├── requirements.txt      pinned runtime deps
@@ -137,7 +140,7 @@ Open a farm from **My farms** (or the farm switcher). The sections are Overview,
 - Secrets come only from environment variables. `.env` files are git-ignored, and `DJANGO_SECRET_KEY` is required whenever `DJANGO_DEBUG=false`.
 
 ## Working with Claude Code
-Claude Code reads the root `CLAUDE.md`. Work one phase at a time using `tasks/phase-XX-*.md`. Phase 3 (`tasks/phase-03-crops-livestock.md`) is delivered in three reviewed steps: 3a crops, 3b livestock register, 3c animal care and reminders. After each phase, review the diffs, run the checks above, record results in `docs/progress.md`, and commit before you start the next phase.
+Claude Code reads the root `CLAUDE.md`. Work one phase at a time using `tasks/phase-XX-*.md`. Phase 3 (`tasks/phase-03-crops-livestock.md`) was delivered in three reviewed steps (3a crops, 3b livestock register, 3c animal care and reminders). The next phase is `tasks/phase-04-marketplace.md`, after Phase 3c is reviewed. After each phase, review the diffs, run the checks above, record results in `docs/progress.md`, and commit before you start the next phase.
 
 ## Sources and design references
 - Original stakeholder scope: `docs/source/Livestock_and_Agriculture_Management_System.docx`.

@@ -58,45 +58,35 @@ def _void(txn: FinancialTransaction, user) -> None:
 
 
 def movement_price(movement: LivestockMovement):
-    linked = movement.transaction
-    if linked is None or linked.voided_at is not None:
-        return None
-    return linked.amount_rwf
+    return linked_amount(movement)
 
 
-def sync_price(movement: LivestockMovement, price, user) -> None:
-    """Make the movement's linked Finance entry match ``price`` (None removes it)."""
-    linked = movement.transaction
+def sync_linked_entry(record, amount, *, kind, category, description, user) -> None:
+    """Make ``record.transaction`` (one-to-one) match ``amount``; None voids and unlinks it."""
+    linked = record.transaction
     if linked is not None and linked.voided_at is not None:
         linked = None
-    if price is not None and movement.movement_type not in PRICED_TYPES:
-        raise ValidationError({"price_rwf": ["Only purchases and sales have a price."]})
 
-    if price is None:
+    if amount is None:
         if linked is not None:
             _void(linked, user)
-        if movement.transaction_id is not None:
-            movement.transaction = None
-            movement.save(update_fields=["transaction", "updated_at"])
+        if record.transaction_id is not None:
+            record.transaction = None
+            record.save(update_fields=["transaction", "updated_at"])
         return
 
-    purchase = movement.movement_type == MovementType.PURCHASE
     values = {
-        "kind": TransactionKind.EXPENSE if purchase else TransactionKind.INCOME,
-        "category": (
-            TransactionCategory.LIVESTOCK_PURCHASE
-            if purchase
-            else TransactionCategory.LIVESTOCK_SALE
-        ),
-        "amount_rwf": price,
-        "date": movement.date,
-        "description": _describe(movement),
+        "kind": kind,
+        "category": category,
+        "amount_rwf": amount,
+        "date": record.date,
+        "description": description[:255],
         "source": TransactionSource.LIVESTOCK,
     }
     if linked is None:
-        linked = FinancialTransaction.objects.create(farm=movement.farm, created_by=user, **values)
-        movement.transaction = linked
-        movement.save(update_fields=["transaction", "updated_at"])
+        linked = FinancialTransaction.objects.create(farm=record.farm, created_by=user, **values)
+        record.transaction = linked
+        record.save(update_fields=["transaction", "updated_at"])
         action = "created"
     else:
         for field, value in values.items():
@@ -104,13 +94,40 @@ def sync_price(movement: LivestockMovement, price, user) -> None:
         linked.save()
         action = "updated"
     audit.info(
-        "transaction.%s farm=%s txn=%s source=livestock movement=%s amount=%s user=%s",
+        "transaction.%s farm=%s txn=%s source=livestock record=%s:%s amount=%s user=%s",
         action,
         linked.farm_id,
         linked.pk,
-        movement.pk,
-        price,
+        type(record).__name__,
+        record.pk,
+        amount,
         user.pk,
+    )
+
+
+def linked_amount(record):
+    linked = record.transaction
+    if linked is None or linked.voided_at is not None:
+        return None
+    return linked.amount_rwf
+
+
+def sync_price(movement: LivestockMovement, price, user) -> None:
+    """Make the movement's linked Finance entry match ``price`` (None removes it)."""
+    if price is not None and movement.movement_type not in PRICED_TYPES:
+        raise ValidationError({"price_rwf": ["Only purchases and sales have a price."]})
+    purchase = movement.movement_type == MovementType.PURCHASE
+    sync_linked_entry(
+        movement,
+        price,
+        kind=TransactionKind.EXPENSE if purchase else TransactionKind.INCOME,
+        category=(
+            TransactionCategory.LIVESTOCK_PURCHASE
+            if purchase
+            else TransactionCategory.LIVESTOCK_SALE
+        ),
+        description=_describe(movement),
+        user=user,
     )
 
 
@@ -258,6 +275,12 @@ def delete_record(target, user) -> None:
         raise ValidationError(
             {"detail": "This has recorded movements. Record a sale, death or transfer instead."}
         )
+    for related in ("health_records", "feeding_records", "production_records", "breeding_records"):
+        manager = getattr(target, related, None)
+        if manager is not None and manager.exists():
+            raise ValidationError(
+                {"detail": "This has care records. Record a sale, death or transfer instead."}
+            )
     for movement in movements:
         if movement.transaction is not None and movement.transaction.voided_at is None:
             _void(movement.transaction, user)

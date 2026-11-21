@@ -12,6 +12,8 @@ import { useCurrentUser } from '@/features/auth/api'
 import { ActivityItem } from '@/features/activities/ActivityItem'
 import type { Activity } from '@/features/activities/api'
 import { useFarmContext } from '@/features/farms/farmContext'
+import type { Reminder } from '@/features/livestock/care'
+import { ReminderList } from '@/features/livestock/UpcomingCare'
 import { toFormErrors } from '@/lib/errors'
 import { addDays, formatCalendarDate, formatRWF } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -38,6 +40,7 @@ function DashboardView({ data }: { data: Dashboard }) {
   const base = `/farms/${farm.id}`
   const growsCrops = farm.farm_type !== 'livestock'
   const keepsLivestock = farm.farm_type !== 'crop'
+  const overdueCare = data.care.reminders.filter((r) => r.overdue)
 
   return (
     <div className="space-y-6">
@@ -78,11 +81,22 @@ function DashboardView({ data }: { data: Dashboard }) {
           <StatCard
             label={t('dashboard.stats.animals')}
             value={String(data.livestock.head_count)}
-            detail={
+            detail={[
               data.livestock.by_species
                 .map((row) => `${row.species.name} ${row.total}`)
-                .join(' · ') || t('dashboard.stats.noAnimals')
-            }
+                .join(' · ') || t('dashboard.stats.noAnimals'),
+              ...data.care.production_last_7_days.map((row) =>
+                t('dashboard.stats.produced', {
+                  product: t(`products.${row.product}`),
+                  value: t(`careUnits.${row.unit}`, {
+                    count: Number(row.quantity),
+                    value: new Intl.NumberFormat(lang === 'rw' ? 'rw-RW' : 'en-RW', {
+                      maximumFractionDigits: 3,
+                    }).format(Number(row.quantity)),
+                  }),
+                }),
+              ),
+            ].join(' · ')}
           />
         )}
         <StatCard
@@ -115,7 +129,7 @@ function DashboardView({ data }: { data: Dashboard }) {
         )}
       </dl>
 
-      {data.overdue.length > 0 && (
+      {(data.overdue.length > 0 || overdueCare.length > 0) && (
         <Card aria-labelledby="overdue-title" className="border-warning/60">
           <CardHeader>
             <CardTitle id="overdue-title">{t('dashboard.overdue.title')}</CardTitle>
@@ -139,6 +153,7 @@ function DashboardView({ data }: { data: Dashboard }) {
                 </li>
               ))}
             </ul>
+            {overdueCare.length > 0 && <ReminderList items={overdueCare} />}
           </CardContent>
         </Card>
       )}
@@ -237,6 +252,11 @@ function WeekView({ data, onError }: { data: Dashboard; onError: (error: unknown
   const days = Array.from({ length: 7 }, (_, i) => addDays(data.agenda_start, i))
   const byDay = new Map<string, Activity[]>(days.map((day) => [day, []]))
   for (const activity of data.agenda) byDay.get(activity.date)?.push(activity)
+  const careByDay = new Map<string, Reminder[]>(days.map((day) => [day, []]))
+  for (const item of data.care.reminders) {
+    if (!item.overdue) careByDay.get(item.due_date)?.push(item)
+  }
+  const nothingPlanned = data.agenda.length === 0 && [...careByDay.values()].every((l) => !l.length)
 
   return (
     <section aria-labelledby="week-title" className="space-y-3">
@@ -251,7 +271,7 @@ function WeekView({ data, onError }: { data: Dashboard; onError: (error: unknown
           {t('dashboard.week.all')}
         </Link>
       </div>
-      {data.agenda.length === 0 && (
+      {nothingPlanned && (
         <p className="bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
           {t('dashboard.week.empty')}
         </p>
@@ -259,13 +279,14 @@ function WeekView({ data, onError }: { data: Dashboard; onError: (error: unknown
       <ol className="grid gap-2 xl:grid-cols-7">
         {days.map((day) => {
           const items = byDay.get(day) ?? []
+          const care = careByDay.get(day) ?? []
           const isToday = day === data.today
           return (
             <li
               key={day}
               className={cn(
                 'bg-card min-w-0 rounded-lg border p-3 xl:min-h-32 xl:p-2',
-                items.length === 0 && 'hidden xl:block',
+                items.length === 0 && care.length === 0 && 'hidden xl:block',
                 isToday && 'border-primary',
               )}
             >
@@ -297,6 +318,7 @@ function WeekView({ data, onError }: { data: Dashboard; onError: (error: unknown
                   ))}
                 </ul>
               )}
+              {care.length > 0 && <ReminderList items={care} compact />}
             </li>
           )
         })}

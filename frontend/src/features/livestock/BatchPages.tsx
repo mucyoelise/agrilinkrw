@@ -28,6 +28,7 @@ import {
   type ArrivalType,
   type Batch,
 } from './api'
+import { CareSection } from './CareSection'
 import { MovementForm, MovementHistory } from './movements'
 
 function useBatchFromRoute() {
@@ -327,6 +328,8 @@ function BatchDetail({ batch }: { batch: Batch }) {
           </CardContent>
         </Card>
       </div>
+
+      <CareSection target={{ kind: 'batch', id: batch.id }} minDate={batch.started_on} />
     </div>
   )
 }

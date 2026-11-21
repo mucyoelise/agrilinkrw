@@ -1,6 +1,6 @@
 from django.urls import path
 
-from apps.livestock import views
+from apps.livestock import care_views, views
 
 # Included under /api/v1/farms/<farm_id>/
 urlpatterns = [
@@ -31,4 +31,41 @@ urlpatterns = [
         name="batch-movement-detail",
     ),
     path("livestock-summary/", views.LivestockSummaryView.as_view(), name="livestock-summary"),
+    # Phase 3c: animal care
+    path("health-records/", care_views.HealthListView.as_view(), name="health-list"),
+    path(
+        "health-records/<int:record_id>/",
+        care_views.HealthDetailView.as_view(),
+        name="health-detail",
+    ),
+    path(
+        "health-records/<int:record_id>/resolve-reminder/",
+        care_views.ResolveHealthReminderView.as_view(),
+        name="health-resolve",
+    ),
+    path("feeding-records/", care_views.FeedingListView.as_view(), name="feeding-list"),
+    path(
+        "feeding-records/<int:record_id>/",
+        care_views.FeedingDetailView.as_view(),
+        name="feeding-detail",
+    ),
+    path("production-records/", care_views.ProductionListView.as_view(), name="production-list"),
+    path(
+        "production-records/<int:record_id>/",
+        care_views.ProductionDetailView.as_view(),
+        name="production-detail",
+    ),
+    path("breeding-records/", care_views.BreedingListView.as_view(), name="breeding-list"),
+    path(
+        "breeding-records/<int:record_id>/",
+        care_views.BreedingDetailView.as_view(),
+        name="breeding-detail",
+    ),
+    path(
+        "breeding-records/<int:record_id>/resolve-reminder/",
+        care_views.ResolveBirthReminderView.as_view(),
+        name="breeding-resolve",
+    ),
+    path("care-reminders/", care_views.CareRemindersView.as_view(), name="care-reminders"),
+    path("care-summary/", care_views.CareSummaryView.as_view(), name="care-summary"),
 ]
