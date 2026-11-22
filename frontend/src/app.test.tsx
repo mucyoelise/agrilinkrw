@@ -17,7 +17,7 @@ describe('landing page (signed out)', () => {
     renderRoute('/')
 
     expect(await screen.findByRole('heading', { level: 1, name: /welcome/i })).toBeInTheDocument()
-    expect(screen.getByText(/marketplace are not built yet/i)).toBeInTheDocument()
+    expect(screen.getByText(/no payments, deliveries or SMS/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
       'href',
       '/register',

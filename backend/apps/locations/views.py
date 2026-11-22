@@ -3,14 +3,20 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import AllowAny
 
 from apps.locations.models import AdministrativeArea, AreaLevel
 from apps.locations.serializers import AdministrativeAreaSerializer
 
 
 class AdministrativeAreaListView(generics.ListAPIView):
-    """Reference data. Requires ``level=province`` or ``parent=<id>`` to avoid huge listings."""
+    """Reference data. Requires ``level=province`` or ``parent=<id>`` to avoid huge listings.
 
+    Public since Phase 4 (DEC-38): Rwanda's administrative areas contain no private data and
+    the public marketplace filters by province and district.
+    """
+
+    permission_classes = [AllowAny]
     serializer_class = AdministrativeAreaSerializer
     pagination_class = None
 

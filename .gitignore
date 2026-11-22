@@ -32,3 +32,6 @@ coverage/
 
 # Django collected static files
 backend/staticfiles/
+
+# Uploaded files (listing photos) in development
+backend/media/

@@ -1,0 +1,339 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
+
+import { toQuery } from '@/features/farms/records'
+import { api, type Paginated } from '@/lib/api'
+
+export const PRODUCE_CATEGORIES = ['crop_produce', 'livestock', 'animal_product'] as const
+export const INPUT_CATEGORIES = [
+  'seeds',
+  'fertilizer',
+  'pesticide',
+  'feed',
+  'veterinary',
+  'equipment',
+  'other_input',
+] as const
+export type ListingCategory =
+  (typeof PRODUCE_CATEGORIES)[number] | (typeof INPUT_CATEGORIES)[number]
+
+export const LISTING_UNITS = [
+  'kg',
+  'tonne',
+  'bag',
+  'crate',
+  'bunch',
+  'piece',
+  'litre',
+  'egg',
+  'tray',
+  'head',
+  'packet',
+  'bottle',
+] as const
+export type ListingUnit = (typeof LISTING_UNITS)[number]
+
+export type SellerType = 'producer' | 'supplier' | 'both'
+export const SELLER_TYPES: SellerType[] = ['producer', 'supplier', 'both']
+export type ListingStatus = 'draft' | 'published' | 'closed'
+
+/** Categories each shop type may list (matches the API rule). */
+export function categoriesFor(type: SellerType): ListingCategory[] {
+  if (type === 'producer') return [...PRODUCE_CATEGORIES]
+  if (type === 'supplier') return [...INPUT_CATEGORIES]
+  return [...PRODUCE_CATEGORIES, ...INPUT_CATEGORIES]
+}
+
+type AreaRef = { id: number; name: string }
+export type Place = { district: AreaRef; province: AreaRef }
+export type Photo = { id: number; url: string; width: number; height: number }
+
+export type PublicListing = {
+  id: number
+  title: string
+  description: string
+  category: ListingCategory
+  quantity: string
+  unit: ListingUnit
+  price_rwf: string
+  location: Place
+  photos: Photo[]
+  published_at: string
+  seller: { id: number; shop_name: string; reviewed: boolean }
+}
+
+export type PublicSeller = {
+  id: number
+  shop_name: string
+  seller_type: SellerType
+  description: string
+  reviewed: boolean
+  location: Place
+  member_since: string
+  listing_count: number
+}
+
+export type MyProfile = {
+  id: number
+  shop_name: string
+  seller_type: SellerType
+  description: string
+  district: number
+  location: Place
+  review_status: 'not_reviewed' | 'reviewed'
+  suspended: boolean
+  created_at: string
+}
+
+export type SourceRef = {
+  kind: 'planting_cycle' | 'batch' | 'animal'
+  id: number
+  farm_id: number
+  label: string
+}
+
+export type MyListing = Omit<PublicListing, 'seller'> & {
+  district: number
+  status: ListingStatus
+  published_at: string | null
+  source: SourceRef | null
+  inquiry_count: number
+  created_at: string
+  updated_at: string
+}
+
+export type ListingInput = {
+  title: string
+  description: string
+  category: ListingCategory
+  quantity: string
+  unit: ListingUnit
+  price_rwf: string
+  district: number
+  status: ListingStatus
+  source_cycle?: number | null
+  source_batch?: number | null
+  source_animal?: number | null
+}
+
+export type ListingSources = {
+  planting_cycles: { id: number; label: string; farm: string; crop: string }[]
+  batches: { id: number; label: string; farm: string; species: string }[]
+  animals: { id: number; label: string; farm: string; species: string }[]
+}
+
+export type InquiryStatus = 'open' | 'answered' | 'closed'
+export type Inquiry = {
+  id: number
+  listing: {
+    id: number
+    title: string
+    unit: ListingUnit
+    price_rwf: string
+    status: ListingStatus
+  }
+  role: 'buyer' | 'seller'
+  counterpart: string
+  status: InquiryStatus
+  quantity_wanted: string | null
+  unread: boolean
+  last_message_at: string
+  created_at: string
+  closed_at: string | null
+}
+export type InquiryDetail = Inquiry & {
+  messages: { id: number; from_me: boolean; sender: string; body: string; created_at: string }[]
+}
+
+export const marketKeys = {
+  all: ['market'] as const,
+  listings: (query: string) => ['market', 'listings', query] as const,
+  listing: (id: number) => ['market', 'listing', id] as const,
+  seller: (id: number) => ['market', 'seller', id] as const,
+  profile: ['market', 'me', 'profile'] as const,
+  myListings: (query: string) => ['market', 'me', 'listings', query] as const,
+  myListing: (id: number) => ['market', 'me', 'listing', id] as const,
+  sources: ['market', 'me', 'sources'] as const,
+  inquiries: (query: string) => ['market', 'inquiries', query] as const,
+  inquiry: (id: number) => ['market', 'inquiry', id] as const,
+  notifications: ['market', 'notifications'] as const,
+}
+
+function useMarketMutation<TInput, TResult>(fn: (input: TInput) => Promise<TResult>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: marketKeys.all }),
+  })
+}
+
+export type ListingFilters = {
+  q?: string
+  category?: string
+  province?: number
+  district?: number
+  seller?: number
+  price_min?: string
+  price_max?: string
+  ordering?: 'newest' | 'price' | '-price'
+  page?: number
+}
+
+export function useListings(filters: ListingFilters) {
+  const query = toQuery({ ...filters })
+  return useQuery({
+    queryKey: marketKeys.listings(query),
+    queryFn: () => api.get<Paginated<PublicListing>>(`/marketplace/listings/${query}`),
+    placeholderData: (previous) => previous,
+  })
+}
+
+export function useListing(id: number) {
+  return useQuery({
+    queryKey: marketKeys.listing(id),
+    queryFn: () => api.get<PublicListing>(`/marketplace/listings/${id}/`),
+    enabled: Number.isInteger(id) && id > 0,
+  })
+}
+
+export function useSeller(id: number) {
+  return useQuery({
+    queryKey: marketKeys.seller(id),
+    queryFn: () => api.get<PublicSeller>(`/marketplace/sellers/${id}/`),
+    enabled: Number.isInteger(id) && id > 0,
+  })
+}
+
+export function useMyProfile(enabled = true) {
+  return useQuery({
+    queryKey: marketKeys.profile,
+    queryFn: () => api.get<MyProfile>('/marketplace/me/profile/'),
+    enabled,
+  })
+}
+
+export function useSaveProfile(exists: boolean) {
+  return useMarketMutation(
+    (input: {
+      shop_name: string
+      seller_type: SellerType
+      description: string
+      district: number
+    }) =>
+      exists
+        ? api.patch<MyProfile>('/marketplace/me/profile/', input)
+        : api.post<MyProfile>('/marketplace/me/profile/', input),
+  )
+}
+
+export function useMyListings(status?: ListingStatus) {
+  const query = toQuery({ status, page_size: 100 })
+  return useQuery({
+    queryKey: marketKeys.myListings(query),
+    queryFn: () => api.get<Paginated<MyListing>>(`/marketplace/me/listings/${query}`),
+  })
+}
+
+export function useMyListing(id: number) {
+  return useQuery({
+    queryKey: marketKeys.myListing(id),
+    queryFn: () => api.get<MyListing>(`/marketplace/me/listings/${id}/`),
+    enabled: Number.isInteger(id) && id > 0,
+  })
+}
+
+export function useSaveListing() {
+  return useMarketMutation(({ id, ...input }: Partial<ListingInput> & { id?: number }) =>
+    id
+      ? api.patch<MyListing>(`/marketplace/me/listings/${id}/`, input)
+      : api.post<MyListing>('/marketplace/me/listings/', input),
+  )
+}
+
+export function useDeleteListing() {
+  return useMarketMutation((id: number) => api.delete(`/marketplace/me/listings/${id}/`))
+}
+
+export function useUploadPhoto(listingId: number) {
+  return useMarketMutation((file: File) => {
+    const form = new FormData()
+    form.append('image', file)
+    return api.upload<Photo>(`/marketplace/me/listings/${listingId}/photos/`, form)
+  })
+}
+
+export function useDeletePhoto(listingId: number) {
+  return useMarketMutation((photoId: number) =>
+    api.delete(`/marketplace/me/listings/${listingId}/photos/${photoId}/`),
+  )
+}
+
+export function useListingSources() {
+  return useQuery({
+    queryKey: marketKeys.sources,
+    queryFn: () => api.get<ListingSources>('/marketplace/me/listing-sources/'),
+  })
+}
+
+export function useInquiries(role: 'buying' | 'selling') {
+  const query = toQuery({ role, page_size: 100 })
+  return useQuery({
+    queryKey: marketKeys.inquiries(query),
+    queryFn: () => api.get<Paginated<Inquiry>>(`/marketplace/inquiries/${query}`),
+  })
+}
+
+export function useInquiry(id: number) {
+  const queryClient = useQueryClient()
+  return useQuery({
+    queryKey: marketKeys.inquiry(id),
+    queryFn: async () => {
+      const data = await api.get<InquiryDetail>(`/marketplace/inquiries/${id}/`)
+      // Opening a conversation marks it read on the server.
+      void queryClient.invalidateQueries({ queryKey: marketKeys.notifications })
+      return data
+    },
+    enabled: Number.isInteger(id) && id > 0,
+  })
+}
+
+export function useStartInquiry(listingId: number) {
+  return useMarketMutation((input: { message: string; quantity_wanted?: string | null }) =>
+    api.post<InquiryDetail>(`/marketplace/listings/${listingId}/inquiries/`, input),
+  )
+}
+
+export function useSendMessage(inquiryId: number) {
+  return useMarketMutation((message: string) =>
+    api.post<InquiryDetail>(`/marketplace/inquiries/${inquiryId}/messages/`, { message }),
+  )
+}
+
+export function useCloseInquiry(inquiryId: number) {
+  return useMarketMutation(() =>
+    api.post<InquiryDetail>(`/marketplace/inquiries/${inquiryId}/close/`),
+  )
+}
+
+export function useNotifications(enabled: boolean) {
+  return useQuery({
+    queryKey: marketKeys.notifications,
+    queryFn: () =>
+      api.get<{ buying: number; selling: number; total: number }>('/marketplace/notifications/'),
+    enabled,
+    refetchInterval: 60_000,
+  })
+}
+
+export function placeLabel(place: Place): string {
+  return `${place.district.name}, ${place.province.name}`
+}
+
+/** "40 crates", "1 crate", "2,000 kg" (display only). */
+export function unitAmount(quantity: string, unit: string, t: TFunction, language: string): string {
+  const n = Number(quantity)
+  const value = new Intl.NumberFormat(language === 'rw' ? 'rw-RW' : 'en-RW', {
+    maximumFractionDigits: 3,
+  }).format(n)
+  return t(`listingUnitCount.${unit}`, { count: n, value })
+}

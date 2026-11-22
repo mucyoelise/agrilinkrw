@@ -1,0 +1,383 @@
+"""Marketplace serializers.
+
+Public serializers are explicit projections (architecture §4): they list every field that leaves
+the server for anonymous visitors. They never include user names, emails, phone numbers, farm
+names or linked farm records (DEC-34).
+"""
+
+from decimal import Decimal
+
+from rest_framework import serializers
+
+from apps.crops.models import PlantingCycle
+from apps.livestock.models import Animal, AnimalBatch
+from apps.locations.models import AdministrativeArea, AreaLevel
+from apps.marketplace.models import (
+    CATEGORIES_FOR_SELLER,
+    Inquiry,
+    InquiryMessage,
+    Listing,
+    ListingCategory,
+    ListingPhoto,
+    ListingStatus,
+    ReviewStatus,
+    SellerProfile,
+)
+from apps.marketplace.services import editable_farm_ids, is_unread, role_in
+
+District = serializers.PrimaryKeyRelatedField(
+    queryset=AdministrativeArea.objects.filter(level=AreaLevel.DISTRICT)
+)
+
+
+def _area(area) -> dict:
+    return {"id": area.pk, "name": area.name}
+
+
+def _place(district) -> dict:
+    return {"district": _area(district), "province": _area(district.parent)}
+
+
+# --- Public projections -----------------------------------------------------------------------
+class PublicSellerSerializer(serializers.ModelSerializer):
+    reviewed = serializers.SerializerMethodField()
+    location = serializers.SerializerMethodField()
+    member_since = serializers.DateTimeField(source="created_at", format="%Y-%m-%d")
+
+    class Meta:
+        model = SellerProfile
+        fields = [
+            "id",
+            "shop_name",
+            "seller_type",
+            "description",
+            "reviewed",
+            "location",
+            "member_since",
+        ]
+
+    def get_reviewed(self, profile) -> bool:
+        return profile.review_status == ReviewStatus.REVIEWED
+
+    def get_location(self, profile) -> dict:
+        return _place(profile.district)
+
+
+class PhotoSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ListingPhoto
+        fields = ["id", "url", "width", "height"]
+
+    def get_url(self, photo) -> str:
+        return photo.image.url
+
+
+class PublicListingSerializer(serializers.ModelSerializer):
+    location = serializers.SerializerMethodField()
+    photos = PhotoSerializer(many=True, read_only=True)
+    seller = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Listing
+        fields = [
+            "id",
+            "title",
+            "description",
+            "category",
+            "quantity",
+            "unit",
+            "price_rwf",
+            "location",
+            "photos",
+            "published_at",
+            "seller",
+        ]
+
+    def get_location(self, listing) -> dict:
+        return _place(listing.district)
+
+    def get_seller(self, listing) -> dict:
+        seller = listing.seller
+        return {
+            "id": seller.pk,
+            "shop_name": seller.shop_name,
+            "reviewed": seller.review_status == ReviewStatus.REVIEWED,
+        }
+
+
+# --- Seller's own data ------------------------------------------------------------------------
+class MySellerProfileSerializer(serializers.ModelSerializer):
+    district = District
+    location = serializers.SerializerMethodField()
+    suspended = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SellerProfile
+        fields = [
+            "id",
+            "shop_name",
+            "seller_type",
+            "description",
+            "district",
+            "location",
+            "review_status",
+            "suspended",
+            "created_at",
+        ]
+        read_only_fields = ["id", "review_status", "created_at"]
+        extra_kwargs = {"description": {"max_length": 1000}}
+
+    def get_location(self, profile) -> dict:
+        return _place(profile.district)
+
+    def get_suspended(self, profile) -> bool:
+        return profile.suspended_at is not None
+
+    def validate_shop_name(self, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("This field may not be blank.")
+        clash = SellerProfile.objects.filter(shop_name__iexact=value)
+        if self.instance is not None:
+            clash = clash.exclude(pk=self.instance.pk)
+        if clash.exists():
+            raise serializers.ValidationError("Another shop already uses this name.")
+        return value
+
+    def validate_seller_type(self, value):
+        if self.instance is not None and value != self.instance.seller_type:
+            allowed = CATEGORIES_FOR_SELLER[value]
+            if (
+                self.instance.listings.exclude(status=ListingStatus.CLOSED)
+                .exclude(category__in=allowed)
+                .exists()
+            ):
+                raise serializers.ValidationError(
+                    "Close the listings that do not fit this type first."
+                )
+        return value
+
+
+class _OwnRecordField(serializers.PrimaryKeyRelatedField):
+    """A cycle/batch/animal on a farm the requesting user owns or manages."""
+
+    model = None
+
+    def get_queryset(self):
+        request = self.context.get("request")
+        if request is None or not request.user.is_authenticated:
+            return self.model.objects.none()
+        return self.model.objects.filter(farm_id__in=editable_farm_ids(request.user))
+
+    def to_internal_value(self, data):
+        try:
+            return super().to_internal_value(data)
+        except serializers.ValidationError:
+            raise serializers.ValidationError("Choose one of your own farm records.") from None
+
+
+class OwnCycleField(_OwnRecordField):
+    model = PlantingCycle
+
+
+class OwnBatchField(_OwnRecordField):
+    model = AnimalBatch
+
+
+class OwnAnimalField(_OwnRecordField):
+    model = Animal
+
+
+def source_ref(listing) -> dict | None:
+    """Private to the seller: which of their farm records this listing came from."""
+    if listing.source_cycle_id:
+        cycle = listing.source_cycle
+        label = f"{cycle.crop_type.name} · {cycle.plot.name}"
+        if cycle.season_label:
+            label += f" · {cycle.season_label}"
+        return {"kind": "planting_cycle", "id": cycle.pk, "farm_id": cycle.farm_id, "label": label}
+    if listing.source_batch_id:
+        batch = listing.source_batch
+        return {"kind": "batch", "id": batch.pk, "farm_id": batch.farm_id, "label": batch.name}
+    if listing.source_animal_id:
+        animal = listing.source_animal
+        label = f"{animal.species.name} #{animal.tag}"
+        return {"kind": "animal", "id": animal.pk, "farm_id": animal.farm_id, "label": label}
+    return None
+
+
+class MyListingSerializer(serializers.ModelSerializer):
+    quantity = serializers.DecimalField(max_digits=12, decimal_places=3, min_value=Decimal("0.001"))
+    price_rwf = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=Decimal("1"))
+    district = District
+    location = serializers.SerializerMethodField()
+    photos = PhotoSerializer(many=True, read_only=True)
+    source_cycle = OwnCycleField(required=False, allow_null=True, write_only=True)
+    source_batch = OwnBatchField(required=False, allow_null=True, write_only=True)
+    source_animal = OwnAnimalField(required=False, allow_null=True, write_only=True)
+    source = serializers.SerializerMethodField()
+    inquiry_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Listing
+        fields = [
+            "id",
+            "title",
+            "description",
+            "category",
+            "quantity",
+            "unit",
+            "price_rwf",
+            "district",
+            "location",
+            "status",
+            "published_at",
+            "photos",
+            "source_cycle",
+            "source_batch",
+            "source_animal",
+            "source",
+            "inquiry_count",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = ["id", "published_at", "created_at", "updated_at"]
+        extra_kwargs = {"description": {"max_length": 3000}}
+
+    def get_location(self, listing) -> dict:
+        return _place(listing.district)
+
+    def get_source(self, listing) -> dict | None:
+        return source_ref(listing)
+
+    def get_inquiry_count(self, listing) -> int:
+        return getattr(listing, "inquiry_count", None) or listing.inquiries.count()
+
+    def validate_title(self, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("This field may not be blank.")
+        return value
+
+    def validate_category(self, value):
+        seller = self.context["seller"]
+        if value not in CATEGORIES_FOR_SELLER[seller.seller_type]:
+            raise serializers.ValidationError(
+                f"Your shop type ({seller.get_seller_type_display().lower()}) cannot list this "
+                "category. Change the shop type in your seller profile."
+            )
+        return value
+
+    def validate(self, attrs):
+        chosen = [f for f in ("source_cycle", "source_batch", "source_animal") if attrs.get(f)]
+        if len(chosen) > 1:
+            raise serializers.ValidationError(
+                {"source": ["Link a listing to at most one farm record."]}
+            )
+        if chosen:
+            # Setting one source clears the others.
+            for field in ("source_cycle", "source_batch", "source_animal"):
+                attrs.setdefault(field, None)
+        return attrs
+
+
+# --- Inquiries --------------------------------------------------------------------------------
+class InquiryStartSerializer(serializers.Serializer):
+    message = serializers.CharField(max_length=2000, trim_whitespace=True)
+    quantity_wanted = serializers.DecimalField(
+        max_digits=12, decimal_places=3, min_value=Decimal("0.001"), required=False, allow_null=True
+    )
+
+
+class MessageInputSerializer(serializers.Serializer):
+    message = serializers.CharField(max_length=2000, trim_whitespace=True)
+
+
+def buyer_label(user) -> str:
+    """Seller-facing buyer name: first name and last initial only, never the email."""
+    initial = f" {user.last_name[:1]}." if user.last_name else ""
+    return f"{user.first_name or 'Buyer'}{initial}"
+
+
+class InquirySerializer(serializers.ModelSerializer):
+    listing = serializers.SerializerMethodField()
+    role = serializers.SerializerMethodField()
+    counterpart = serializers.SerializerMethodField()
+    unread = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Inquiry
+        fields = [
+            "id",
+            "listing",
+            "role",
+            "counterpart",
+            "status",
+            "quantity_wanted",
+            "unread",
+            "last_message_at",
+            "created_at",
+            "closed_at",
+        ]
+
+    def _user(self):
+        return self.context["request"].user
+
+    def get_listing(self, inquiry) -> dict:
+        listing = inquiry.listing
+        return {
+            "id": listing.pk,
+            "title": listing.title,
+            "unit": listing.unit,
+            "price_rwf": f"{listing.price_rwf:.2f}",
+            "status": listing.status,
+        }
+
+    def get_role(self, inquiry) -> str:
+        return role_in(inquiry, self._user())
+
+    def get_counterpart(self, inquiry) -> str:
+        if role_in(inquiry, self._user()) == "buyer":
+            return inquiry.seller.shop_name
+        return buyer_label(inquiry.buyer)
+
+    def get_unread(self, inquiry) -> bool:
+        return is_unread(inquiry, self._user())
+
+
+class InquiryMessageSerializer(serializers.ModelSerializer):
+    from_me = serializers.SerializerMethodField()
+    sender = serializers.SerializerMethodField()
+
+    class Meta:
+        model = InquiryMessage
+        fields = ["id", "from_me", "sender", "body", "created_at"]
+
+    def get_from_me(self, message) -> bool:
+        return message.sender_id == self.context["request"].user.pk
+
+    def get_sender(self, message) -> str:
+        inquiry = self.context["inquiry"]
+        if message.sender_id == inquiry.seller.user_id:
+            return inquiry.seller.shop_name
+        return buyer_label(message.sender)
+
+
+class InquiryDetailSerializer(InquirySerializer):
+    messages = serializers.SerializerMethodField()
+
+    class Meta(InquirySerializer.Meta):
+        fields = [*InquirySerializer.Meta.fields, "messages"]
+
+    def get_messages(self, inquiry) -> list[dict]:
+        context = {**self.context, "inquiry": inquiry}
+        return InquiryMessageSerializer(
+            inquiry.messages.select_related("sender"), many=True, context=context
+        ).data
+
+
+PRODUCE_GROUP = "produce"
+INPUTS_GROUP = "inputs"
+CATEGORY_FILTERS = [PRODUCE_GROUP, INPUTS_GROUP, *ListingCategory.values]

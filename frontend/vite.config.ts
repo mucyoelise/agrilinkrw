@@ -18,7 +18,11 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       // Same-origin API in development so session cookies + CSRF work without CORS.
-      proxy: { '/api': { target: apiTarget, changeOrigin: false } },
+      proxy: {
+        '/api': { target: apiTarget, changeOrigin: false },
+        // Uploaded listing photos (served by Django in development only).
+        '/media': { target: apiTarget, changeOrigin: false },
+      },
     },
     test: {
       environment: 'jsdom',

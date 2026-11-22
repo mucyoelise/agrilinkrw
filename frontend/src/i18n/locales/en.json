@@ -13,13 +13,13 @@
   "home": {
     "title": "Welcome to AgriLink Rwanda",
     "intro": "One place for crop farmers, livestock farmers, buyers and suppliers in Rwanda to keep records and connect.",
-    "foundationNotice": "Accounts and farm registration are available. Crop and livestock records, finance and the marketplace are not built yet.",
+    "foundationNotice": "Farm records, crops, livestock and animal care, basic finance and a marketplace for produce and inputs are available. There are no payments, deliveries or SMS messages in this version.",
     "plannedTitle": "Planned modules",
     "planned": {
-      "records": "Crop & field records",
-      "livestock": "Livestock management",
-      "marketplace": "Agricultural marketplace",
-      "inputs": "Inputs & services"
+      "commerce": "Quotations and orders",
+      "logistics": "Transport and delivery",
+      "community": "Farming knowledge and community",
+      "cooperatives": "Cooperatives"
     },
     "plannedBadge": "Planned",
     "conventionsTitle": "Platform conventions",
@@ -27,7 +27,8 @@
     "timezone": "Display time zone",
     "currencyExample": "Example amount",
     "ctaRegister": "Create an account",
-    "ctaLogin": "Sign in"
+    "ctaLogin": "Sign in",
+    "ctaMarket": "Browse the marketplace"
   },
   "health": {
     "title": "System status",
@@ -73,7 +74,9 @@
     "farms": "My farms",
     "account": "Account",
     "signIn": "Sign in",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "market": "Marketplace",
+    "inquiries": "Inquiries"
   },
   "fields": {
     "email": "Email address",
@@ -982,5 +985,232 @@
       "dismissNamed": "Dismiss {{title}} for {{target}}",
       "expectedBirth": "Expected birth"
     }
+  },
+  "listingCategories": {
+    "crop_produce": "Crop produce",
+    "livestock": "Live animals",
+    "animal_product": "Milk, eggs and animal products",
+    "seeds": "Seeds and seedlings",
+    "fertilizer": "Fertilizer",
+    "pesticide": "Crop protection",
+    "feed": "Animal feed",
+    "veterinary": "Veterinary products",
+    "equipment": "Tools and equipment",
+    "other_input": "Other inputs"
+  },
+  "listingUnits": {
+    "kg": "kg",
+    "tonne": "tonne",
+    "bag": "bag",
+    "crate": "crate",
+    "bunch": "bunch",
+    "piece": "piece",
+    "litre": "litre",
+    "egg": "egg",
+    "tray": "tray (30 eggs)",
+    "head": "animal",
+    "packet": "packet",
+    "bottle": "bottle"
+  },
+  "listingStatuses": {
+    "draft": "Draft",
+    "published": "Published",
+    "closed": "Closed"
+  },
+  "sellerTypes": {
+    "producer": "Farm produce and livestock",
+    "supplier": "Agricultural inputs",
+    "both": "Produce, livestock and inputs"
+  },
+  "inquiryStatuses": {
+    "buyer": {
+      "open": "Waiting for the seller",
+      "answered": "Seller replied",
+      "closed": "Closed"
+    },
+    "seller": {
+      "open": "Needs your reply",
+      "answered": "You replied",
+      "closed": "Closed"
+    }
+  },
+  "market": {
+    "title": "Marketplace",
+    "description": "Farm produce, livestock and agricultural inputs offered by sellers across Rwanda. Contact sellers through private inquiries.",
+    "sell": "Sell on AgriLink",
+    "back": "Back to the marketplace",
+    "reviewed": "Reviewed by AgriLink",
+    "reviewedHint": "AgriLink staff checked this shop's details. This is not a government verification.",
+    "available": "{{amount}} available",
+    "photos": "Photos",
+    "showPhoto": "Show photo {{n}}",
+    "publishedOn": "Published {{date}}",
+    "soldBy": "Sold by",
+    "listingNotFound": "This listing is not available. It may have been closed.",
+    "sellerNotFound": "This shop is not available.",
+    "memberSince": "on AgriLink since {{date}}",
+    "contactViaInquiry": "Contact this seller by sending an inquiry from one of their listings.",
+    "sellerListings_one": "{{count}} listing",
+    "sellerListings_other": "{{count}} listings",
+    "sellerNoListings": "No listings right now.",
+    "resultCount_one": "{{count}} listing",
+    "resultCount_other": "{{count}} listings",
+    "disclaimer": "AgriLink does not handle payments or delivery. Agree on price, quality and delivery directly with the seller before paying.",
+    "search": {
+      "label": "Search the marketplace",
+      "placeholder": "For example: potatoes, maize seed, layers",
+      "submit": "Search"
+    },
+    "filters": {
+      "category": "Category",
+      "all": "Everything",
+      "produce": "Produce and livestock",
+      "inputs": "Agricultural inputs",
+      "allRwanda": "All of Rwanda",
+      "allDistricts": "All districts",
+      "maxPrice": "Max price (RWF)",
+      "sort": "Sort",
+      "orderings": {
+        "newest": "Newest first",
+        "price": "Lowest price first",
+        "-price": "Highest price first"
+      }
+    },
+    "empty": {
+      "title": "No listings found",
+      "body": "Try other words or filters, or check back soon."
+    },
+    "inquiry": {
+      "title": "Ask the seller",
+      "signIn": "Sign in or create an account to contact the seller.",
+      "ownListing": "This is your listing. Buyers' inquiries appear in Inquiries.",
+      "confirmEmail": "Confirm your email address to contact sellers.",
+      "message": "Your message",
+      "messageHint": "For example the quantity you need, when, and where you are.",
+      "quantity": "Quantity you want ({{unit}})",
+      "send": "Send inquiry",
+      "privacy": "Only you and the seller can read this conversation. Your email address is not shared.",
+      "alreadyOpen": "You already have an open inquiry about this listing.",
+      "openIt": "Open it"
+    },
+    "selling": {
+      "title": "Selling",
+      "confirmEmail": "Confirm your email address before selling on AgriLink.",
+      "suspended": "Your shop is suspended, so your listings are hidden. Contact AgriLink support.",
+      "profile": "Your shop",
+      "createProfile": "Create your shop",
+      "profileHint": "Buyers see your shop name, type, district and description. Your name, email and phone are never shown.",
+      "shopName": "Shop name",
+      "sellerType": "What you sell",
+      "about": "About your shop",
+      "publicNote": "The \"Reviewed by AgriLink\" badge is added by AgriLink staff after checking your details.",
+      "saved": "Shop saved.",
+      "viewPublic": "View public page",
+      "listings": "Your listings",
+      "newListing": "New listing",
+      "noListings": "No listings yet.",
+      "inquiryCount_one": "{{count}} inquiry",
+      "inquiryCount_other": "{{count}} inquiries",
+      "profileFirst": {
+        "title": "Create your shop first",
+        "body": "Set up your shop to start listing products."
+      }
+    },
+    "form": {
+      "editTitle": "Edit listing",
+      "viewPublic": "View public page",
+      "source": "From your farm records",
+      "sourceHint": "Private: helps you track what you sell. Buyers never see your farm or records.",
+      "noSource": "Not linked",
+      "sourceCycles": "Planting cycles",
+      "sourceBatches": "Batches",
+      "sourceAnimals": "Animals",
+      "title": "Title",
+      "titleHint": "For example: Irish potatoes (Kinigi), 100 kg bags.",
+      "category": "Category",
+      "quantity": "Quantity available",
+      "unit": "Unit",
+      "price": "Price per {{unit}} (RWF)",
+      "description": "Description",
+      "descriptionHint": "Quality, variety, packaging, when it is available.",
+      "publish": "Publish",
+      "saveDraft": "Save as draft",
+      "close": "Close listing",
+      "deleteConfirm": "Delete the draft “{{title}}”?",
+      "publicNote": "Published listings are visible to everyone, including people without an account.",
+      "statusNote": {
+        "draft": "Draft: only you can see this listing.",
+        "published": "Published: anyone can find this listing.",
+        "closed": "Closed: hidden from buyers. Publish it again to reopen it."
+      }
+    },
+    "photosCard": {
+      "title": "Photos",
+      "hint": "Up to 5 photos (JPEG, PNG or WebP, max 5 MB). Location and camera details are removed from photos when you upload them.",
+      "add": "Add a photo",
+      "full": "This listing has 5 photos.",
+      "uploading": "Uploading…",
+      "remove": "Remove",
+      "removeN": "Remove photo {{n}}",
+      "photoN": "Photo {{n}}",
+      "tooBig": "This photo is larger than 5 MB.",
+      "wrongType": "Use a JPEG, PNG or WebP photo."
+    },
+    "inquiries": {
+      "title": "Inquiries",
+      "description": "Private conversations with buyers and sellers.",
+      "buying": "Buying",
+      "selling": "Selling",
+      "unread": "unread",
+      "notFound": "This conversation was not found.",
+      "withSeller": "With {{name}}",
+      "withBuyer": "From {{name}}",
+      "wants": "wants {{amount}}",
+      "messages": "Messages",
+      "you": "You",
+      "reply": "Reply",
+      "replyHint": "Share contact details only if you want to.",
+      "send": "Send",
+      "close": "Close conversation",
+      "closeConfirm": "Close this conversation? Neither of you can reply afterwards.",
+      "closedNote": "This conversation is closed.",
+      "noSaleNote": "Inquiries are conversations only. AgriLink does not record or guarantee sales.",
+      "empty": {
+        "buying": {
+          "title": "No inquiries yet",
+          "body": "Find something in the marketplace and ask the seller."
+        },
+        "selling": {
+          "title": "No inquiries yet",
+          "body": "Buyers' questions about your listings appear here."
+        }
+      }
+    }
+  },
+  "listingUnitCount": {
+    "kg_one": "{{value}} kg",
+    "kg_other": "{{value}} kg",
+    "tonne_one": "{{value}} tonne",
+    "tonne_other": "{{value}} tonnes",
+    "bag_one": "{{value}} bag",
+    "bag_other": "{{value}} bags",
+    "crate_one": "{{value}} crate",
+    "crate_other": "{{value}} crates",
+    "bunch_one": "{{value}} bunch",
+    "bunch_other": "{{value}} bunches",
+    "piece_one": "{{value}} piece",
+    "piece_other": "{{value}} pieces",
+    "litre_one": "{{value}} litre",
+    "litre_other": "{{value}} litres",
+    "egg_one": "{{value}} egg",
+    "egg_other": "{{value}} eggs",
+    "tray_one": "{{value}} tray",
+    "tray_other": "{{value}} trays",
+    "head_one": "{{value}} animal",
+    "head_other": "{{value}} animals",
+    "packet_one": "{{value}} packet",
+    "packet_other": "{{value}} packets",
+    "bottle_one": "{{value}} bottle",
+    "bottle_other": "{{value}} bottles"
   }
 }

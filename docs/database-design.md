@@ -95,6 +95,12 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 - `livestock.Species.gestation_days` (seeded for 5 catalog species).
 - Migrations: `farms.0005_transaction_source_label` (choice label only), `livestock.0003_animal_care`, `livestock.0004_seed_gestation` (reversible). A forward → backward → forward run was checked on a scratch database.
 
+## 7e. Implemented in Phase 4 (marketplace)
+- `marketplace.SellerProfile` (1:1 with user; shop name unique case-insensitively; type; district; review status/at/by; suspended_at), `marketplace.Listing` (seller, category, title, description, quantity + unit, `price_rwf` per unit, district, status draft/published/closed with `published_at`, optional private `source_cycle`/`source_batch`/`source_animal`, at most one), `marketplace.ListingPhoto` (re-encoded image, dimensions, position), `marketplace.Inquiry` (listing, buyer, seller, status, quantity wanted, closed at/by, last sender/message time, per-side read times; one open inquiry per buyer and listing) and `marketplace.InquiryMessage`.
+- Constraints: positive quantity, price and quantity wanted; valid enums; published ⇒ `published_at`; one source at most. Inquiries and shops use PROTECT so conversations are never deleted by cascade.
+- §5's `SupplierProfile` is the `seller_type` of `SellerProfile` (one shop per user, as recommended in §7). `ListingImage` is `ListingPhoto`. `Order`/`OrderItem` stay out of scope (Phase 5).
+- Migration: `marketplace.0001_initial`, checked forward → backward → forward on a scratch database.
+
 ## 8. Rules before migrations
 - Document entity ownership and permission matrix before implementing endpoints.
 - Use DB constraints for unique identifiers, nonnegative quantities where appropriate, valid status transitions, and referential integrity.

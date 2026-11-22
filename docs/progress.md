@@ -346,3 +346,71 @@ For each phase add: date, Git commit, work completed, migrations, tests executed
 - **Local dev data:** "E2E Care Farm …" farms in the local database.
 
 **Next phase:** `tasks/phase-04-marketplace.md` (seller/supplier profiles, listings, public search, inquiries), after review and merge of 3c. Before it, answer decisions.md questions 3 (seller verification) and 4 (inquiry only vs negotiation vs checkout).
+
+### Phase 4 — Marketplace and supplier discovery (2026-11-21)
+**Git commit:** "Phase 4: marketplace and supplier discovery" on branch `phase-4-marketplace`, pushed with the user's approval and opened as a pull request against `main` for review (not merged). This completes the MVP (Phases 0–4).
+
+**Decisions applied:**
+- **Product owner's choices (2026-11-21):** an admin-review badge only (DEC-33); no public contact details, so buyers reach sellers through inquiries (DEC-34); and Pillow with photo metadata stripping (DEC-35).
+- **From the task brief:** inquiry only, with no checkout (DEC-05, DEC-37).
+- **Also new:** abuse limits (DEC-36) and public location reference data (DEC-38).
+
+**Work completed (backend)**
+- **New `marketplace` app:**
+  - `SellerProfile`: one shop per user, review status, suspension.
+  - `Listing`: categories limited by the shop type, quantity and unit, price per unit in RWF, district, draft/published/closed, an optional private link to the seller's own cycle, batch or animal.
+  - `ListingPhoto`: re-encoded JPEG, random name, no metadata (`photos.py`).
+  - `Inquiry` and `InquiryMessage`: participants only, one open inquiry per buyer and listing, read tracking.
+- **Public endpoints:** search with filters (words, category group, province, district, seller, price range, ordering), listing detail and seller page, all as explicit public projections.
+- **Signed-in endpoints:** own shop, listings (other users get 404), photos (≤ 5, ≤ 5 MB), listing sources (owner/manager farms only), inquiries (start, list, read, reply, close), unread counts.
+- **Rules:**
+  - a confirmed email is required to sell and to send inquiries
+  - scoped rate limits on writes
+  - email notifications contain no message content
+  - the admin can mark a shop reviewed or suspend it; inquiries are not visible in the admin
+- **Other changes:**
+  - **Pillow 13.0.0** added to `requirements.txt` (the only new dependency).
+  - `MEDIA_ROOT`/`MEDIA_URL` added, with photos served by Django in DEBUG only.
+  - `/locations/` is now public.
+
+**Work completed (frontend)**
+- **Public pages:** Marketplace (`/market`) with search, filters, sorting and paging; listing page with photo gallery, seller card and the "Ask the seller" form (a sign-in prompt for visitors, a note on your own listing, a confirm-email prompt, and a link to an inquiry already open); seller page.
+- **Selling** (`/market/selling`): create or edit the shop, see your listings with status and inquiry counts. Listing form: categories filtered by shop type, a private "From your farm records" link, publish / save draft / close / delete, and a photo manager with client-side type and size checks.
+- **Inquiries:** Buying/Selling tabs with unread markers, and a conversation page with reply and close. Every marketplace page states that AgriLink handles no payments or delivery and records no sales.
+- **Navigation:** Marketplace and Inquiries links with an unread badge; the home page now describes what exists (the old "not built yet" text was outdated) and links to the marketplace.
+- **Fix:** screen-reader text for unread badges and the checklist status was read without a space ("1unread"). Found by a test and fixed in four places.
+- **Fix:** quantities use singular/plural units ("40 crates", "1 crate").
+
+**Checks executed (actual results, 2026-11-21)**
+| Check | Result |
+|---|---|
+| `ruff format --check .` / `ruff check .` | 101 files formatted / All checks passed |
+| `manage.py check`, `makemigrations --check`, OpenAPI `--validate --fail-on-warn` | No issues / No changes / Valid |
+| `manage.py check --deploy` (DEBUG off) | Same 2 HTTPS warnings as before (W004, W008), env-configurable |
+| Migration check on a scratch database | `marketplace` forward, back to zero, forward: OK. Scratch database dropped |
+| `pytest` (PostgreSQL, DEBUG on and off) | **325 passed** (29 new). Covers: confirmed-email gate; unique shop names; public pages without personal data; suspension; publish/draft/close visibility; validation; category vs shop type; other users get 404 on listings and photos; search filters and ordering; private farm-record link (own farms only, never public, record untouched); delete rules; a photo carrying EXIF GPS stored without any metadata; non-images, GIF and > 5 MB refused; 5-photo limit; the full inquiry flow with an email without message content, unread counts, buyer shown only as "First L.", 404 for third parties, close and reopen; inquiry rules; rate limit (429); public vs signed-in endpoints; review badge admin-only. One real bug was caught by a database constraint and fixed: creating a listing directly as published didn't set `published_at` |
+| `npm run check` | All pass; **101 tests** (10 new); build OK (largest chunk 309 kB) |
+| End-to-end API script through the Vite proxy against real PostgreSQL | **24/24 passed.** Acceptance: a farmer creates a shop and publishes a listing linked to a planting cycle; uploads a 2400 px photo with GPS EXIF, which is served at 1600 px with no EXIF and a random name; an anonymous visitor finds it by search and filters; the public listing and shop contain no source, farm, email or owner name; a buyer sends an inquiry (a second one is refused); the seller sees it as unread with the buyer's first name only, replies, and the buyer sees the reply; an outsider gets 404 on the thread, reply and close, and can't edit the listing; closing the inquiry changes nothing on the listing; closing the listing hides it. The console showed the "New inquiry" and "New reply" emails sent to the right people, without the message text |
+| Headless Chrome (desktop 1280 px, mobile 390 px; puppeteer in `/tmp`, with the user's approval) | **12/12 passed.** Seller listing with a photo on the Selling page; a visitor searches and opens the listing (price per unit, disclaimer, sign-in prompt, no contact details, photo loads through the `/media` proxy); no mobile overflow on the catalog, listing and conversation pages; the buyer sends an inquiry through the form; the seller sees the unread badge and "Needs your reply", no buyer email, and replies through the UI; the buyer sees "Seller replied". No console or page errors. The screenshots showed one wording bug, now fixed: "40 crate available" / "wants 5 crate" now use plural units. The first run's one failure was my script (it waited for the inquiry form on a signed-out page) |
+
+**MVP completeness (Phases 0–4, against requirements.md "M" items)**
+- **Done:**
+  - accounts and multiple roles; farms and memberships; plots; activities; income and expenses; crop cycles, inputs, harvests and recorded profit
+  - livestock: individual animals and batches with a movement ledger; health and vaccinations with reminders; feeding; breeding; production
+  - dashboard with calendar and reminders
+  - marketplace: listings with photos, public search, seller/supplier shops, private inquiries; input listings for suppliers
+- **Partial:**
+  - Kinyarwanda: scaffolding only; strings need native speakers.
+  - Notifications: in-app unread counts and email only.
+  - Seller verification: an admin badge, with no procedure defined yet.
+- **Not in MVP by design:** orders, quotations, payments, delivery, SMS, AI, ratings/moderation queue (Phase 5+ or "Later").
+
+**Remaining risks / caveats**
+- **Abuse and moderation:** there's no reporting or moderation queue, and no spam filtering of message text. The rate limits use Django's cache (local-memory by default), so they apply per process; production needs a shared cache. Inquiries can't be read by support staff by design; an audited access path is needed before launch.
+- **Photos:** stored on local disk and served by Django only in development. Production storage (object storage or a web server), virus scanning and backups are needed (Phase 7).
+- **Search:** simple `icontains` matching (no ranking, no Kinyarwanda spelling variants). Fine for MVP volumes.
+- **Prices:** the listing price is an asking price per unit with no currency other than RWF. Quantities aren't reserved or reduced by inquiries, so a closed inquiry is not a sale (DEC-37).
+- **Personal data:** the policy question (question 10) is still open. Buyer first name + initial and shop details are the only personal data shown to others.
+- **Local dev data:** the E2E and UI runs left a shop "E2E Fresh Farm …" with test listings (including "Hass avocados …") and photos in `backend/media/`, plus a test inquiry conversation.
+
+**Next phase:** `tasks/phase-05-commerce.md` (quotations, orders, stock), after review and merge of Phase 4, and after the open questions above (moderation, verification procedure, personal-data policy) are discussed with stakeholders.

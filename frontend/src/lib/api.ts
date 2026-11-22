@@ -65,6 +65,8 @@ function withJson(method: string, body?: unknown): RequestInit {
 
 export const api = {
   get: <T>(path: string) => apiFetch<T>(path),
+  /** multipart/form-data upload; the browser sets the boundary header. */
+  upload: <T>(path: string, form: FormData) => apiFetch<T>(path, { method: 'POST', body: form }),
   post: <T>(path: string, body?: unknown) => apiFetch<T>(path, withJson('POST', body)),
   patch: <T>(path: string, body: unknown) => apiFetch<T>(path, withJson('PATCH', body)),
   delete: (path: string) => apiFetch<void>(path, { method: 'DELETE' }),

@@ -32,7 +32,7 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | Authentication | `SessionAuthentication` (HttpOnly session cookie). Unsafe methods require `X-CSRFToken` (the frontend `apiFetch` sends it automatically) |
 | Default permission | `IsAuthenticated`. Public endpoints must opt out explicitly and be listed here |
 | Pagination | `PageNumberPagination`, 20 per page: `{count, next, previous, results}` |
-| Throttling | anon 60/min, user 600/min (defaults, tune later) |
+| Throttling | anon 60/min, user 600/min; scopes `auth` 10/min, `inquiries` 30/h, `listing_writes` 120/h, `uploads` 60/h (DEC-36) |
 | Time | ISO 8601 with offset. Stored in UTC, rendered in `Africa/Kigali` |
 | Money | Decimal strings in RWF (e.g. `"150000.00"`), never floats |
 
@@ -51,7 +51,7 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | POST | `/auth/password/reset/confirm/` | Public, CSRF, `auth` throttle | `uid`, `token`, `new_password`. Single use, 2-hour expiry; also confirms the email |
 | POST | `/auth/email/verify/` | Public, `auth` throttle | `token` (3-day expiry, bound to the address). Idempotent |
 | POST | `/auth/email/verify/resend/` | Session, `auth` throttle | Re-sends the verification email |
-| GET | `/locations/?level=province` or `?parent=<id>` | Session | `[{id, name, level, parent, has_children}]`; one of the filters is required |
+| GET | `/locations/?level=province` or `?parent=<id>` | Public (since Phase 4, DEC-38) | `[{id, name, level, parent, has_children}]`; one of the filters is required |
 | GET / POST | `/farms/` | Session | My farms (paginated; `page_size` ≤ 100), each with `my_role` and `member_count`. POST creates a farm and makes the creator its owner |
 | GET / PATCH / DELETE | `/farms/{id}/` | Member / owner+manager / owner | DELETE archives (204). Non-members get 404 |
 | GET / POST | `/farms/{id}/members/` | Member / owner+manager | POST `{email, role}` adds an existing user with a confirmed email |
@@ -92,6 +92,19 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | GET / POST | `/farms/{id}/breeding-records/` (+ `/{record_id}/`, `/{record_id}/resolve-reminder/`) | Member / per DEC-30 | `animal` (female), `date`, `method` (`natural`\|`ai`), `sire` (male, same species) or `sire_details`, `expected_birth_date` (defaults from species gestation), `outcome` (`pending`\|`born`\|`not_pregnant`\|`lost`), `outcome_date` (required unless pending), `offspring_count` |
 | GET | `/farms/{id}/care-reminders/?days=30` | Member | Open reminders due within `days` (≤ 366) plus overdue: `[{type: health\|birth, record_id, due_date, kind, title, target, overdue}]` |
 | GET | `/farms/{id}/care-summary/` | Member | `animal` or `batch` (optional), `date_from`/`date_to` (default last 30 days): `{production[{product, unit, quantity}], feed[{feed, unit, quantity}], health_events, costs{feed, health, total} or null for workers}` |
+| GET | `/marketplace/listings/` | Public | Published listings of shops that are not suspended. Filters: `q` (words in title/description), `category` (a category, or `produce`/`inputs`), `province`, `district`, `seller`, `price_min`, `price_max`, `ordering` (`newest`\|`price`\|`-price`). Public projection: `{id, title, description, category, quantity, unit, price_rwf (per unit), location{district, province}, photos[{id, url, width, height}], published_at, seller{id, shop_name, reviewed}}` |
+| GET | `/marketplace/listings/{id}/` | Public | Same projection; 404 unless published |
+| GET | `/marketplace/sellers/{id}/` | Public | `{id, shop_name, seller_type, description, reviewed, location, member_since, listing_count}` |
+| GET / POST / PATCH | `/marketplace/me/profile/` | Session (POST: confirmed email) | Own shop: `shop_name`, `seller_type` (`producer`\|`supplier`\|`both`), `district`, `description`; read-only `review_status`, `suspended` |
+| GET / POST | `/marketplace/me/listings/` | Session + own shop | Own listings (all statuses). Body: `title`, `category` (allowed for the shop type), `description`, `quantity`, `unit`, `price_rwf`, `district`, `status` (`draft`\|`published`\|`closed`), optional `source_cycle`\|`source_batch`\|`source_animal` (own farms only). Response adds `source` (private) and `inquiry_count` |
+| GET / PATCH / DELETE | `/marketplace/me/listings/{id}/` | Owner | Other users get 404. DELETE only without inquiries |
+| POST / DELETE | `/marketplace/me/listings/{id}/photos/` (+ `/{photo_id}/`) | Owner | multipart `image`; JPEG/PNG/WebP, ≤ 5 MB, ≤ 5 photos; re-encoded without metadata (DEC-35) |
+| GET | `/marketplace/me/listing-sources/` | Session | Own farms' planting cycles, batches and active animals (owner/manager farms) |
+| POST | `/marketplace/listings/{id}/inquiries/` | Session + confirmed email | `{message, quantity_wanted?}`; 400 on own listing or if an open inquiry exists (returns its id in `inquiry`) |
+| GET | `/marketplace/inquiries/?role=buying\|selling&status=` | Session | Participant's inquiries: `{id, listing{id, title, unit, price_rwf, status}, role, counterpart, status, quantity_wanted, unread, last_message_at, …}` |
+| GET | `/marketplace/inquiries/{id}/` | Participants | Adds `messages[{id, from_me, sender, body, created_at}]`; marks it read. Others: 404 |
+| POST | `/marketplace/inquiries/{id}/messages/`, `/close/` | Participants | Reply (`{message}` ≤ 2,000 characters) / close. Closing records no sale |
+| GET | `/marketplace/notifications/` | Session | `{buying, selling, total}` unread inquiries |
 
 Paths above are relative to `/api/v1`. The authoritative contract is the generated schema at `/api/v1/schema/`.
 
