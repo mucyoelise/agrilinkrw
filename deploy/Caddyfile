@@ -1,0 +1,57 @@
+# AgriLink reverse proxy. Caddy obtains and renews the HTTPS certificate for AGRILINK_DOMAIN
+# automatically (ports 80 and 443 must reach the server). For a local trial, use
+# AGRILINK_DOMAIN=localhost: Caddy then uses its own internal certificate.
+# Optional: to receive certificate expiry notices, add a global block at the top:
+#   { email ops@example.rw }
+
+{$AGRILINK_DOMAIN} {
+	encode zstd gzip
+	# Photos are limited to 5 MB by the API; reject much larger bodies before they reach Django.
+	request_body {
+		max_size 8MB
+	}
+
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+	}
+
+	# API and Django admin go to Gunicorn.
+	@django path /api/* /{$DJANGO_ADMIN_URL:admin}/*
+	handle @django {
+		reverse_proxy backend:8000
+	}
+
+	# Django static files (admin pages).
+	handle /static/* {
+		root * /srv
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
+	# Uploaded listing photos: re-encoded JPEGs with random names (DEC-35), never run as pages.
+	handle /media/* {
+		root * /srv
+		header Content-Security-Policy "default-src 'none'; img-src 'self'; sandbox"
+		header Cache-Control "public, max-age=604800"
+		file_server
+	}
+
+	# The single-page app. Hashed assets are cached for a year; index.html is always revalidated.
+	handle {
+		root * /srv/app
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		header X-Frame-Options "DENY"
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /assets/*
+		header @pages Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	# No access log here: it would record full URLs (search words) and headers. API requests
+	# are logged by Gunicorn without query strings; Caddy still logs its own errors.
+}

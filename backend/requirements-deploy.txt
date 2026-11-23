@@ -1,0 +1,2 @@
+# Production-only: the WSGI server used in the container (docs/runbook.md).
+gunicorn==23.0.0

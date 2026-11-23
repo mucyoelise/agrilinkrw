@@ -5,3 +5,6 @@ class CoreConfig(AppConfig):
     name = "apps.core"
     label = "core"
     verbose_name = "Core platform"
+
+    def ready(self) -> None:
+        from apps.core import checks  # noqa: F401  (registers the deploy checks)

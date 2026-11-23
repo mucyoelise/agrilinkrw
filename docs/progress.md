@@ -575,3 +575,66 @@ For each phase add: date, Git commit, work completed, migrations, tests executed
 - **Local dev data:** the E2E run created `e2e-expert-p6@example.com` (an expert) and `e2e-moderator-p6@example.com` (a **staff user**, so it can also log in to the Django admin). It also made a Kinyarwanda article, a question with an answer, and a dismissed/hidden-then-restored report history. Remove the staff user before sharing the database.
 
 **Next phase:** `tasks/phase-07-quality.md` (production readiness: security, performance, accessibility, backups, runbook), after review and merge of 6b.
+
+### Phase 7 — Security, accessibility and deployment readiness (2026-11-23)
+**Git state:** branch `phase-7-quality` from the updated `main` (Phase 6b PR #9 merged). Not committed or pushed yet; waiting for review. **Nothing was deployed**, and no real data or services were used.
+
+**Decisions applied (product owner's choices, 2026-11-23):**
+- A single server with Docker Compose (DEC-51).
+- Photos on the server's disk with backups (DEC-52).
+- CI on GitHub Actions (DEC-53).
+- Generic SMTP for email (DEC-54).
+- From the review: the rate-limit fix (DEC-55) and API docs in development only (DEC-56).
+
+**Work completed**
+- **Security review** (`docs/security-review.md`) with fixes:
+  - **S1 (high):** a rate-limit bypass via forged `X-Forwarded-For` that made login throttling ineffective. Present since Phase 1; fixed with `NUM_PROXIES`.
+  - S2/S3: a shared limit behind the proxy, and per-process counters (database cache in production).
+  - S4: API docs hidden in production.
+  - S5: JSON 500s.
+  - S6: a configurable admin path.
+  - S7: request timeouts in the frontend.
+- **Automated route-by-route checks:**
+  - `test_authorization_sweep.py`: anonymous access matches an explicit allowlist across all 112 routes and every method; non-members get 404 on every farm-scoped route and method; no 500s.
+  - `test_query_scaling.py`: no N+1 queries on 17 list endpoints.
+  - `test_production_settings.py`: throttle identity, the login-limit regression, JSON 500s, deploy checks.
+- **Production configuration:**
+  - Environment-driven settings (static/media roots, cache, proxies, HSTS options, log level, admin path).
+  - Deploy checks `agrilink.W001`–`W005`.
+  - Log format with an audit and security logger.
+- **Deployment files:**
+  - `backend/Dockerfile` (non-root, pip cache mount), `gunicorn.conf.py` (access log without query strings), `docker-entrypoint.sh` (migrate, cache table, collectstatic, `check --deploy`).
+  - `deploy/web.Dockerfile`, `deploy/Caddyfile` (HTTPS, strict CSP, security headers, 8 MB body limit, sandboxed `/media/`, long-cached hashed assets, no URL access log), `deploy/docker-compose.prod.yml`, `deploy/.env.production.example` (and `.gitignore` updated so only the example is tracked).
+  - `deploy/backup.sh` and `deploy/restore.sh`.
+- **CI:** OpenAPI validation added, plus a new `deploy-config` job (shellcheck, compose config, both images built but not pushed, Caddyfile validation).
+- **Frontend:** a 20 s request timeout (90 s for uploads) so stalled connections show "Try again".
+- **Docs:** `docs/runbook.md`, `docs/privacy-checklist.md` (**qualified legal review required**), `docs/production-readiness.md` (launch checklist, measurements, risks, migration/rollback plan), `docs/security-review.md`; README and decisions updated.
+
+**Checks executed (actual results, 2026-11-23)**
+| Check | Result |
+|---|---|
+| `ruff format --check .` / `ruff check .` | 142 files formatted / All checks passed |
+| `makemigrations --check`, OpenAPI `--validate --fail-on-warn` | No changes / Valid |
+| `pytest` (PostgreSQL), DEBUG on and DEBUG off | **376 passed** both ways (11 new). With DEBUG off, the Phase 0 schema test first failed because the schema is now hidden (intended); the test now checks both cases |
+| `check --deploy` | Default env: `agrilink.W001/W002/W003/W005` plus Django's HTTPS warnings, as intended. Full production-like env: only `security.W005`/`W021` (HSTS subdomains/preload, domain decisions) |
+| `npm run check` | All pass; **124 tests** (2 new); build OK |
+| Production images | Both built locally. The first API build timed out: the connection here was about 35 kB/s, and later Docker Hub DNS failed intermittently. It succeeded after adding a pip cache mount. API image 310 MB, web 84 MB |
+| **Local trial of the production stack** (project `agrilink-trial`, `AGRILINK_DOMAIN=localhost`, ports 18080/18443, throwaway secrets) | **Two deployment bugs found and fixed:** (1) the backend's container health check called `127.0.0.1`, which Django rejected (not an allowed host; also an HTTPS redirect), so the stack never became healthy. It now sends the public host and `X-Forwarded-Proto`. (2) `email {$ACME_EMAIL:}` in the Caddyfile was invalid when empty, so Caddy didn't start; the email is now optional. **Results:** start-up migrations OK; health 200; app pages 200; schema/docs 404; private API 403; admin only at the configured path; admin static files served; HTTP→HTTPS redirect; CSP, X-Frame-Options, nosniff, Referrer and Permissions policies present; hashed assets `immutable` and compressed (333 → 104 kB) |
+| HTTPS smoke test through Caddy | **9/9**: login refused without CSRF; login with CSRF; session cookie Secure + HttpOnly; create a farm; publish a listing; upload a photo and have Caddy serve it as `image/jpeg` with a sandbox CSP; a 9 MB upload refused by the proxy (413); **forged `X-Forwarded-For` behind Caddy still limited to 10 logins/min** |
+| Logs | No passwords or session ids in backend logs; Gunicorn logs paths without query strings. Caddy's access log recorded full URLs, so I removed it, rebuilt, and confirmed the search word no longer appears |
+| **Backup → change → restore** | `backup.sh`: dump verified with `pg_restore --list`, checksums written, files mode 600. After the backup, I created a farm and deleted a photo file; `restore.sh` (checksums OK, typed `RESTORE`) brought back the database (the extra farm gone) and the photo (served again with 200), and the stack was healthy afterwards |
+| Migrations | All five data migrations are reversible; every migration was checked forward/back/forward in its phase |
+| shellcheck | **Not run locally** (Docker Hub DNS failure while pulling the image); `sh -n`/`dash -n` syntax checks pass. CI's `deploy-config` job runs shellcheck |
+| `pip-audit` / `npm audit` | **Not run** (needs network lookups; added as launch item B8) |
+| Browser/mobile pass on Phases 5–6b pages, screen reader, axe | **Not run** (listed in production-readiness §3) |
+
+**Acceptance (tasks/phase-07-quality.md)**
+- *All stated checks executed, with results:* yes, as listed above, including the ones explicitly not run and why.
+- *Zero known critical authorization defects:* yes. The sweep found none. The high-severity S1 (rate-limit bypass) is fixed and has a regression test.
+- *Runbook and remaining-risk list ready for independent review:* yes. `docs/runbook.md`, `docs/production-readiness.md` §4, `docs/security-review.md` and `docs/privacy-checklist.md`.
+
+**Not ready for real users yet:** launch blockers B1–B9 in `docs/production-readiness.md` (legal review, privacy notice and account deletion, server and hosting location, SMTP provider, Kinyarwanda translations, off-site backups, staff 2FA decision, dependency scan, the locations dataset).
+
+**Local leftovers:** images `agrilink-api:local`, `agrilink-web:local`, and five Docker volumes `agrilink-trial_*` holding only throwaway trial data. Remove them with `docker volume rm agrilink-trial_caddy_config agrilink-trial_caddy_data agrilink-trial_media agrilink-trial_pgdata agrilink-trial_static` when no longer needed. The trial secrets were in the session scratchpad only.
+
+**Next:** review and merge Phase 7. After that, the work is the launch blockers (mostly decisions outside the code) rather than a new phase.

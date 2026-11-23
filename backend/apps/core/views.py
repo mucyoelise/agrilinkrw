@@ -5,6 +5,7 @@ from django.db import DatabaseError, connection
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.defaults import page_not_found
+from django.views.defaults import server_error as server_error_page
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
@@ -59,6 +60,15 @@ class HealthView(APIView):
         return Response(
             body, status=status.HTTP_200_OK if db_ok else status.HTTP_503_SERVICE_UNAVAILABLE
         )
+
+
+def server_error(request: HttpRequest) -> HttpResponse:
+    """API clients get JSON without any detail; the traceback goes to the server log only."""
+    if request.path.startswith("/api/"):
+        return JsonResponse(
+            {"detail": "Something went wrong on our side. Please try again."}, status=500
+        )
+    return server_error_page(request)
 
 
 def not_found(request: HttpRequest, exception: Exception) -> HttpResponse:
