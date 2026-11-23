@@ -8,6 +8,7 @@ import { useCurrentUser, useLogout } from '@/features/auth/api'
 import { EmailVerificationBanner } from '@/features/auth/EmailVerificationBanner'
 import { FarmSwitcher } from '@/features/farms/FarmSwitcher'
 import { useNotifications } from '@/features/marketplace/api'
+import { useTransportNotifications } from '@/features/transport/api'
 import { setLastFarmId } from '@/features/farms/lastFarm'
 import { rememberLanguage } from '@/i18n'
 import { cn } from '@/lib/utils'
@@ -29,6 +30,7 @@ export function AppShell() {
   const notifications = useNotifications(Boolean(user)).data
   const unread = notifications?.total ?? 0
   const ordersWaiting = notifications?.orders?.total ?? 0
+  const transportWaiting = useTransportNotifications(Boolean(user)).data?.total ?? 0
   const navigate = useNavigate()
   const preferred = user?.preferred_language
 
@@ -109,6 +111,16 @@ export function AppShell() {
                 {ordersWaiting > 0 && (
                   <span className="bg-primary text-primary-foreground ml-1.5 rounded-full px-1.5 text-xs">
                     {ordersWaiting}{' '}
+                    <span className="sr-only">{t('market.orders.needsAction')}</span>
+                  </span>
+                )}
+              </NavLink>
+              <NavLink to="/transport" className={navClass}>
+                {t('nav.transport')}
+                {transportWaiting > 0 && ' '}
+                {transportWaiting > 0 && (
+                  <span className="bg-primary text-primary-foreground ml-1.5 rounded-full px-1.5 text-xs">
+                    {transportWaiting}{' '}
                     <span className="sr-only">{t('market.orders.needsAction')}</span>
                   </span>
                 )}

@@ -74,6 +74,23 @@ const InquiriesPage = lazyPage(() => import('@/features/marketplace/InquiryPages
 const InquiryPage = lazyPage(() => import('@/features/marketplace/InquiryPages'), 'InquiryPage')
 const OrdersPage = lazyPage(() => import('@/features/marketplace/OrderPages'), 'OrdersPage')
 const OrderPage = lazyPage(() => import('@/features/marketplace/OrderPages'), 'OrderPage')
+const TransportPage = lazyPage(() => import('@/features/transport/DirectoryPages'), 'TransportPage')
+const TransportProviderPage = lazyPage(
+  () => import('@/features/transport/DirectoryPages'),
+  'ProviderPage',
+)
+const ProviderProfilePage = lazyPage(
+  () => import('@/features/transport/ProviderProfilePage'),
+  'ProviderProfilePage',
+)
+const TransportRequestsPage = lazyPage(
+  () => import('@/features/transport/RequestPages'),
+  'TransportRequestsPage',
+)
+const TransportRequestPage = lazyPage(
+  () => import('@/features/transport/RequestPages'),
+  'TransportRequestPage',
+)
 
 const guest = (element: ReactNode, redirectTo?: string) => (
   <GuestOnly redirectTo={redirectTo}>{element}</GuestOnly>
@@ -105,6 +122,11 @@ export const routes: RouteObject[] = [
       { path: 'market/inquiries/:inquiryId', element: auth(<InquiryPage />) },
       { path: 'market/orders', element: auth(<OrdersPage />) },
       { path: 'market/orders/:orderId', element: auth(<OrderPage />) },
+      { path: 'transport', element: <TransportPage /> },
+      { path: 'transport/providers/:providerId', element: <TransportProviderPage /> },
+      { path: 'transport/provider', element: auth(<ProviderProfilePage />) },
+      { path: 'transport/requests', element: auth(<TransportRequestsPage />) },
+      { path: 'transport/requests/:requestId', element: auth(<TransportRequestPage />) },
       { path: 'farms', element: auth(<FarmsPage />) },
       { path: 'farms/new', element: auth(<CreateFarmPage />) },
       {

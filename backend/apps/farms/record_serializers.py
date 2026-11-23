@@ -203,6 +203,12 @@ class TransactionSerializer(serializers.ModelSerializer):
                         "id": order.pk,
                         "label": f"order #{order.pk}",
                     }
+        if txn.source == TransactionSource.TRANSPORT:
+            for related in ("transport_as_requester", "transport_as_provider"):
+                job = getattr(txn, related, None)
+                if job is not None:
+                    label = f"transport request #{job.pk}"
+                    return {"kind": "transport_request", "id": job.pk, "label": label}
         return None
 
     def validate_description(self, value: str) -> str:

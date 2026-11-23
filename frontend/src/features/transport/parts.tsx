@@ -1,0 +1,153 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { Badge } from '@/components/ui/badge'
+import { Field } from '@/components/ui/field'
+import { Select } from '@/components/ui/input'
+import { useAreas } from '@/features/farms/api'
+
+import type { RequestStatus } from './api'
+
+const STATUS_VARIANT: Record<
+  RequestStatus,
+  'warning' | 'success' | 'outline' | 'secondary' | 'destructive'
+> = {
+  requested: 'warning',
+  quoted: 'warning',
+  scheduled: 'secondary',
+  picked_up: 'secondary',
+  delivered: 'success',
+  declined: 'outline',
+  cancelled: 'outline',
+}
+
+export function StatusBadge({ status }: { status: RequestStatus }) {
+  const { t } = useTranslation()
+  return <Badge variant={STATUS_VARIANT[status]}>{t(`transportStatuses.${status}`)}</Badge>
+}
+
+/** Province then district, for one district value. */
+export function DistrictSelect({
+  label,
+  value,
+  onChange,
+  error,
+  initialProvince = null,
+}: {
+  label: string
+  value: number | null
+  onChange: (district: number | null) => void
+  error?: string
+  initialProvince?: number | null
+}) {
+  const { t } = useTranslation()
+  const [province, setProvince] = useState<number | null>(initialProvince)
+  const provinces = useAreas(null, 'province')
+  const districts = useAreas(province)
+  return (
+    <fieldset className="grid gap-3 sm:grid-cols-2">
+      <legend className="mb-1 text-sm font-medium">{label}</legend>
+      <Field label={t('location.province')}>
+        <Select
+          value={province ?? ''}
+          onChange={(e) => {
+            setProvince(Number(e.target.value) || null)
+            onChange(null)
+          }}
+        >
+          <option value="">{t('common.choose')}</option>
+          {(provinces.data ?? []).map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field label={t('location.district')} error={error}>
+        <Select
+          value={value ?? ''}
+          disabled={!province}
+          onChange={(e) => onChange(Number(e.target.value) || null)}
+        >
+          <option value="">{t('common.choose')}</option>
+          {(districts.data ?? []).map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+    </fieldset>
+  )
+}
+
+/** Checkbox list of all districts, grouped by province. */
+export function DistrictChecklist({
+  value,
+  onChange,
+  error,
+}: {
+  value: number[]
+  onChange: (districts: number[]) => void
+  error?: string
+}) {
+  const { t } = useTranslation()
+  const provinces = useAreas(null, 'province')
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium">{t('transport.profile.serviceDistricts')}</legend>
+      <p className="text-muted-foreground text-xs">{t('transport.profile.serviceHint')}</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(provinces.data ?? []).map((p) => (
+          <ProvinceGroup
+            key={p.id}
+            provinceId={p.id}
+            name={p.name}
+            value={value}
+            onChange={onChange}
+          />
+        ))}
+      </div>
+      {error && (
+        <p className="text-destructive text-sm" role="alert">
+          {error}
+        </p>
+      )}
+    </fieldset>
+  )
+}
+
+function ProvinceGroup({
+  provinceId,
+  name,
+  value,
+  onChange,
+}: {
+  provinceId: number
+  name: string
+  value: number[]
+  onChange: (districts: number[]) => void
+}) {
+  const districts = useAreas(provinceId)
+  return (
+    <div className="rounded-md border p-2">
+      <p className="text-sm font-medium">{name}</p>
+      <ul className="mt-1 grid grid-cols-2 gap-1">
+        {(districts.data ?? []).map((d) => (
+          <li key={d.id}>
+            <label className="flex min-h-8 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={value.includes(d.id)}
+                onChange={(e) =>
+                  onChange(e.target.checked ? [...value, d.id] : value.filter((v) => v !== d.id))
+                }
+              />
+              {d.name}
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

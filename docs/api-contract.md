@@ -115,6 +115,21 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | POST / DELETE | `/marketplace/orders/{id}/finance/` | Order parties; farm owner/manager | POST `{farm}` records the completed order in that farm (seller: income, buyer: expense). Same farm again: 200; another farm: 409; not a member: 404; worker: 403. DELETE voids the caller's entry |
 | GET / POST | `/marketplace/me/listings/{id}/stock/` | Listing owner | GET: movements newest first `{id, kind, quantity_change, balance_after, order, note, created_at}`. POST `{kind: restock\|adjustment, quantity_change, note?}`: a restock must be positive, an adjustment may be negative, and the result can't go below 0 (400) |
 
+**Transport (Phase 6a, DEC-44 to DEC-46)**
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET | `/transport/providers/?district=&vehicle=&q=` | Public | Providers that are not suspended: `{id, business_name, description, base_district, service_districts[], vehicle_types[], max_load_kg, accepting_requests, reviewed}`. No contact details |
+| GET | `/transport/providers/{id}/` | Public | Same projection; 404 if suspended |
+| GET / POST / PATCH | `/transport/me/provider/` | Session (POST: confirmed email) | Own profile: `business_name`, `description`, `base_district`, `service_districts` (1–30 ids), `vehicle_types` (≥ 1), `max_load_kg`, `accepting_requests`; read-only `review_status`, `suspended`, `base_district_name` |
+| POST | `/transport/providers/{id}/requests/` | Session + confirmed email | `{pickup_district, pickup_details?, dropoff_district, dropoff_details?, preferred_date, load_description, load_weight_kg?, order?}`. 400 if neither district is served, the date is past, or `order` isn't yours; 409 if the provider isn't taking requests |
+| GET | `/transport/requests/?role=requester\|provider&status=` | Session | `{id, role, counterpart, pickup_district, dropoff_district, preferred_date, load_description, status, quote_rwf, needs_action, …}` |
+| GET | `/transport/requests/{id}/` | Requester and provider | Adds details, `provider`, `order` (only for parties to the order), quote, timestamps, `close_reason`, `events[]`, `actions[]`, `finance` (caller's own entry). Others: 404 |
+| POST | `/transport/requests/{id}/quote/` (`{price_rwf, note?}`), `/decline/` (`{reason}`), `/pickup/`, `/deliver/` | Provider | 403 for the requester, 409 for invalid transitions |
+| POST | `/transport/requests/{id}/accept/`, `/cancel/` (`{reason}`) | Requester (provider may cancel once scheduled) | Same rules |
+| POST / DELETE | `/transport/requests/{id}/finance/` | Parties; farm owner/manager | As for orders: `{farm}`; same farm again 200, another farm 409, non-member 404, worker 403; DELETE voids |
+| GET | `/transport/notifications/` | Session | `{provider, requester, total}`: requests waiting for the user |
+
 Paths above are relative to `/api/v1`. The authoritative contract is the generated schema at `/api/v1/schema/`.
 
 Farm-record endpoints (Phase 2) resolve the farm through the caller's membership first, so non-members get 404 on every method, and record ids from other farms get 404 too. Workers get 403 on finance endpoints. Invalid filter values (unknown choice, malformed date, `date_from` after `date_to`) return 400.

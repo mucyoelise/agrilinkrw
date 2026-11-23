@@ -472,3 +472,55 @@ For each phase add: date, Git commit, work completed, migrations, tests executed
 - **Local dev data:** the E2E run created users `e2e-seller-p5@example.com` / `e2e-buyer-p5@example.com`, the shop "E2E Phase5 Shop", the listing "E2E P5 maize", two orders and one marketplace income entry in that seller's farm.
 
 **Next phase:** `tasks/phase-06-expansion.md` (transport requests, community knowledge, moderation), after review and merge of Phase 5. Its prerequisite is stakeholder acceptance of the logistics/community requirements, so the scope questions in that file come first.
+
+### Phase 6a — Transport (2026-11-23)
+**Git state:** branch `phase-6-expansion` from the updated `main` (Phase 5 PR #7 merged). Not committed or pushed yet; waiting for review.
+
+**Decisions applied (product owner's choices, 2026-11-23, asked before any migration as the task file requires):**
+- Phase 6 is split: 6a transport now, 6b community/knowledge after it (DEC-43).
+- Providers have public profiles without contact details (DEC-44).
+- Requests follow request → quote → accept, then the provider records pickup and delivery; there is no GPS (DEC-45).
+- Delivered jobs can be posted to farm finance on request (DEC-46).
+- The community model for 6b is recorded as DEC-47 (experts approved by admins, user reports, staff moderation).
+
+**Work completed (backend)**
+- New app `apps/transport` with `TransportProvider`, `TransportRequest` and `TransportEvent`, DB constraints for each state, and an admin with the review badge and suspension. Requests are read-only in the admin.
+- **Rules:** row locks on every change; same-state repeats return 200; invalid transitions return 409, the wrong side 403, and non-parties 404.
+  - A request needs the provider to serve the pickup or drop-off district, a date that isn't in the past, and, if linked, one of the requester's own non-cancelled orders. The provider never sees that order.
+  - The provider sees the requester as "First L.".
+- **Finance:** `source = transport`. The requester's side posts a "Transport" expense and the provider's side "Services provided" income. Entries are locked in Finance and link back to the request.
+- **Other:** `/transport/notifications/` counts; emails without prices or addresses; the `orders` rate limit applies to request actions.
+
+**Work completed (frontend)**
+- **Directory** (`/transport`): filters by province/district and vehicle, and a public provider page with a request form (district pickers, private details, date, load, optional link to one of your orders).
+- **My transport profile:** a district checklist grouped by province, vehicle types, max load, a "taking requests" switch, and the review/suspension state.
+- **Requests and jobs:** tabs with "needs your action" markers and a nav badge.
+  - The detail page shows the next step for each side, plus forms for quote/re-quote, accept, pickup and delivery (with confirms) and decline/cancel (reason required).
+  - Farm finance offers only owned/managed farms, and the page shows the request history.
+- **Wording:** every transport page states that statuses are what the provider records, with no GPS or live tracking. Finance entries say "From a transport job" and link to the request.
+
+**Checks executed (actual results, 2026-11-23)**
+| Check | Result |
+|---|---|
+| `ruff format --check .` / `ruff check .` | 127 files formatted / All checks passed |
+| `makemigrations --check`, OpenAPI `--validate --fail-on-warn` | No changes / Valid, after renaming a serializer that clashed with `farms.FarmSerializer` in the schema |
+| Migrations on a scratch database | Forward → back (`transport` zero, `farms` 0006) → forward: OK. Scratch database dropped |
+| `pytest` (PostgreSQL) | **354 passed** (11 new: 9 API, 2 threaded). Covers: profile validation, including the unique name and confirmed email; the public projection without contact data, and the filters (district, vehicle, multi-word search); suspension; request rules (not served, past date, empty load, own profile, one served end is enough, not taking requests); the full lifecycle with the wrong side/wrong order refused and re-quote/repeat handling; an email without the price; no GPS fields; decline and cancel rules, including the provider cancelling a scheduled job; linking only your own order and hiding it from the provider; finance (404/403 farm rules, idempotent, another farm 409, origin link, locked in Finance, remove). Threads: cancel vs pickup at the same time → exactly one wins; 3 parallel finance posts → one entry |
+| `npm run check` | All pass; **115 tests** (6 new); build OK (largest chunk 325 kB) |
+| End-to-end HTTP against `runserver` + PostgreSQL | **Run 1, 12/12:** profile, public page without personal data, directory filter, request, anonymous refused, the requester can't quote, quote → accept, **cancel vs pickup race over HTTP → exactly one 200 and one 409** (cancel won), pickup after cancel refused. **Run 2, 12/12** (a deterministic pickup so the rest of the path runs): pickup → delivered → **3 parallel finance posts → one "transport" expense of 18,000 RWF linked to the request**. The emails (request, quote, accepted, picked up, delivered, cancelled) contain no price, address or load |
+| Browser check | Not run; the UI is covered by the Vitest tests above |
+
+**Phase 6a acceptance (the transport part of tasks/phase-06-expansion.md)**
+- *Farmers can request listed services:* yes.
+- *Providers manage their requests:* yes, with quote, decline, pickup and delivery.
+- *Scheduling is distinguished from tracking, with no implied GPS:* yes. There are no location fields, and the wording says so on every page.
+- *Authorized endpoints and abuse/permission tests:* yes. Rate limits, a confirmed email, 404 for non-parties and 403 for the wrong side.
+
+**Remaining risks / caveats**
+- **No ratings or disputes.** If a provider never records the delivery, the request stays "picked up". The moderation and reporting workflow arrives in 6b and doesn't cover transport yet.
+- **Coverage is by district only:** no route planning, distance or price-per-km.
+- **Quotes are a single price.** Payment is offline, and there's no "paid" flag for transport (unlike orders).
+- **Directory search** uses simple `icontains` matching.
+- **Local dev data:** the E2E runs made `e2e-seller-p5@example.com` a transport provider ("E2E P6 Movers") and created two requests (one cancelled, one delivered), plus one transport expense in the buyer's farm.
+
+**Next:** Phase 6b, the community knowledge (articles, questions and answers, reports, moderation; DEC-47), after review and merge of 6a.

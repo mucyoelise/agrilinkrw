@@ -121,3 +121,16 @@ A listing may only link to cycles, batches or animals of farms where the seller 
 | Read / change a listing's stock ledger | No | Own listings (not while suspended) | 404 | Read-only in Django admin |
 
 Offers, orders, events and stock movements can't be added, changed or deleted in the Django admin; they change only through the API rules.
+
+### Implemented in Phase 6a: transport (DEC-44 to DEC-46)
+| Operation | Visitor | Requester | Provider (own profile) | Other users | Platform admin |
+|---|---|---|---|---|---|
+| Browse providers, view a provider page | Yes | Yes | Yes | Yes | Yes |
+| Create / edit a transport profile | No | Confirmed email | Own only (not while suspended) | — | Review badge, suspend (Django admin) |
+| Send a request | No | Confirmed email, not to own profile, provider taking requests | — | — | — |
+| Read a request (with pickup/drop-off details) | No | Own requests | Requests sent to them | 404 | Read-only in Django admin |
+| Quote, decline, record pickup and delivery | No | No (403) | Yes | 404 | No |
+| Accept the quote | No | Yes | No (403) | 404 | No |
+| Cancel before pickup | No | Yes | Only once scheduled | 404 | No |
+| See the linked marketplace order | No | If a party to it | Never | Never | — |
+| Record a delivered job in farm finance | No | Own side, in an owned/managed farm | Same | 404 | — |

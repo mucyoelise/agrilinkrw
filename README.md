@@ -3,7 +3,9 @@
 A unified web platform for crop farmers, livestock farmers, agricultural buyers, and suppliers in Rwanda. Expansion modules include transport/logistics and agricultural community/knowledge, with cooperatives and agricultural experts as future audiences.
 
 ## Status
-**Phase 5 (offers, orders and listing stock) is implemented, pending review.** In an inquiry, the buyer or the seller proposes a quantity and price; the other side accepts, declines or counters. Accepting creates an order and reserves the quantity from the listing's stock. The seller marks the order handed over (and, if they want, "paid offline"), the buyer confirms receipt, and either side can cancel before hand-over, which releases the stock. Once an order is completed, each side can record it as income or expense in one of their farms. AgriLink still processes no payments and arranges no delivery.
+**Phase 6a (transport) is implemented, pending review.** Transport providers publish a profile (districts served, vehicles); farmers and buyers send them requests (pickup, drop-off, date, load, optionally for a marketplace order). The provider quotes, the requester accepts, and the provider records pickup and delivery. Each side can record a delivered job in farm finance. Statuses are what the provider records: there's no GPS or live tracking. Community and knowledge (6b) come next.
+
+Phase 5 (offers, orders and listing stock) is merged. In an inquiry, the buyer or the seller proposes a quantity and price; the other side accepts, declines or counters. Accepting creates an order and reserves the quantity from the listing's stock. The seller marks the order handed over (and, if they want, "paid offline"), the buyer confirms receipt, and either side can cancel before hand-over, which releases the stock. Once an order is completed, each side can record it as income or expense in one of their farms. AgriLink still processes no payments and arranges no delivery.
 
 Phase 4 (marketplace) is merged and completes the MVP. Anyone can browse and search listings of farm produce, livestock and agricultural inputs by category, region and price. Farmers and suppliers with a confirmed email open a shop and publish listings with photos (location data is removed from photos). Buyers contact sellers through private inquiries.
 
@@ -141,6 +143,11 @@ Frontend (run from `frontend/`):
 - Inquiry notification emails print in the runserver terminal, like account emails.
 - **Offers and orders** (Phase 5): open an inquiry and use **Make an offer**. Accepted offers appear under **Orders**, with the next step for each side. A listing's stock history is on its edit page (**Selling → listing**), where sellers record restocks and adjustments.
 - **Stock check:** `cd backend && .venv/bin/python manage.py reconcile_listing_stock` compares each listing's quantity with its stock ledger. It only reads data, and exits with code 1 if anything differs.
+
+### Transport
+- Browse providers at http://localhost:5173/transport (no account needed). To offer transport, confirm your email and open **Transport → Offer transport**. Requests and jobs are under **Transport → Transport requests**.
+- **Review badge and suspension:** Django admin → **Transport → Transport providers**, same actions as shops. Requests are read-only in the admin.
+- Notification emails (new request, quote, accepted, picked up, delivered, declined/cancelled) print in the runserver terminal and contain no prices, addresses or load details.
 
 ### Using the farm workspace
 Open a farm from **My farms** (or the farm switcher). The sections are Overview, Plots, Crops (crop and mixed farms), Livestock (livestock and mixed farms), Activities, Finance (owners and managers only) and Farm & team (profile, members, archive). Workers can record activities and tick off tasks but cannot see finances (`docs/permissions.md`).
