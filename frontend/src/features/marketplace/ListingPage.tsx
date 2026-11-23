@@ -27,7 +27,7 @@ export function ListingPage() {
     return isApiError(listing.error, 404) ? (
       <div className="space-y-4">
         <Alert variant="error">{t('market.listingNotFound')}</Alert>
-        <Link to="/market" className="text-primary underline-offset-4 hover:underline">
+        <Link to="/market" className="text-primary underline underline-offset-4 hover:decoration-2">
           {t('market.back')}
         </Link>
       </div>
@@ -45,7 +45,10 @@ function ListingView({ listing }: { listing: PublicListing }) {
 
   return (
     <div className="space-y-6">
-      <Link to="/market" className="text-primary text-sm underline-offset-4 hover:underline">
+      <Link
+        to="/market"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+      >
         ← {t('market.back')}
       </Link>
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
@@ -175,7 +178,7 @@ function InquiryBox({ listing }: { listing: PublicListing }) {
               {t('market.inquiry.alreadyOpen')}{' '}
               <Link
                 to={`/market/inquiries/${existingId}`}
-                className="text-primary font-medium underline-offset-4 hover:underline"
+                className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
               >
                 {t('market.inquiry.openIt')}
               </Link>

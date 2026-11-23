@@ -43,7 +43,10 @@ export function InquiriesPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link to="/market" className="text-primary text-sm underline-offset-4 hover:underline">
+        <Link
+          to="/market"
+          className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+        >
           ← {t('market.title')}
         </Link>
         <h1 className="mt-1 text-2xl font-bold">{t('market.inquiries.title')}</h1>
@@ -156,7 +159,7 @@ export function InquiryPage() {
     <div className="max-w-3xl space-y-5">
       <Link
         to={`/market/inquiries${data.role === 'seller' ? '?role=selling' : ''}`}
-        className="text-primary text-sm underline-offset-4 hover:underline"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
       >
         ← {t('market.inquiries.title')}
       </Link>
@@ -166,7 +169,7 @@ export function InquiryPage() {
             {data.listing.status === 'published' ? (
               <Link
                 to={`/market/listings/${data.listing.id}`}
-                className="underline-offset-4 hover:underline"
+                className="underline underline-offset-4 hover:decoration-2"
               >
                 {data.listing.title}
               </Link>

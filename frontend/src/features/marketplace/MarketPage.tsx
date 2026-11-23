@@ -186,9 +186,9 @@ export function MarketPage() {
       )}
       {listings.data && listings.data.count > 0 && (
         <>
-          <p className="text-muted-foreground text-sm" aria-live="polite">
+          <h2 className="text-muted-foreground text-sm font-normal" aria-live="polite">
             {t('market.resultCount', { count: listings.data.count })}
-          </p>
+          </h2>
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-4">
             {listings.data.results.map((listing) => (
               <li key={listing.id}>

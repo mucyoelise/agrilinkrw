@@ -162,7 +162,7 @@ function FinanceOverview() {
                   {txn.source !== 'manual' ? (
                     <Link
                       to={originPath(farm.id, txn)}
-                      className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"
+                      className="text-muted-foreground hover:text-foreground text-xs underline underline-offset-4 hover:decoration-2"
                       title={t('finance.linked.locked')}
                     >
                       {t(`finance.sources.${txn.source}`)}

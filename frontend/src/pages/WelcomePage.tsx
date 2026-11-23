@@ -35,14 +35,20 @@ export function WelcomePage() {
           {user.roles.length > 0
             ? user.roles.map((r) => t(`roles.${r}.label`)).join(', ')
             : t('welcome.steps.roles.todo')}{' '}
-          <Link to="/account" className="text-primary underline-offset-4 hover:underline">
+          <Link
+            to="/account"
+            className="text-primary underline underline-offset-4 hover:decoration-2"
+          >
             {t('welcome.steps.roles.action')}
           </Link>
         </Step>
         {isFarmer && (
           <Step done={hasFarm} title={t('welcome.steps.farm.title')}>
             {hasFarm ? (
-              <Link to="/farms" className="text-primary underline-offset-4 hover:underline">
+              <Link
+                to="/farms"
+                className="text-primary underline underline-offset-4 hover:decoration-2"
+              >
                 {t('welcome.steps.farm.done')}
               </Link>
             ) : (

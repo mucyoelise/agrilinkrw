@@ -45,7 +45,7 @@ export function MyArticlesPage() {
     <div className="max-w-3xl space-y-5">
       <Link
         to="/community?tab=articles"
-        className="text-primary text-sm underline-offset-4 hover:underline"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
       >
         ← {t('community.title')}
       </Link>
@@ -66,7 +66,7 @@ export function MyArticlesPage() {
             <li key={a.id} className="flex flex-wrap items-center gap-2 p-3">
               <Link
                 to={`/community/my-articles/${a.id}`}
-                className="min-w-0 flex-1 font-medium break-words underline-offset-4 hover:underline"
+                className="min-w-0 flex-1 font-medium break-words underline underline-offset-4 hover:decoration-2"
               >
                 {a.title}
               </Link>
@@ -102,7 +102,7 @@ export function ArticleFormPage() {
     <div className="max-w-3xl space-y-5">
       <Link
         to="/community/my-articles"
-        className="text-primary text-sm underline-offset-4 hover:underline"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
       >
         ← {t('community.myArticles')}
       </Link>
@@ -175,7 +175,7 @@ function ArticleForm({ article }: { article?: MyArticle }) {
         <p className="text-sm">
           <Link
             to={`/community/articles/${article.id}`}
-            className="text-primary underline-offset-4 hover:underline"
+            className="text-primary underline underline-offset-4 hover:decoration-2"
           >
             {t('community.viewPublished')}
           </Link>
@@ -248,7 +248,10 @@ export function ModerationPage() {
   if (!moderator) return <Alert variant="error">{t('community.moderation.staffOnly')}</Alert>
   return (
     <div className="max-w-4xl space-y-6">
-      <Link to="/community" className="text-primary text-sm underline-offset-4 hover:underline">
+      <Link
+        to="/community"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+      >
         ← {t('community.title')}
       </Link>
       <div>
@@ -366,7 +369,10 @@ function QueueCard({ item }: { item: QueueItem }) {
       <p className="text-xs">
         {t('community.moderation.by', { name: item.author })} ·{' '}
         {!item.hidden && (
-          <Link to={itemLink(item)} className="text-primary underline-offset-4 hover:underline">
+          <Link
+            to={itemLink(item)}
+            className="text-primary underline underline-offset-4 hover:decoration-2"
+          >
             {t('community.moderation.open')}
           </Link>
         )}

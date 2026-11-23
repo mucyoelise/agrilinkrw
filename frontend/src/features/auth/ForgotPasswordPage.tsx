@@ -27,7 +27,7 @@ export function ForgotPasswordPage() {
       title={t('auth.forgot.title')}
       description={t('auth.forgot.description')}
       footer={
-        <Link to="/login" className="text-primary underline-offset-4 hover:underline">
+        <Link to="/login" className="text-primary underline underline-offset-4 hover:decoration-2">
           {t('auth.backToLogin')}
         </Link>
       }

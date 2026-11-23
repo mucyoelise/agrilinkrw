@@ -318,7 +318,7 @@ function AnimalForm({ animal }: { animal?: Animal }) {
           </SubmitButton>
           <Link
             to={animal ? `${base}/${animal.id}` : `/farms/${farm.id}/livestock`}
-            className="text-primary text-sm underline-offset-4 hover:underline"
+            className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
           >
             {t('common.cancel')}
           </Link>
@@ -386,7 +386,7 @@ function AnimalDetail({ animal }: { animal: Animal }) {
         <div className="min-w-0">
           <Link
             to={`/farms/${farm.id}/livestock`}
-            className="text-primary text-sm underline-offset-4 hover:underline"
+            className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
           >
             ← {t('livestock.title')}
           </Link>

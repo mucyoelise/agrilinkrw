@@ -638,3 +638,51 @@ For each phase add: date, Git commit, work completed, migrations, tests executed
 **Local leftovers:** images `agrilink-api:local`, `agrilink-web:local`, and five Docker volumes `agrilink-trial_*` holding only throwaway trial data. Remove them with `docker volume rm agrilink-trial_caddy_config agrilink-trial_caddy_data agrilink-trial_media agrilink-trial_pgdata agrilink-trial_static` when no longer needed. The trial secrets were in the session scratchpad only.
 
 **Next:** review and merge Phase 7. After that, the work is the launch blockers (mostly decisions outside the code) rather than a new phase.
+
+### Launch readiness: dependency audit (B8) and accessibility (2026-11-23)
+**Git state:** branch `readiness-b8-a11y` from `main` (Phase 7 PR #10 merged). Not committed, pushed or deployed; waiting for approval.
+
+**Security (B8):** details in `docs/security-review.md` ("Dependency and image audit").
+- **App dependencies: no known vulnerabilities.** pip-audit covered runtime, deploy and dev requirements plus the installed venv; `npm audit` covered all dependencies and production only. Nothing was upgraded without a reason: Django 5.2.19 is the latest LTS patch; PyYAML and two npm packages have advisory-free patch releases; Gunicorn 23.0.0 has no known CVEs but is four majors behind (flagged for review).
+- **Container images (Trivy):**
+  - `web`: from 6 CRITICAL + about 100 HIGH to **0 CRITICAL**, 1 HIGH fixable upstream only and 1 unfixed. Fixed by moving Caddy 2.10 → 2.11.9 and running `apk upgrade`.
+  - `api`: the 5 HIGH Python findings were pip's own vendored libraries; removing pip from the runtime image cleared them. 53 Debian HIGH have no fix released yet. The `zlib1g` fix isn't verified locally because Debian's mirror answered 503 on 3 attempts.
+  - That mirror failure exposed a weakness: `apt-get update` treated failed downloads as warnings and **silently skipped the security upgrade**. Builds now use `--error-on=any` and fail instead.
+
+**Accessibility:** method and results in `docs/production-readiness.md` §3. Real Chrome + axe-core, 27 pages × desktop/mobile = 54 page views, plus keyboard walks (455 focus stops).
+- **Found and fixed:**
+  - A1 contrast of the green badges (4.31:1 → 5.35:1) and faded offers.
+  - A2 links identified by colour only (64 link styles now always underlined).
+  - A3 heading order on the marketplace.
+  - A4 identical page titles everywhere.
+  - A5 focus lost to `<body>` after navigation.
+  - A6 failed submits not announced.
+- **Already fine before the fixes:** no mobile overflow; one `<h1>` and `<main>` per page; skip link first on every page; every focus stop visibly focused; no JavaScript errors.
+- **Bugs caught while building the fixes:**
+  - A first version moved focus on the initial page load in development, because React StrictMode runs effects twice. Fixed by comparing paths.
+  - It could also take focus from a user who had already moved on while the next page was loading. Fixed by cancelling on the user's own focus change; a test covers it, and it was confirmed to fail without the fix.
+- **New regression tests:** `src/test/accessibility.test.ts` (WCAG contrast of every colour-token pair, computed from `index.css`; no hover-only link underlines), `src/components/layout/RouteFocus.test.tsx`, `src/components/ui/field.test.tsx`, and heading levels in `marketplace.test.tsx`. Both guards were confirmed to fail when the old colour or link style is put back.
+- **Test-config change:** `vite.config.ts` processes only the raw text import of `index.css`, needed by the contrast test.
+
+**Checks executed (actual results)**
+| Check | Result |
+|---|---|
+| pip-audit (runtime+deploy, dev, installed venv) | No known vulnerabilities (3/3) |
+| `npm audit` / `npm audit --omit=dev` | 0 / 0 vulnerabilities |
+| Trivy HIGH/CRITICAL, before → after | web: 2+4 CRITICAL, ~100 HIGH → 0 CRITICAL, 2 HIGH (Caddy binary). api: 59 HIGH → 54 HIGH (53 without an upstream fix, `zlib1g` pending the mirror) |
+| axe-core in Chrome, 54 page views | Before: 3 rules failing on 28 page views. After: **0 violations** |
+| Keyboard walk | 455 stops, 0 without a visible indicator; skip link first on 27/27 pages |
+| Navigation and form-error behaviour in Chrome | Title and heading focus after following a link; filters don't move focus; empty "Ask a question" submit focuses "Title" with its error as description |
+| `npm run check` | All pass; **145 tests** (21 new); build OK. Four extra full runs: 145/145 each |
+| Backend `ruff`, `makemigrations --check`, `pytest` | Clean / no changes / **376 passed** (backend code unchanged; only `backend/Dockerfile`) |
+| Flaky test | `records a vaccination with a next-due date and a cost` failed once in one full run, then passed in 6 later full runs and 3 isolated runs. Not reproduced; watch it in CI |
+
+**Not done / needs people**
+- **Manual screen-reader testing:** NVDA, TalkBack, VoiceOver; script in production-readiness §3.1.
+- **Real phones on slow 3G.**
+- ~~**Debian `zlib1g` fix:** verify in a CI-built image.~~ Done: PR #11's CI image build upgraded `zlib1g` to `+deb13u1` (and 6 other packages, incl. OpenSSL).
+- **Gunicorn upgrade:** review 23 → 27.
+
+**Remaining launch blockers:** B1 legal review, B2 privacy notice and account deletion, B3 server/hosting, B4 email provider, B5 Kinyarwanda, B6 off-site backups, B7 staff 2FA decision, B9 locations dataset. B8 is done for the app's dependencies, with the image follow-ups above.
+
+**Local tools:** the audit tools (puppeteer-core, axe-core, the audit scripts and screenshots) are in `~/.cache/agrilink-a11y-tools`, outside the project; delete that folder when no longer needed. The image `aquasec/trivy:0.58.1` and the images `agrilink-api:b8` / `agrilink-web:b8` are local only.

@@ -28,7 +28,10 @@ export function SellerPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/market" className="text-primary text-sm underline-offset-4 hover:underline">
+      <Link
+        to="/market"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+      >
         ← {t('market.back')}
       </Link>
       <section className="bg-card space-y-2 rounded-lg border p-5 shadow-sm">

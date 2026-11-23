@@ -97,7 +97,10 @@ function CycleDetail({ cycle }: { cycle: PlantingCycle }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link to={base} className="text-primary text-sm underline-offset-4 hover:underline">
+          <Link
+            to={base}
+            className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+          >
             ← {t('crops.title')}
           </Link>
           <h2 className="mt-1 text-xl font-semibold break-words">{cycleTitle(cycle)}</h2>

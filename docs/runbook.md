@@ -46,6 +46,8 @@ Shortcut used below: `dc="docker compose -f deploy/docker-compose.prod.yml --env
 4. `$dc up -d --build`. The backend applies migrations on start; Caddy keeps serving until the new backend is healthy.
 5. Check `$dc ps`, `/api/v1/health/`, sign in, open a farm.
 
+**Security updates:** rebuild the images at least monthly, even without a new release, so the OS and Caddy fixes are picked up (`$dc build --pull && $dc up -d`), then scan them, e.g. `docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image --severity HIGH,CRITICAL agrilink-web:local` (and the same for `agrilink-api:local`). Bump the pinned `caddy:<version>-alpine` in `deploy/web.Dockerfile` when Caddy releases a fix.
+
 **Migrations are forward-only in production.** Every migration in this project was checked forward → backward → forward on a scratch database, but rolling back a schema in production can lose data written since the update. To undo a bad release, restore the backup from step 2 (section 7) and check out the previous version.
 
 ## 5. Monitoring and logs

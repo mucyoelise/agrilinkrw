@@ -34,7 +34,10 @@ export function ProviderProfilePage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <Link to="/transport" className="text-primary text-sm underline-offset-4 hover:underline">
+      <Link
+        to="/transport"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+      >
         ← {t('transport.title')}
       </Link>
       <div>
@@ -51,13 +54,13 @@ export function ProviderProfilePage() {
           )}
           <Link
             to={`/transport/providers/${mine.data.id}`}
-            className="text-primary underline-offset-4 hover:underline"
+            className="text-primary underline underline-offset-4 hover:decoration-2"
           >
             {t('transport.profile.viewPublic')}
           </Link>
           <Link
             to="/transport/requests?role=provider"
-            className="text-primary underline-offset-4 hover:underline"
+            className="text-primary underline underline-offset-4 hover:decoration-2"
           >
             {t('transport.requests.jobs')}
           </Link>

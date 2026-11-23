@@ -43,7 +43,10 @@ export function OrdersPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link to="/market" className="text-primary text-sm underline-offset-4 hover:underline">
+        <Link
+          to="/market"
+          className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+        >
           ← {t('market.title')}
         </Link>
         <h1 className="mt-1 text-2xl font-bold">{t('market.orders.title')}</h1>
@@ -153,7 +156,7 @@ export function OrderPage() {
     <div className="max-w-3xl space-y-5">
       <Link
         to={`/market/orders${seller ? '?role=selling' : ''}`}
-        className="text-primary text-sm underline-offset-4 hover:underline"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
       >
         ← {t('market.orders.title')}
       </Link>
@@ -172,7 +175,7 @@ export function OrderPage() {
           ·{' '}
           <Link
             to={`/market/inquiries/${data.inquiry}`}
-            className="text-primary underline-offset-4 hover:underline"
+            className="text-primary underline underline-offset-4 hover:decoration-2"
           >
             {t('market.orders.conversation')}
           </Link>
@@ -377,7 +380,7 @@ function FinanceSection({ order }: { order: OrderDetail }) {
           <div className="flex flex-wrap gap-2">
             <Link
               to={`/farms/${order.finance.farm_id}/finance`}
-              className="text-primary font-medium underline-offset-4 hover:underline"
+              className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
             >
               {t('market.orders.finance.open')}
             </Link>

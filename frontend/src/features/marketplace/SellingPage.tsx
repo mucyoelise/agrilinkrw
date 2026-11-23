@@ -46,7 +46,10 @@ export function SellingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/market" className="text-primary text-sm underline-offset-4 hover:underline">
+        <Link
+          to="/market"
+          className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+        >
           ← {t('market.title')}
         </Link>
         <h1 className="mt-1 text-2xl font-bold">{t('market.selling.title')}</h1>
@@ -175,7 +178,7 @@ function ProfileCard({ profile }: { profile?: MyProfile }) {
           {profile && (
             <Link
               to={`/market/sellers/${profile.id}`}
-              className="text-primary ml-3 text-sm underline-offset-4 hover:underline"
+              className="text-primary ml-3 text-sm underline underline-offset-4 hover:decoration-2"
             >
               {t('market.selling.viewPublic')}
             </Link>

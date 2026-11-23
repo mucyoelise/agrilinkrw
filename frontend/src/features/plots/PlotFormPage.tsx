@@ -104,7 +104,10 @@ function PlotForm({ plot }: { plot?: Plot }) {
           <SubmitButton pending={mutation.isPending} pendingLabel={t('common.saving')}>
             {plot ? t('common.saveChanges') : t('plots.form.submit')}
           </SubmitButton>
-          <Link to={listUrl} className="text-primary text-sm underline-offset-4 hover:underline">
+          <Link
+            to={listUrl}
+            className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+          >
             {t('common.cancel')}
           </Link>
         </div>

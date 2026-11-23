@@ -128,7 +128,7 @@ function CycleForm({ cycle }: { cycle?: PlantingCycle }) {
               hint={
                 <Link
                   to={`${listUrl}/types`}
-                  className="text-primary underline-offset-4 hover:underline"
+                  className="text-primary underline underline-offset-4 hover:decoration-2"
                 >
                   {t('crops.form.cropMissing')}
                 </Link>
@@ -265,7 +265,7 @@ function CycleForm({ cycle }: { cycle?: PlantingCycle }) {
             </SubmitButton>
             <Link
               to={cycle ? `${listUrl}/${cycle.id}` : listUrl}
-              className="text-primary text-sm underline-offset-4 hover:underline"
+              className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
             >
               {t('common.cancel')}
             </Link>

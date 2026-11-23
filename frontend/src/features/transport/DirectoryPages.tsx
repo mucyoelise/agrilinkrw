@@ -173,7 +173,10 @@ export function ProviderPage() {
   const p = provider.data
   return (
     <div className="max-w-3xl space-y-5">
-      <Link to="/transport" className="text-primary text-sm underline-offset-4 hover:underline">
+      <Link
+        to="/transport"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+      >
         ← {t('transport.title')}
       </Link>
       <div className="bg-card space-y-2 rounded-lg border p-4 shadow-sm">

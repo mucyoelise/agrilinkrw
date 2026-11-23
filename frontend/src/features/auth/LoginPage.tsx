@@ -33,7 +33,7 @@ export function LoginPage() {
           {t('auth.login.noAccount')}{' '}
           <Link
             to="/register"
-            className="text-primary font-medium underline-offset-4 hover:underline"
+            className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
           >
             {t('auth.login.createAccount')}
           </Link>
@@ -66,7 +66,7 @@ export function LoginPage() {
           </SubmitButton>
           <Link
             to="/forgot-password"
-            className="text-primary text-sm underline-offset-4 hover:underline"
+            className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
           >
             {t('auth.login.forgot')}
           </Link>

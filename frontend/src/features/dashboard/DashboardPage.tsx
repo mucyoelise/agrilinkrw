@@ -266,7 +266,7 @@ function WeekView({ data, onError }: { data: Dashboard; onError: (error: unknown
         </h2>
         <Link
           to={`/farms/${farm.id}/activities`}
-          className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+          className="text-primary text-sm font-medium underline underline-offset-4 hover:decoration-2"
         >
           {t('dashboard.week.all')}
         </Link>

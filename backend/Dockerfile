@@ -9,11 +9,20 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# Debian security fixes released after the base image was built (rebuild the image regularly).
+# --error-on=any: a failed index download must fail the build, not silently skip the upgrades.
+RUN apt-get update --error-on=any \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.txt requirements-deploy.txt ./
 # The pip cache lives in a BuildKit cache mount (not in the image), so rebuilds on a slow
 # connection don't download every wheel again.
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install -r requirements.txt -r requirements-deploy.txt
+    pip install -r requirements.txt -r requirements-deploy.txt \
+    && python -m pip uninstall -y pip
+# pip is removed once the dependencies are installed: nothing needs it at runtime, and its
+# bundled copies of urllib3, msgpack and setuptools carried known CVEs.
 
 COPY . .
 RUN useradd --create-home --uid 10001 agrilink \
