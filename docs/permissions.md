@@ -104,3 +104,20 @@ Record ids are looked up inside the farm. An animal or batch from another farm i
 | Mark a shop reviewed, suspend a shop | No | No | No | No | Yes (Django admin actions) |
 
 A listing may only link to cycles, batches or animals of farms where the seller is an owner or manager. Workers' farm records can't be linked.
+
+### Implemented in Phase 5: offers, orders and stock (DEC-39 to DEC-42)
+| Operation | Buyer (inquiry/order party) | Seller (shop owner) | Other users | Platform admin |
+|---|---|---|---|---|
+| Make an offer in an inquiry | Yes (confirmed email) | Yes | 404 | — |
+| Accept / decline an offer | Only the other side's offer | Only the other side's offer | 404 | — |
+| Withdraw an offer | Own offer | Own offer | 404 | — |
+| See an order and its history | Yes | Yes | 404 | Read-only in Django admin |
+| Mark handed over | No (403) | Yes | 404 | No |
+| Confirm receipt (complete) | Yes | No (403) | 404 | No |
+| Cancel (before hand-over, not while marked paid) | Yes | Yes | 404 | No |
+| Mark / unmark paid offline | No (403) | Yes | 404 | No |
+| Record a completed order in farm finance | Own side, in a farm where they are owner/manager (other farms: 404, worker: 403) | Same | 404 | — |
+| See the other side's finance entry | Never | Never | Never | — |
+| Read / change a listing's stock ledger | No | Own listings (not while suspended) | 404 | Read-only in Django admin |
+
+Offers, orders, events and stock movements can't be added, changed or deleted in the Django admin; they change only through the API rules.

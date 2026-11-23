@@ -32,6 +32,7 @@ import {
   type MyListing,
   type MyProfile,
 } from './api'
+import { StockPanel } from './StockPanel'
 import { PhotoBox } from './parts'
 
 const MAX_PHOTOS = 5
@@ -77,10 +78,13 @@ export function ListingFormPage() {
         ← {t('market.selling.title')}
       </Link>
       <ListingForm
-        key={listing.data?.id ?? 'new'}
+        // Re-initialise when the stock changes (restock, order), so the quantity field and the
+        // "changed?" check below always start from the server's current value.
+        key={listing.data ? `${listing.data.id}:${listing.data.quantity}` : 'new'}
         profile={profile.data}
         listing={editing ? listing.data : undefined}
       />
+      {editing && listing.data && <StockPanel listing={listing.data} />}
       {editing && listing.data && <Photos listing={listing.data} />}
     </div>
   )
@@ -116,7 +120,10 @@ function ListingForm({ profile, listing }: { profile: MyProfile; listing?: MyLis
     const missing: Record<string, string> = {}
     if (!title.trim()) missing.title = t('errors.required')
     if (!category) missing.category = t('errors.required')
-    if (!isPositiveDecimal(quantity)) missing.quantity = t('crops.form.quantityInvalid')
+    // An existing listing may be set to 0 (sold out); a new one needs a quantity.
+    const zeroAllowed = Boolean(listing) && Number(quantity) === 0 && quantity.trim() !== ''
+    if (!isPositiveDecimal(quantity) && !zeroAllowed)
+      missing.quantity = t('crops.form.quantityInvalid')
     if (!isValidAmount(price)) missing.price_rwf = t('finance.form.amountInvalid')
     if (!district) missing.district = t('errors.required')
     setLocal(missing)
@@ -129,7 +136,11 @@ function ListingForm({ profile, listing }: { profile: MyProfile; listing?: MyLis
         title: title.trim(),
         category,
         description: description.trim(),
-        quantity: quantity.trim(),
+        // Sent only when changed: resending an old value would undo stock that orders
+        // reserved meanwhile (the server records a change as a stock adjustment).
+        ...(!listing || Number(quantity) !== Number(listing.quantity)
+          ? { quantity: quantity.trim() }
+          : {}),
         unit,
         price_rwf: price.trim(),
         district,
@@ -239,7 +250,11 @@ function ListingForm({ profile, listing }: { profile: MyProfile; listing?: MyLis
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label={t('market.form.quantity')} error={err('quantity')}>
+        <Field
+          label={t('market.form.quantity')}
+          hint={listing ? t('market.stock.quantityHint') : undefined}
+          error={err('quantity')}
+        >
           <Input
             inputMode="decimal"
             value={quantity}

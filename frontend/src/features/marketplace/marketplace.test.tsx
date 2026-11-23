@@ -127,6 +127,8 @@ describe('inquiries', () => {
       last_message_at: '2026-11-21T08:00:00Z',
       created_at: '2026-11-21T08:00:00Z',
       closed_at: null,
+      available_quantity: '2000.000',
+      offers: [],
       messages: [
         {
           id: 1,
@@ -156,7 +158,7 @@ describe('inquiries', () => {
       message: 'Can you deliver 500 kg?',
       quantity_wanted: '500',
     })
-    expect(await screen.findByText(/does not record or guarantee sales/)).toBeInTheDocument()
+    expect(await screen.findByText(/An accepted offer becomes an order/)).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Messages' })).toHaveTextContent(
       'Can you deliver 500 kg?',
     )

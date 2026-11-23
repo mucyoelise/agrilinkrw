@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "apps.crops",
     "apps.livestock",
     "apps.marketplace",
+    "apps.commerce",
 ]
 
 MIDDLEWARE = [
@@ -196,6 +197,8 @@ REST_FRAMEWORK = {
         "inquiries": "30/hour",
         "listing_writes": "120/hour",
         "uploads": "60/hour",
+        # Offers and order actions per user (Phase 5).
+        "orders": "60/hour",
     },
 }
 
@@ -204,8 +207,9 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": (
         "Agriculture & Livestock Management System for Rwanda. "
         "Phases 1-4: accounts, farms and memberships, plots, activities and RWF finance, "
-        "crop and livestock records with care reminders, and the marketplace (listings, "
-        "seller profiles, private inquiries)."
+        "crop and livestock records with care reminders, the marketplace (listings, "
+        "seller profiles, private inquiries) and, from Phase 5, offers, orders and listing "
+        "stock. No payments are processed."
     ),
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -218,6 +222,10 @@ SPECTACULAR_SETTINGS = {
         "ListingStatusEnum": "apps.marketplace.models.ListingStatus",
         "ListingUnitEnum": "apps.marketplace.models.ListingUnit",
         "InquiryStatusEnum": "apps.marketplace.models.InquiryStatus",
+        "OfferStatusEnum": "apps.commerce.models.OfferStatus",
+        "OrderStatusEnum": "apps.commerce.models.OrderStatus",
+        "OrderEventTypeEnum": "apps.commerce.models.OrderEventType",
+        "StockKindEnum": "apps.commerce.models.StockKind",
     },
 }
 

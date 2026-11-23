@@ -13,7 +13,7 @@
   "home": {
     "title": "Welcome to AgriLink Rwanda",
     "intro": "One place for crop farmers, livestock farmers, buyers and suppliers in Rwanda to keep records and connect.",
-    "foundationNotice": "Farm records, crops, livestock and animal care, basic finance and a marketplace for produce and inputs are available. There are no payments, deliveries or SMS messages in this version.",
+    "foundationNotice": "Farm records, crops, livestock and animal care, basic finance, and a marketplace for produce and inputs with offers, orders and listing stock are available. There are no payments, deliveries or SMS messages in this version.",
     "plannedTitle": "Planned modules",
     "planned": {
       "commerce": "Quotations and orders",
@@ -76,7 +76,8 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "market": "Marketplace",
-    "inquiries": "Inquiries"
+    "inquiries": "Inquiries",
+    "orders": "Orders"
   },
   "fields": {
     "email": "Email address",
@@ -499,12 +500,13 @@
       "noCycle": "Not for a specific planting cycle"
     },
     "linked": {
-      "locked": "This entry was added automatically from a crop input, a livestock purchase or sale, or an animal care record. Change or remove it there instead.",
+      "locked": "This entry was added automatically from a crop input, a livestock purchase or sale, an animal care record or a marketplace order. Change or remove it there instead.",
       "open": "Open {{label}}"
     },
     "sources": {
       "crop_input": "From a crop input",
-      "livestock": "From livestock"
+      "livestock": "From livestock",
+      "marketplace": "From a marketplace order"
     }
   },
   "dashboard": {
@@ -1174,7 +1176,7 @@
       "close": "Close conversation",
       "closeConfirm": "Close this conversation? Neither of you can reply afterwards.",
       "closedNote": "This conversation is closed.",
-      "noSaleNote": "Inquiries are conversations only. AgriLink does not record or guarantee sales.",
+      "noSaleNote": "Agree on terms with an offer. An accepted offer becomes an order; payment and delivery are arranged between you, outside AgriLink.",
       "empty": {
         "buying": {
           "title": "No inquiries yet",
@@ -1185,6 +1187,106 @@
           "body": "Buyers' questions about your listings appear here."
         }
       }
+    },
+    "soldOut": "Sold out",
+    "offers": {
+      "title": "Offers",
+      "description": "Propose a quantity and price. When the other side accepts, AgriLink creates an order and reserves the quantity.",
+      "available": "Available now: {{amount}}",
+      "fromYou": "Your offer",
+      "fromBuyer": "Buyer's offer",
+      "fromSeller": "Seller's offer",
+      "summary": "{{amount}} at {{price}} each · total {{total}}",
+      "make": "Make an offer",
+      "counter": "Make a counter-offer",
+      "quantity": "Quantity ({{unit}})",
+      "unitPrice": "Price per {{unit}} (RWF)",
+      "note": "Terms (pickup, delivery, timing)",
+      "noteHint": "Shown to the other side. Don't share payment details here.",
+      "total": "Total: {{total}}",
+      "send": "Send offer",
+      "replacesNote": "Sending a new offer replaces the open one.",
+      "accept": "Accept and create order",
+      "acceptConfirm": "Accept this offer? An order will be created for {{total}} and the quantity reserved.",
+      "decline": "Decline",
+      "withdraw": "Withdraw",
+      "viewOrder": "View order #{{id}}",
+      "quantityTooHigh": "Only {{amount}} available."
+    },
+    "orders": {
+      "title": "Orders",
+      "description": "Orders created from accepted offers. Payment and delivery happen outside AgriLink.",
+      "buying": "Buying",
+      "selling": "Selling",
+      "needsAction": "needs your action",
+      "notFound": "This order was not found.",
+      "number": "Order #{{id}}",
+      "withSeller": "From {{name}}",
+      "withBuyer": "For {{name}}",
+      "quantity": "Quantity",
+      "unitPrice": "Price per unit",
+      "total": "Total",
+      "terms": "Agreed terms",
+      "noTerms": "No extra terms.",
+      "paidOffline": "Marked as paid (offline)",
+      "notPaid": "Payment not marked yet",
+      "conversation": "Open the conversation",
+      "history": "History",
+      "fulfil": "Mark as handed over",
+      "fulfilConfirm": "Mark this order as handed over to the buyer?",
+      "complete": "Confirm I received it",
+      "completeConfirm": "Confirm you received this order? This completes it.",
+      "markPaid": "Mark payment received",
+      "unmarkPaid": "Remove payment mark",
+      "cancel": "Cancel order",
+      "cancelReason": "Reason for cancelling",
+      "cancelHint": "The other side sees this reason. The reserved quantity goes back to the listing.",
+      "cancelSubmit": "Cancel the order",
+      "keep": "Keep the order",
+      "cancelPaidNote": "A paid order can't be cancelled. The seller must first remove the payment mark (after refunding offline).",
+      "awaitingSeller": "Waiting for the seller to hand it over.",
+      "awaitingBuyer": "Waiting for the buyer to confirm receipt.",
+      "handOverNow": "Hand the goods over, then mark the order as handed over.",
+      "confirmNow": "The seller marked this order as handed over. Confirm when you have received it.",
+      "cancelledNote": "Cancelled: {{reason}}",
+      "noPaymentNote": "AgriLink doesn't process payments. \"Paid\" is only a note the seller keeps.",
+      "finance": {
+        "title": "Farm finance",
+        "income": "Record this sale as income in one of your farms.",
+        "expense": "Record this purchase as an expense in one of your farms.",
+        "farm": "Farm",
+        "post": "Record in finance",
+        "posted": "Recorded in {{farm}} on {{date}}: {{amount}}.",
+        "open": "Open finance",
+        "remove": "Remove from finance",
+        "removeConfirm": "Remove this entry from your farm finance? It will be voided.",
+        "noFarms": "You need to own or manage a farm to record this order in finance.",
+        "afterComplete": "You can record the order in farm finance once it is completed.",
+        "optional": "Optional. Nothing is recorded unless you choose a farm."
+      },
+      "empty": {
+        "buying": {
+          "title": "No orders yet",
+          "body": "Accept a seller's offer, or have yours accepted, in an inquiry."
+        },
+        "selling": {
+          "title": "No orders yet",
+          "body": "Orders appear here when you and a buyer agree on an offer."
+        }
+      }
+    },
+    "stock": {
+      "title": "Stock",
+      "description": "The available quantity changes only through these entries. Orders reserve stock automatically; cancelled orders release it.",
+      "available": "Available: {{amount}}",
+      "kind": "Type",
+      "change": "Change ({{unit}})",
+      "changeHint": "Restock: amount added. Adjustment: use a minus sign to remove, e.g. -5.",
+      "note": "Note",
+      "record": "Record",
+      "empty": "No stock entries yet.",
+      "order": "order #{{id}}",
+      "quantityHint": "Changing this records a stock adjustment. Orders reserve stock automatically."
     }
   },
   "listingUnitCount": {
@@ -1212,5 +1314,40 @@
     "packet_other": "{{value}} packets",
     "bottle_one": "{{value}} bottle",
     "bottle_other": "{{value}} bottles"
+  },
+  "offerStatuses": {
+    "pending": "Waiting for an answer",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "countered": "Countered",
+    "withdrawn": "Withdrawn"
+  },
+  "orderStatuses": {
+    "confirmed": "Confirmed",
+    "fulfilled": "Handed over",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "orderEvents": {
+    "created": "Order created from the accepted offer",
+    "fulfilled": "Marked as handed over",
+    "completed": "Receipt confirmed",
+    "cancelled": "Cancelled",
+    "marked_paid": "Marked as paid (offline)",
+    "unmarked_paid": "Payment mark removed",
+    "finance_posted": "Recorded in farm finance",
+    "finance_removed": "Removed from farm finance"
+  },
+  "orderEventBy": {
+    "me": "You",
+    "buyer": "Buyer",
+    "seller": "Seller"
+  },
+  "stockKinds": {
+    "initial": "Opening quantity",
+    "restock": "Restock",
+    "adjustment": "Adjustment",
+    "order_reserved": "Reserved by order",
+    "order_released": "Released (order cancelled)"
   }
 }

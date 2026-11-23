@@ -44,9 +44,13 @@ export type Transaction = {
   plot: PlotRef | null
   planting_cycle: CycleRef | null
   /** `manual` entries are edited in Finance; others only through the record that posted them. */
-  source: 'manual' | 'crop_input' | 'livestock'
+  source: 'manual' | 'crop_input' | 'livestock' | 'marketplace'
   /** The record that posted this entry; null for entries made in Finance. */
-  origin: { kind: 'planting_cycle' | 'animal' | 'batch'; id: number; label: string } | null
+  origin: {
+    kind: 'planting_cycle' | 'animal' | 'batch' | 'marketplace_order'
+    id: number
+    label: string
+  } | null
   created_by: UserRef | null
   created_at: string
   updated_at: string
@@ -137,5 +141,6 @@ export function originPath(farmId: number, txn: Transaction): string {
   const origin = txn.origin
   if (!origin) return `/farms/${farmId}/finance`
   if (origin.kind === 'planting_cycle') return `/farms/${farmId}/crops/${origin.id}`
+  if (origin.kind === 'marketplace_order') return `/market/orders/${origin.id}`
   return `/farms/${farmId}/livestock/${origin.kind === 'animal' ? 'animals' : 'batches'}/${origin.id}`
 }

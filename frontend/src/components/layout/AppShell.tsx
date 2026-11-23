@@ -26,7 +26,9 @@ export function AppShell() {
   const { t, i18n } = useTranslation()
   const { data: user } = useCurrentUser()
   const logout = useLogout()
-  const unread = useNotifications(Boolean(user)).data?.total ?? 0
+  const notifications = useNotifications(Boolean(user)).data
+  const unread = notifications?.total ?? 0
+  const ordersWaiting = notifications?.orders?.total ?? 0
   const navigate = useNavigate()
   const preferred = user?.preferred_language
 
@@ -98,6 +100,16 @@ export function AppShell() {
                 {unread > 0 && (
                   <span className="bg-primary text-primary-foreground ml-1.5 rounded-full px-1.5 text-xs">
                     {unread} <span className="sr-only">{t('market.inquiries.unread')}</span>
+                  </span>
+                )}
+              </NavLink>
+              <NavLink to="/market/orders" className={navClass}>
+                {t('nav.orders')}
+                {ordersWaiting > 0 && ' '}
+                {ordersWaiting > 0 && (
+                  <span className="bg-primary text-primary-foreground ml-1.5 rounded-full px-1.5 text-xs">
+                    {ordersWaiting}{' '}
+                    <span className="sr-only">{t('market.orders.needsAction')}</span>
                   </span>
                 )}
               </NavLink>

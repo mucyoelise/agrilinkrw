@@ -23,6 +23,8 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
+from apps.commerce import services as commerce
+from apps.commerce import stock
 from apps.crops.models import CycleStatus, PlantingCycle
 from apps.farms.scoped import choice_param, int_param
 from apps.livestock.models import Animal, AnimalBatch, AnimalStatus
@@ -267,9 +269,13 @@ class MyListingsView(MyListingQuerysetMixin, MarketView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         listing = Listing(seller=self._seller, **serializer.validated_data)
+        if listing.quantity <= 0:
+            raise ValidationError({"quantity": ["Enter a quantity greater than 0."]})
         if listing.status == ListingStatus.PUBLISHED:
             listing.published_at = timezone.now()
-        listing.save()
+        with transaction.atomic():
+            listing.save()
+            stock.record_opening(listing, request.user)
         return Response(
             self.get_serializer(self.get_queryset().get(pk=listing.pk)).data,
             status=status.HTTP_201_CREATED,
@@ -298,7 +304,15 @@ class MyListingDetailView(MyListingQuerysetMixin, MarketView):
         serializer = self.get_serializer(listing, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         _apply_status(listing, serializer.validated_data.get("status"))
-        serializer.save(published_at=listing.published_at)
+        # The available quantity changes only through the stock ledger (DEC-41).
+        new_quantity = serializer.validated_data.pop("quantity", None)
+        with transaction.atomic():
+            # Lock first, so saving the other fields never overwrites a concurrent reservation.
+            stock.locked_listing(listing.pk)
+            if new_quantity is not None:
+                stock.set_available(listing.pk, new_quantity, request.user)
+            listing.refresh_from_db(fields=["quantity"])
+            serializer.save(published_at=listing.published_at)
         return Response(self.get_serializer(self._listing(listing_id)).data)
 
     @extend_schema(
@@ -550,15 +564,28 @@ class NotificationsView(MarketView):
     serializer_class = None
 
     @extend_schema(
-        summary="Unread inquiry counts for the signed-in user",
+        summary="Unread inquiries and orders waiting for the signed-in user",
+        description="``orders``: sellers have confirmed orders to hand over, buyers have "
+        "handed-over orders to confirm.",
         responses=inline_serializer(
             "MarketNotifications",
             fields={
                 "buying": serializers.IntegerField(),
                 "selling": serializers.IntegerField(),
                 "total": serializers.IntegerField(),
+                "orders": inline_serializer(
+                    "OrderActionCounts",
+                    fields={
+                        "buying": serializers.IntegerField(),
+                        "selling": serializers.IntegerField(),
+                        "total": serializers.IntegerField(),
+                    },
+                ),
             },
         ),
     )
     def get(self, request: Request) -> Response:
-        return Response(services.unread_counts(request.user))
+        counts = services.unread_counts(request.user)
+        orders = commerce.action_counts(request.user)
+        orders["total"] = orders["buying"] + orders["selling"]
+        return Response({**counts, "orders": orders})

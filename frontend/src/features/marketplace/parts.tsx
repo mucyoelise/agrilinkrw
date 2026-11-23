@@ -31,6 +31,7 @@ export function Price({ price, unit }: { price: string; unit: string }) {
 
 export function Quantity({ quantity, unit }: { quantity: string; unit: string }) {
   const { t, i18n } = useTranslation()
+  if (Number(quantity) === 0) return <>{t('market.soldOut')}</>
   return <>{t('market.available', { amount: unitAmount(quantity, unit, t, i18n.language) })}</>
 }
 

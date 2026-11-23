@@ -97,14 +97,23 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | GET | `/marketplace/sellers/{id}/` | Public | `{id, shop_name, seller_type, description, reviewed, location, member_since, listing_count}` |
 | GET / POST / PATCH | `/marketplace/me/profile/` | Session (POST: confirmed email) | Own shop: `shop_name`, `seller_type` (`producer`\|`supplier`\|`both`), `district`, `description`; read-only `review_status`, `suspended` |
 | GET / POST | `/marketplace/me/listings/` | Session + own shop | Own listings (all statuses). Body: `title`, `category` (allowed for the shop type), `description`, `quantity`, `unit`, `price_rwf`, `district`, `status` (`draft`\|`published`\|`closed`), optional `source_cycle`\|`source_batch`\|`source_animal` (own farms only). Response adds `source` (private) and `inquiry_count` |
-| GET / PATCH / DELETE | `/marketplace/me/listings/{id}/` | Owner | Other users get 404. DELETE only without inquiries |
+| GET / PATCH / DELETE | `/marketplace/me/listings/{id}/` | Owner | Other users get 404. DELETE only without inquiries. From Phase 5, `quantity` is the available stock (≥ 0; > 0 to create): a PATCH with a new value records a stock adjustment (DEC-41) |
 | POST / DELETE | `/marketplace/me/listings/{id}/photos/` (+ `/{photo_id}/`) | Owner | multipart `image`; JPEG/PNG/WebP, ≤ 5 MB, ≤ 5 photos; re-encoded without metadata (DEC-35) |
 | GET | `/marketplace/me/listing-sources/` | Session | Own farms' planting cycles, batches and active animals (owner/manager farms) |
 | POST | `/marketplace/listings/{id}/inquiries/` | Session + confirmed email | `{message, quantity_wanted?}`; 400 on own listing or if an open inquiry exists (returns its id in `inquiry`) |
 | GET | `/marketplace/inquiries/?role=buying\|selling&status=` | Session | Participant's inquiries: `{id, listing{id, title, unit, price_rwf, status}, role, counterpart, status, quantity_wanted, unread, last_message_at, …}` |
 | GET | `/marketplace/inquiries/{id}/` | Participants | Adds `messages[{id, from_me, sender, body, created_at}]`; marks it read. Others: 404 |
 | POST | `/marketplace/inquiries/{id}/messages/`, `/close/` | Participants | Reply (`{message}` ≤ 2,000 characters) / close. Closing records no sale |
-| GET | `/marketplace/notifications/` | Session | `{buying, selling, total}` unread inquiries |
+| GET | `/marketplace/notifications/` | Session | `{buying, selling, total}` unread inquiries, plus `orders{buying, selling, total}`: orders waiting for the user (seller: confirmed, to hand over; buyer: handed over, to confirm) |
+| GET | `/marketplace/inquiries/{id}/` (Phase 5 additions) | Participants | Adds `available_quantity` and `offers[{id, from_me, proposed_by, quantity, unit_price_rwf, total_rwf, note, status, can_respond, order, created_at, responded_at}]` |
+| POST | `/marketplace/inquiries/{id}/offers/` | Participants + confirmed email | `{quantity, unit_price_rwf, note?}`. 400 if more than available; 409 if the inquiry is closed or the listing isn't published. Returns the inquiry |
+| POST | `/marketplace/offers/{id}/accept/` | The party who did **not** propose it | Creates the order and reserves stock: **201** with the order; repeating returns **200** with the same order. 403 on own offer, 409 if no longer pending, 400 if stock is short |
+| POST | `/marketplace/offers/{id}/decline/`, `/withdraw/` | Other party / proposer | Returns the inquiry. 403 for the wrong side, 409 if not pending |
+| GET | `/marketplace/orders/?role=buying\|selling&status=` | Session | `{id, role, counterpart, listing, inquiry, title, category, unit, quantity, unit_price_rwf, total_rwf, status, paid_offline, needs_action, created_at, updated_at}` |
+| GET | `/marketplace/orders/{id}/` | Buyer and seller | Adds `terms`, timestamps, `cancel_reason`, `events[{event, by (me\|buyer\|seller), from_status, to_status, note, created_at}]`, `actions` (what the caller may do now) and `finance` (the caller's own linked entry or null). Others: 404 |
+| POST | `/marketplace/orders/{id}/fulfil/` (seller), `/complete/` (buyer), `/cancel/` (either, `{reason}` 3–500 characters), `/paid/` (seller, `{paid: bool}`) | Order parties | Returns the order. Same-state repeats: 200 with no new event. Invalid transitions: 409. Wrong side: 403 |
+| POST / DELETE | `/marketplace/orders/{id}/finance/` | Order parties; farm owner/manager | POST `{farm}` records the completed order in that farm (seller: income, buyer: expense). Same farm again: 200; another farm: 409; not a member: 404; worker: 403. DELETE voids the caller's entry |
+| GET / POST | `/marketplace/me/listings/{id}/stock/` | Listing owner | GET: movements newest first `{id, kind, quantity_change, balance_after, order, note, created_at}`. POST `{kind: restock\|adjustment, quantity_change, note?}`: a restock must be positive, an adjustment may be negative, and the result can't go below 0 (400) |
 
 Paths above are relative to `/api/v1`. The authoritative contract is the generated schema at `/api/v1/schema/`.
 

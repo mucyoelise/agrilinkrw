@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 
 import { toQuery } from '@/features/farms/records'
-import { api, type Paginated } from '@/lib/api'
+import { api, apiFetch, type Paginated } from '@/lib/api'
 
 export const PRODUCE_CATEGORIES = ['crop_produce', 'livestock', 'animal_product'] as const
 export const INPUT_CATEGORIES = [
@@ -141,8 +141,100 @@ export type Inquiry = {
   created_at: string
   closed_at: string | null
 }
+export type OfferStatus = 'pending' | 'accepted' | 'declined' | 'countered' | 'withdrawn'
+export type Offer = {
+  id: number
+  from_me: boolean
+  proposed_by: 'buyer' | 'seller'
+  quantity: string
+  unit_price_rwf: string
+  total_rwf: string
+  note: string
+  status: OfferStatus
+  can_respond: boolean
+  order: number | null
+  created_at: string
+  responded_at: string | null
+}
 export type InquiryDetail = Inquiry & {
+  available_quantity: string
   messages: { id: number; from_me: boolean; sender: string; body: string; created_at: string }[]
+  offers: Offer[]
+}
+
+export type OrderStatus = 'confirmed' | 'fulfilled' | 'completed' | 'cancelled'
+export type OrderAction = 'fulfil' | 'complete' | 'cancel' | 'mark_paid' | 'unmark_paid' | 'finance'
+export type Order = {
+  id: number
+  role: 'buyer' | 'seller'
+  counterpart: string
+  listing: number
+  inquiry: number
+  title: string
+  category: ListingCategory
+  unit: ListingUnit
+  quantity: string
+  unit_price_rwf: string
+  total_rwf: string
+  status: OrderStatus
+  paid_offline: boolean
+  needs_action: boolean
+  created_at: string
+  updated_at: string
+}
+export type OrderEvent = {
+  id: number
+  event:
+    | 'created'
+    | 'fulfilled'
+    | 'completed'
+    | 'cancelled'
+    | 'marked_paid'
+    | 'unmarked_paid'
+    | 'finance_posted'
+    | 'finance_removed'
+  by: 'me' | 'buyer' | 'seller'
+  from_status: string
+  to_status: string
+  note: string
+  created_at: string
+}
+export type OrderDetail = Order & {
+  terms: string
+  fulfilled_at: string | null
+  completed_at: string | null
+  cancelled_at: string | null
+  cancel_reason: string
+  paid_offline_at: string | null
+  events: OrderEvent[]
+  actions: OrderAction[]
+  finance: {
+    farm_id: number
+    farm_name: string
+    transaction_id: number
+    kind: 'income' | 'expense'
+    category: string
+    amount_rwf: string
+    date: string
+  } | null
+}
+
+export type StockKind = 'initial' | 'restock' | 'adjustment' | 'order_reserved' | 'order_released'
+export type StockMovement = {
+  id: number
+  kind: StockKind
+  quantity_change: string
+  balance_after: string
+  order: number | null
+  note: string
+  created_at: string
+}
+
+export type MarketNotifications = {
+  buying: number
+  selling: number
+  total: number
+  orders?: { buying: number; selling: number; total: number }
 }
 
 export const marketKeys = {
@@ -157,6 +249,9 @@ export const marketKeys = {
   inquiries: (query: string) => ['market', 'inquiries', query] as const,
   inquiry: (id: number) => ['market', 'inquiry', id] as const,
   notifications: ['market', 'notifications'] as const,
+  orders: (query: string) => ['market', 'orders', query] as const,
+  order: (id: number) => ['market', 'order', id] as const,
+  stock: (id: number) => ['market', 'me', 'stock', id] as const,
 }
 
 function useMarketMutation<TInput, TResult>(fn: (input: TInput) => Promise<TResult>) {
@@ -318,11 +413,92 @@ export function useCloseInquiry(inquiryId: number) {
 export function useNotifications(enabled: boolean) {
   return useQuery({
     queryKey: marketKeys.notifications,
-    queryFn: () =>
-      api.get<{ buying: number; selling: number; total: number }>('/marketplace/notifications/'),
+    queryFn: () => api.get<MarketNotifications>('/marketplace/notifications/'),
     enabled,
     refetchInterval: 60_000,
   })
+}
+
+// --- Offers and orders (Phase 5) ---------------------------------------------------------------
+export type OfferInput = { quantity: string; unit_price_rwf: string; note: string }
+
+export function useMakeOffer(inquiryId: number) {
+  return useMarketMutation((input: OfferInput) =>
+    api.post<InquiryDetail>(`/marketplace/inquiries/${inquiryId}/offers/`, input),
+  )
+}
+
+export function useOfferAction() {
+  return useMarketMutation(
+    ({ id, action }: { id: number; action: 'accept' | 'decline' | 'withdraw' }) =>
+      api.post<InquiryDetail | OrderDetail>(`/marketplace/offers/${id}/${action}/`),
+  )
+}
+
+export function useOrders(role: 'buying' | 'selling') {
+  const query = toQuery({ role, page_size: 100 })
+  return useQuery({
+    queryKey: marketKeys.orders(query),
+    queryFn: () => api.get<Paginated<Order>>(`/marketplace/orders/${query}`),
+  })
+}
+
+export function useOrder(id: number) {
+  return useQuery({
+    queryKey: marketKeys.order(id),
+    queryFn: () => api.get<OrderDetail>(`/marketplace/orders/${id}/`),
+    enabled: Number.isInteger(id) && id > 0,
+  })
+}
+
+export type OrderChange =
+  | { action: 'fulfil' | 'complete' }
+  | { action: 'cancel'; reason: string }
+  | { action: 'paid'; paid: boolean }
+  | { action: 'finance'; farm: number }
+  | { action: 'unfinance' }
+
+export function useOrderChange(orderId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (change: OrderChange) => {
+      const base = `/marketplace/orders/${orderId}`
+      switch (change.action) {
+        case 'cancel':
+          return api.post<OrderDetail>(`${base}/cancel/`, { reason: change.reason })
+        case 'paid':
+          return api.post<OrderDetail>(`${base}/paid/`, { paid: change.paid })
+        case 'finance':
+          return api.post<OrderDetail>(`${base}/finance/`, { farm: change.farm })
+        case 'unfinance':
+          return apiFetch<OrderDetail>(`${base}/finance/`, { method: 'DELETE' })
+        default:
+          return api.post<OrderDetail>(`${base}/${change.action}/`)
+      }
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: marketKeys.all })
+      // A linked Finance entry may have been added or voided.
+      void queryClient.invalidateQueries({ queryKey: ['farms'] })
+    },
+  })
+}
+
+export function useStock(listingId: number) {
+  return useQuery({
+    queryKey: marketKeys.stock(listingId),
+    queryFn: () =>
+      api.get<Paginated<StockMovement>>(
+        `/marketplace/me/listings/${listingId}/stock/?page_size=50`,
+      ),
+  })
+}
+
+export function useRecordStock(listingId: number) {
+  return useMarketMutation(
+    (input: { kind: 'restock' | 'adjustment'; quantity_change: string; note: string }) =>
+      api.post<StockMovement>(`/marketplace/me/listings/${listingId}/stock/`, input),
+  )
 }
 
 export function placeLabel(place: Place): string {
