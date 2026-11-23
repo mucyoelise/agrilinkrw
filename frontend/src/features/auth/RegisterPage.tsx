@@ -53,7 +53,10 @@ export function RegisterPage() {
       footer={
         <>
           {t('auth.register.haveAccount')}{' '}
-          <Link to="/login" className="text-primary font-medium underline-offset-4 hover:underline">
+          <Link
+            to="/login"
+            className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
+          >
             {t('auth.register.signIn')}
           </Link>
         </>

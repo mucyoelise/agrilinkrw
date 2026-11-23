@@ -33,7 +33,7 @@ function Summary() {
     <div className="space-y-5">
       <Link
         to={`/farms/${farm.id}/crops`}
-        className="text-primary text-sm underline-offset-4 hover:underline"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
       >
         ← {t('crops.title')}
       </Link>
@@ -111,7 +111,7 @@ function Summary() {
                     <td className="p-3">
                       <Link
                         to={`/farms/${farm.id}/crops/${cycle.id}`}
-                        className="text-primary font-medium underline-offset-4 hover:underline"
+                        className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
                       >
                         {cycleTitle(cycle)}
                       </Link>

@@ -219,7 +219,7 @@ function BatchForm({ batch }: { batch?: Batch }) {
                 ? `/farms/${farm.id}/livestock/batches/${batch.id}`
                 : `/farms/${farm.id}/livestock?tab=batches`
             }
-            className="text-primary text-sm underline-offset-4 hover:underline"
+            className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
           >
             {t('common.cancel')}
           </Link>
@@ -267,7 +267,7 @@ function BatchDetail({ batch }: { batch: Batch }) {
         <div className="min-w-0">
           <Link
             to={`/farms/${farm.id}/livestock?tab=batches`}
-            className="text-primary text-sm underline-offset-4 hover:underline"
+            className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
           >
             ← {t('livestock.title')}
           </Link>

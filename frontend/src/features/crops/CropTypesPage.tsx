@@ -51,7 +51,7 @@ export function CropTypesPage() {
     <div className="max-w-3xl space-y-5">
       <Link
         to={`/farms/${farm.id}/crops`}
-        className="text-primary text-sm underline-offset-4 hover:underline"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
       >
         ← {t('crops.title')}
       </Link>

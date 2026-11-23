@@ -17,7 +17,7 @@ Legend: ✅ done and verified · ☐ to do · ⚠ blocked on a decision outside 
 | B5 | Kinyarwanda UI translations by native speakers (only scaffolding exists, question 2), or a decision to launch in English first | ⚠ |
 | B6 | Off-site backup location (encrypted) and a first restore test on the real server | ☐ |
 | B7 | Staff accounts: strong unique passwords; decide on two-factor authentication for the admin | ☐ |
-| B8 | Dependency vulnerability scan (`pip-audit`, `npm audit`), not run in this phase because it needs network lookups | ☐ |
+| B8 | Dependency vulnerability scan | ✅ App dependencies clean (pip-audit, npm audit, 2026-11-23); images fixed from 6 CRITICAL to none (`docs/security-review.md`). ☐ Remaining: Gunicorn 23 → 27 review; confirm the Debian `zlib1g` fix in a CI-built image; monthly rebuild and rescan |
 | B9 | Rwanda sector/cell/village dataset from an authoritative source (DEC-14, question 9) | ⚠ |
 
 ### Done in Phase 7
@@ -35,7 +35,7 @@ Legend: ✅ done and verified · ☐ to do · ⚠ blocked on a decision outside 
 ### Recommended before a wider launch
 - An independent penetration test.
 - Error alerting (an error tracker) and an external uptime monitor on `/api/v1/health/`.
-- A browser test pass on real low-end Android phones and slow 3G (not done in this phase; see §3).
+- A manual screen-reader pass (§3.1) and a check on real low-end Android phones over slow 3G.
 - A load test on the real server (§2 numbers are local).
 
 ## 2. Performance measurements (local, 2026-11-23)
@@ -58,12 +58,42 @@ Frontend bundle: largest JavaScript chunk 333 kB (≈101 kB gzipped); pages are 
 **Not measured yet:** concurrent load, time to first render on a real phone over 3G, and database size growth.
 
 ## 3. Accessibility, mobile, translations and poor networks
+**Browser audit (2026-11-23):** real Google Chrome 154 driven by puppeteer-core, with axe-core 4 rules for WCAG 2.0/2.1/2.2 A and AA plus best practices. It covered 27 pages: visitor pages, buyer (marketplace, offers, orders, transport requests), seller (selling, listing form with stock, transport profile), expert (my articles), moderator (moderation queue) and community. Each was checked at **1280 px and 390 px** (54 page views). On desktop the script also pressed Tab up to 40 times per page and checked every focus stop for a visible indicator.
+
+| Check | Before fixes | After fixes |
+|---|---|---|
+| axe WCAG A/AA + best-practice violations | 3 rules: `color-contrast` (22 page views), `link-in-text-block` (4), `heading-order` (2) | **0** on all 54 page views |
+| Horizontal overflow at 390 px | none | none |
+| One `<h1>` and a `<main>` landmark per page | yes | yes |
+| Skip link as first Tab stop | 27/27 pages | 27/27 pages |
+| Focus stops without a visible indicator | 0 of 455 | 0 of 455 |
+| Descriptive page titles (2.4.2) | every page "AgriLink Rwanda" | every page "<heading> · AgriLink Rwanda" |
+| Focus after following a link (2.4.3) | lost to `<body>` | moves to the new page's `<h1>` (verified in Chrome) |
+| Focus after a failed submit (3.3.1, 4.1.3) | stayed on the button, nothing announced | first invalid field, with its error as description (verified in Chrome) |
+| JavaScript errors | none | none |
+
+Fixes and their regression tests: `docs/security-review.md` "Accessibility findings fixed" (A1–A6).
+
 | Area | What exists | Verified by | Gaps |
 |---|---|---|---|
-| Keyboard and screen readers | Labelled form fields (`Field` wires label, hint and error with ARIA), visible focus rings, `role="alert"` on errors, tab lists with `aria-selected`, screen-reader text on badges | Component tests query by role/label throughout (~120 tests); grep: every `<img>` has `alt` | No automated axe/WCAG scan; no manual screen-reader session yet |
-| Mobile layouts | Mobile-first Tailwind layouts; 16 px gutters; wrapping toolbars | Headless Chrome at 390 px in Phase 4 (no overflow) | Phases 5–6b pages not checked in a real browser |
-| Translations | All UI text in `en.json` via i18next; `<html lang>` follows the language; dates in Africa/Kigali; RWF formatting | Tests | `rw.json` is scaffolding only (B5) |
-| Poor networks | Lazy-loaded pages; queries retried once on network/server errors; mutations never retried automatically (and the API is idempotent where it matters); 20 s request timeout (90 s uploads) with a "Try again" error; photos resized to ≤ 1600 px | `app.test.tsx`, `lib/api.test.ts` | No offline mode (explicitly out of scope, requirements §7) |
+| Keyboard | Skip link; visible focus rings (2 px outline); all controls are native buttons/links/inputs; confirmations use the browser's native, accessible `confirm`/`prompt` (no custom modal dialogs); focus moves to the page heading after navigation and to the first error after a failed submit | Browser audit; ~145 component tests querying by role and label | — |
+| Screen-reader semantics | Labels wired to inputs with hint and error as `aria-describedby`, `aria-invalid` on errors; `role="alert"` for form-level errors, `role="status"` for notices; result counts in `aria-live`; badges with screen-reader text ("needs your action", "unread") | axe; component tests | **Not tested with a real screen reader** (§3.1) |
+| Contrast | All light-theme token pairs ≥ 4.5:1 (lowest: success badge 5.35:1) | axe in Chrome; `accessibility.test.ts` | The dark theme tokens exist but are never switched on; check them if a dark mode is added |
+| Target size (2.5.8) | Buttons ≥ 36 px tall; text links in sentences are exempt; axe's `target-size` rule passed | axe | Native checkboxes are ~13 px with a full-width label that's also clickable; consider larger checkboxes |
+| Mobile layouts | No overflow at 390 px on any audited page | Screenshots reviewed (order, inquiry, transport request) | The main navigation wraps to about 4 rows (~130 px) on phones; a collapsible menu would help (not a WCAG failure) |
+| Translations | All UI text via i18next; `<html lang>` follows the language; Kinyarwanda scaffolding only (B5) | Tests | Kinyarwanda strings, and their screen-reader pronunciation |
+| Poor networks | Lazy-loaded pages; one retry for failed reads; no automatic retry for writes; 20 s timeout (90 s uploads) with "Try again"; photos ≤ 1600 px | `app.test.tsx`, `lib/api.test.ts` | No offline mode (out of scope); not yet tested on a real slow 3G connection |
+
+### 3.1 Manual screen-reader testing still required
+Automated checks can't confirm how assistive technology actually reads the app. Before launch, a person should test with **NVDA + Firefox or Chrome on Windows** and **TalkBack + Chrome on Android** (the most likely setup for users in Rwanda), and ideally VoiceOver on iOS. Suggested script:
+1. Register, confirm email, sign in; check that error messages are read after a failed submit (A6).
+2. Open the marketplace; check that "N listings" is announced after changing a filter; open a listing; send an inquiry.
+3. Make an offer, accept it, open the order; mark it handed over and confirm receipt: check that each status change and the confirmation dialogs are announced.
+4. Request transport: the province/district selects and the date field.
+5. Community: ask a question with topics (the max-3 checkbox limit), report an answer, and moderate it as staff.
+6. Navigate between pages with links: the new page's title and heading are announced (A4, A5).
+7. Repeat a few steps in Kinyarwanda once translations exist.
+Record the results (pass/fail per step, screen reader and browser versions) in `docs/progress.md`.
 
 ## 4. Remaining risks (for independent review)
 | Risk | Impact | Mitigation now | Next step |

@@ -51,7 +51,7 @@ export function TransactionFormPage() {
         {origin && (
           <Link
             to={originPath(farm.id, txn.data)}
-            className="text-primary font-medium underline-offset-4 hover:underline"
+            className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
           >
             {t('finance.linked.open', { label: origin.label })}
           </Link>
@@ -259,7 +259,10 @@ function TransactionForm({ txn }: { txn?: Transaction }) {
           <SubmitButton pending={mutation.isPending} pendingLabel={t('common.saving')}>
             {txn ? t('common.saveChanges') : t('finance.form.submit')}
           </SubmitButton>
-          <Link to={listUrl} className="text-primary text-sm underline-offset-4 hover:underline">
+          <Link
+            to={listUrl}
+            className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+          >
             {t('common.cancel')}
           </Link>
         </div>

@@ -125,7 +125,7 @@ export function ReportButton({ kind, id, mine }: { kind: ContentKind; id: number
     return (
       <button
         type="button"
-        className="text-muted-foreground hover:text-foreground text-xs underline-offset-4 hover:underline"
+        className="text-muted-foreground hover:text-foreground text-xs underline underline-offset-4 hover:decoration-2"
         onClick={() => setOpen(true)}
       >
         {t('community.report.open')}

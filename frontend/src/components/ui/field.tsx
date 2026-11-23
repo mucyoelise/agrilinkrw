@@ -1,4 +1,11 @@
-import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from 'react'
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useId,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -11,9 +18,25 @@ type FieldProps = {
   children: ReactElement<Record<string, unknown>>
 }
 
+/**
+ * After a form submit fails, move focus to its first invalid field so screen readers announce
+ * the field and its error (WCAG 3.3.1, 4.1.3). Only when focus is already inside that form
+ * (the user just submitted it), so an error never pulls focus from elsewhere on the page.
+ */
+function useFocusFirstError(id: string, error: string | undefined) {
+  useEffect(() => {
+    if (!error) return
+    const control = document.getElementById(id)
+    const form = control?.closest('form')
+    if (!control || !form || !form.contains(document.activeElement)) return
+    if (form.querySelector('[aria-invalid="true"]') === control) control.focus()
+  }, [id, error])
+}
+
 /** Label + control + hint + error, wired with the right ARIA attributes. */
 export function Field({ label, error, hint, optional, className, children }: FieldProps) {
   const id = useId()
+  useFocusFirstError(id, error)
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined

@@ -27,7 +27,9 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
-      css: false,
+      // Stylesheets aren't processed in tests, except the raw text import used by the colour
+      // contrast test (src/test/accessibility.test.ts).
+      css: { include: [/index\.css\?raw$/] },
       restoreMocks: true,
     },
   }

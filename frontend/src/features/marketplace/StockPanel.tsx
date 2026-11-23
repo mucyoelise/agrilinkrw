@@ -112,7 +112,7 @@ export function StockPanel({ listing }: { listing: MyListing }) {
                       {' · '}
                       <Link
                         to={`/market/orders/${m.order}`}
-                        className="text-primary underline-offset-4 hover:underline"
+                        className="text-primary underline underline-offset-4 hover:decoration-2"
                       >
                         {t('market.stock.order', { id: m.order })}
                       </Link>

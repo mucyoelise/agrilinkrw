@@ -174,7 +174,7 @@ function QuestionList({ filters }: { filters: Filters }) {
         <li key={q.id} className="space-y-1 p-3">
           <Link
             to={`/community/questions/${q.id}`}
-            className="font-medium break-words underline-offset-4 hover:underline"
+            className="font-medium break-words underline underline-offset-4 hover:decoration-2"
           >
             {q.title}
           </Link>
@@ -210,7 +210,7 @@ function ArticleList({ filters }: { filters: Filters }) {
         <li key={a.id} className="bg-card space-y-2 rounded-lg border p-4 shadow-sm">
           <Link
             to={`/community/articles/${a.id}`}
-            className="font-semibold break-words underline-offset-4 hover:underline"
+            className="font-semibold break-words underline underline-offset-4 hover:decoration-2"
           >
             {a.title}
           </Link>
@@ -240,7 +240,7 @@ export function ArticlePage() {
     <article className="max-w-3xl space-y-4">
       <Link
         to="/community?tab=articles"
-        className="text-primary text-sm underline-offset-4 hover:underline"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
       >
         ← {t('community.title')}
       </Link>
@@ -299,7 +299,10 @@ export function QuestionPage() {
   const q = question.data
   return (
     <div className="max-w-3xl space-y-5">
-      <Link to="/community" className="text-primary text-sm underline-offset-4 hover:underline">
+      <Link
+        to="/community"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+      >
         ← {t('community.title')}
       </Link>
       <div className="bg-card space-y-2 rounded-lg border p-4 shadow-sm">
@@ -421,7 +424,10 @@ export function AskPage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <Link to="/community" className="text-primary text-sm underline-offset-4 hover:underline">
+      <Link
+        to="/community"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+      >
         ← {t('community.title')}
       </Link>
       <h1 className="text-2xl font-bold">{t('community.ask')}</h1>

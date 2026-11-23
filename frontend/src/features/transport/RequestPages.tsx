@@ -36,7 +36,10 @@ export function TransportRequestsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link to="/transport" className="text-primary text-sm underline-offset-4 hover:underline">
+        <Link
+          to="/transport"
+          className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+        >
           ← {t('transport.title')}
         </Link>
         <h1 className="mt-1 text-2xl font-bold">{t('transport.requests.title')}</h1>
@@ -149,7 +152,7 @@ export function TransportRequestPage() {
     <div className="max-w-3xl space-y-5">
       <Link
         to={`/transport/requests${provider ? '?role=provider' : ''}`}
-        className="text-primary text-sm underline-offset-4 hover:underline"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
       >
         ← {t('transport.requests.title')}
       </Link>
@@ -173,7 +176,7 @@ export function TransportRequestPage() {
               {' · '}
               <Link
                 to={`/market/orders/${data.order.id}`}
-                className="text-primary underline-offset-4 hover:underline"
+                className="text-primary underline underline-offset-4 hover:decoration-2"
               >
                 {t('market.orders.number', { id: data.order.id })} · {data.order.title}
               </Link>
@@ -457,7 +460,7 @@ function FinanceBox({ request }: { request: TransportRequestDetail }) {
           <div className="flex flex-wrap gap-2">
             <Link
               to={`/farms/${request.finance.farm_id}/finance`}
-              className="text-primary font-medium underline-offset-4 hover:underline"
+              className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
             >
               {t('market.orders.finance.open')}
             </Link>

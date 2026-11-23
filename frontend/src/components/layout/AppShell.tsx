@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils'
 
 import { BrandMark } from './BrandMark'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { RouteFocus } from './RouteFocus'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -76,14 +77,17 @@ export function AppShell() {
           {user && <FarmSwitcher />}
           <LanguageSwitcher />
           {!user && (
-            <Link to="/market" className="text-sm font-medium underline-offset-4 hover:underline">
+            <Link
+              to="/market"
+              className="text-sm font-medium underline underline-offset-4 hover:decoration-2"
+            >
               {t('nav.market')}
             </Link>
           )}
           {!user && (
             <Link
               to="/login"
-              className="text-primary text-sm font-medium underline-offset-4 hover:underline"
+              className="text-primary text-sm font-medium underline underline-offset-4 hover:decoration-2"
             >
               {t('nav.signIn')}
             </Link>
@@ -157,6 +161,7 @@ export function AppShell() {
       </header>
       <EmailVerificationBanner />
 
+      <RouteFocus />
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Suspense fallback={<LoadingState label={t('common.loading')} />}>
           <Outlet />

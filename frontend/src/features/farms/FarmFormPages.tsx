@@ -76,7 +76,7 @@ export function FarmLoadError({ notFound }: { notFound: boolean }) {
   return (
     <div className="space-y-4">
       <Alert variant="error">{notFound ? t('farms.notFound') : t('errors.loadFailed')}</Alert>
-      <Link to="/farms" className="text-primary underline-offset-4 hover:underline">
+      <Link to="/farms" className="text-primary underline underline-offset-4 hover:decoration-2">
         {t('farms.backToList')}
       </Link>
     </div>

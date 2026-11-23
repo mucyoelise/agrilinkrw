@@ -82,7 +82,7 @@ function OfferItem({ offer, inquiry }: { offer: Offer; inquiry: InquiryDetail })
     <li
       className={cn(
         'space-y-1 rounded-md border p-3 text-sm',
-        offer.status === 'pending' ? 'border-warning' : 'opacity-90',
+        offer.status === 'pending' && 'border-warning',
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -105,7 +105,7 @@ function OfferItem({ offer, inquiry }: { offer: Offer; inquiry: InquiryDetail })
       {offer.order && (
         <Link
           to={`/market/orders/${offer.order}`}
-          className="text-primary font-medium underline-offset-4 hover:underline"
+          className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
         >
           {t('market.offers.viewOrder', { id: offer.order })}
         </Link>

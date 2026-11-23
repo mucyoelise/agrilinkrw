@@ -74,6 +74,11 @@ describe('public catalog', () => {
       within(card).getByText(/2,000 kg available · Musanze, Northern Province/),
     ).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Sell on AgriLink' })).not.toBeInTheDocument()
+    // Heading outline (audit 2026-11-23): page h1 → result count h2 → listing titles h3.
+    expect(screen.getByRole('heading', { level: 2, name: '1 listing' })).toBeInTheDocument()
+    expect(
+      within(card).getByRole('heading', { level: 3, name: 'Irish potatoes (Kinigi)' }),
+    ).toBeInTheDocument()
 
     await user.type(screen.getByRole('searchbox', { name: 'Search the marketplace' }), 'potatoes')
     await user.click(screen.getByRole('button', { name: 'Search' }))

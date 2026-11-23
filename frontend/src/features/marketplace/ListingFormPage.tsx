@@ -53,7 +53,7 @@ export function ListingFormPage() {
         {t('market.selling.profileFirst.body')}{' '}
         <Link
           to="/market/selling"
-          className="text-primary font-medium underline-offset-4 hover:underline"
+          className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
         >
           {t('market.selling.createProfile')}
         </Link>
@@ -73,7 +73,7 @@ export function ListingFormPage() {
     <div className="max-w-3xl space-y-6">
       <Link
         to="/market/selling"
-        className="text-primary text-sm underline-offset-4 hover:underline"
+        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
       >
         ← {t('market.selling.title')}
       </Link>
@@ -180,7 +180,7 @@ function ListingForm({ profile, listing }: { profile: MyProfile; listing?: MyLis
               {' '}
               <Link
                 to={`/market/listings/${listing.id}`}
-                className="text-primary font-medium underline-offset-4 hover:underline"
+                className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
               >
                 {t('market.form.viewPublic')}
               </Link>

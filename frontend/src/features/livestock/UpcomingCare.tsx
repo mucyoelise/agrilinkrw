@@ -53,7 +53,7 @@ export function ReminderList({ items, compact }: { items: Reminder[]; compact?: 
               <p className="text-muted-foreground text-xs">
                 <Link
                   to={reminderPath(farm.id, item.target)}
-                  className="text-primary underline-offset-4 hover:underline"
+                  className="text-primary underline underline-offset-4 hover:decoration-2"
                 >
                   {item.target.label}
                 </Link>
