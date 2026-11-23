@@ -34,6 +34,13 @@ async function ensureCsrfToken(): Promise<string | undefined> {
   return token ? decodeURIComponent(token) : undefined
 }
 
+/**
+ * Give up on a request after this long, so a stalled mobile connection shows the network error
+ * (with "Try again") instead of a spinner that never ends. Uploads get longer.
+ */
+export const REQUEST_TIMEOUT_MS = 20_000
+export const UPLOAD_TIMEOUT_MS = 90_000
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = (init.method ?? 'GET').toUpperCase()
   const headers = new Headers(init.headers)
@@ -43,11 +50,13 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     if (csrf) headers.set('X-CSRFToken', csrf)
   }
 
+  const timeout = init.body instanceof FormData ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     method,
     headers,
     credentials: 'same-origin',
+    signal: init.signal ?? AbortSignal.timeout(timeout),
   })
 
   if (response.status === 204) return undefined as T

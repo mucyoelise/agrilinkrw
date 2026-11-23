@@ -1,6 +1,7 @@
 from unittest import mock
 
 import pytest
+from django.conf import settings
 from django.db import DatabaseError
 from django.urls import reverse
 from rest_framework.test import APIClient
@@ -44,8 +45,12 @@ def test_health_does_not_require_authentication_or_set_session(client: APIClient
 
 
 @pytest.mark.django_db
-def test_openapi_schema_is_served_and_lists_health(client: APIClient) -> None:
-    response = client.get(reverse("v1:schema"), HTTP_ACCEPT="application/vnd.oai.openapi+json")
+def test_openapi_schema_only_when_docs_are_public(client: APIClient) -> None:
+    """Served in development (or with DJANGO_API_DOCS_PUBLIC); 404 in production (S4)."""
+    response = client.get("/api/v1/schema/", HTTP_ACCEPT="application/vnd.oai.openapi+json")
+    if not settings.API_DOCS_PUBLIC:
+        assert response.status_code == 404
+        return
 
     assert response.status_code == 200
     schema = response.json()

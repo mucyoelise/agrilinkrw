@@ -145,7 +145,7 @@ DEFAULT_CURRENCY = "RWF"
 
 # --- Static files -------------------------------------------------------------------------
 STATIC_URL = "static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = Path(env("DJANGO_STATIC_ROOT", default=str(BASE_DIR / "staticfiles")))
 
 # --- Uploaded files (listing photos, Phase 4) ---------------------------------------------
 # Local disk in development; production storage is decided with deployment (Phase 7).
@@ -166,8 +166,14 @@ X_FRAME_OPTIONS = "DENY"
 # HTTPS hardening depends on the hosting/proxy setup (Phase 7); configurable, off by default.
 SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", default=False)
 SECURE_HSTS_SECONDS = int(env("DJANGO_SECURE_HSTS_SECONDS", default="0"))
+# Only once every subdomain is HTTPS-only (domain decision, docs/runbook.md).
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", default=False)
+SECURE_HSTS_PRELOAD = env_bool("DJANGO_SECURE_HSTS_PRELOAD", default=False)
 if env_bool("DJANGO_BEHIND_TLS_PROXY", default=False):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Serve /api/v1/schema/ and /api/v1/docs/ (development default; off in production).
+API_DOCS_PUBLIC = env_bool("DJANGO_API_DOCS_PUBLIC", default=DEBUG)
 
 # --- Django REST Framework ----------------------------------------------------------------
 REST_FRAMEWORK = {
@@ -187,6 +193,12 @@ REST_FRAMEWORK = {
     "DEFAULT_VERSIONING_CLASS": "rest_framework.versioning.NamespaceVersioning",
     "ALLOWED_VERSIONS": ["v1"],
     "DEFAULT_VERSION": "v1",
+    # How many trusted proxies sit in front of Django (Phase 7 security fix). DRF's default
+    # (None) identifies anonymous clients by the raw X-Forwarded-For header, which a client
+    # can set to anything, so changing it per request bypassed every anonymous rate limit,
+    # including login. 0 = use the connection address; 1 behind Caddy = the address Caddy
+    # appended (the last entry), which clients cannot forge.
+    "NUM_PROXIES": int(env("DJANGO_NUM_PROXIES", default="0")),
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
@@ -244,12 +256,39 @@ SPECTACULAR_SETTINGS = {
     },
 }
 
+# --- Cache (rate-limit counters) -----------------------------------------------------------
+# Local memory is per process: fine for development, but with several Gunicorn workers each
+# keeps its own counters. Production uses the database cache (shared, no extra service);
+# create its table with ``manage.py createcachetable`` (the container entrypoint does).
+if env("DJANGO_CACHE_BACKEND", default="locmem") == "database":
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "agrilink_cache",
+        }
+    }
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
 # --- Logging ------------------------------------------------------------------------------
+# One line per event to stdout (collected by Docker). Audit lines carry ids only, never
+# message text, emails or phone numbers.
+LOG_LEVEL = env("DJANGO_LOG_LEVEL", default="INFO").upper()
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
-    "root": {"handlers": ["console"], "level": "INFO"},
-    # Membership/role changes and farm lifecycle events (full audit table deferred, see DEC-16).
-    "loggers": {"agrilink.audit": {"handlers": ["console"], "level": "INFO", "propagate": False}},
+    "formatters": {
+        "line": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+    },
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "line"}},
+    "root": {"handlers": ["console"], "level": LOG_LEVEL},
+    "loggers": {
+        # Membership, finance, orders, transport and moderation events (DEC-16 and later).
+        "agrilink.audit": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        # Rejected hosts, CSRF failures and other security events.
+        "django.security": {"handlers": ["console"], "level": "INFO", "propagate": False},
+    },
 }
+
+# Django admin path; change it in production to reduce automated login attempts.
+ADMIN_URL = env("DJANGO_ADMIN_URL", default="admin/").strip("/") + "/"

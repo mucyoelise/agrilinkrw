@@ -3,7 +3,9 @@
 A unified web platform for crop farmers, livestock farmers, agricultural buyers, and suppliers in Rwanda. Expansion modules include transport/logistics and agricultural community/knowledge, with cooperatives and agricultural experts as future audiences.
 
 ## Status
-**Phase 6b (community knowledge) is implemented, pending review.** AgriLink experts (approved by admins) publish articles in English or Kinyarwanda. Anyone can read them and the questions and answers; signed-in users ask, answer and report posts. Moderators (staff) review reported posts, hide or restore them with a logged reason, and mark Kinyarwanda articles as language-reviewed. There's no AI and no automated advice.
+**Phase 7 (production readiness) is implemented, pending review.** Phase 7 adds a security review with fixes (including a rate-limit bypass), automated authorization and performance checks across every API route, Docker images and a single-server production setup (Caddy + Gunicorn + PostgreSQL), backup and restore scripts, CI for deployment files, an operations runbook and a privacy checklist for legal review. **Nothing is deployed**, and launch still needs the blocking items in `docs/production-readiness.md`.
+
+Phase 6b (community knowledge) is merged. AgriLink experts (approved by admins) publish articles in English or Kinyarwanda. Anyone can read them and the questions and answers; signed-in users ask, answer and report posts. Moderators (staff) review reported posts, hide or restore them with a logged reason, and mark Kinyarwanda articles as language-reviewed. There's no AI and no automated advice.
 
 Phase 6a (transport) is merged. Transport providers publish a profile (districts served, vehicles); farmers and buyers send them requests (pickup, drop-off, date, load, optionally for a marketplace order). The provider quotes, the requester accepts, and the provider records pickup and delivery. Each side can record a delivered job in farm finance. Statuses are what the provider records: there's no GPS or live tracking. Community and knowledge (6b) come next.
 
@@ -127,6 +129,8 @@ Backend (run from `backend/`, with PostgreSQL running):
 | Deployment checks | `DJANGO_DEBUG=false DJANGO_SECRET_KEY=<key> .venv/bin/python manage.py check --deploy` |
 | Missing migrations | `.venv/bin/python manage.py makemigrations --check --dry-run` |
 | Tests (PostgreSQL test DB) | `.venv/bin/pytest` |
+| OpenAPI schema | `DJANGO_API_DOCS_PUBLIC=true .venv/bin/python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yml` |
+| Build production images (from repo root) | `docker build -t agrilink-api backend` and `docker build -f deploy/web.Dockerfile -t agrilink-web .` |
 
 Frontend (run from `frontend/`):
 | Purpose | Command |
@@ -145,6 +149,11 @@ Frontend (run from `frontend/`):
 - Inquiry notification emails print in the runserver terminal, like account emails.
 - **Offers and orders** (Phase 5): open an inquiry and use **Make an offer**. Accepted offers appear under **Orders**, with the next step for each side. A listing's stock history is on its edit page (**Selling → listing**), where sellers record restocks and adjustments.
 - **Stock check:** `cd backend && .venv/bin/python manage.py reconcile_listing_stock` compares each listing's quantity with its stock ledger. It only reads data, and exits with code 1 if anything differs.
+
+### Production deployment (not done yet)
+- Read `docs/production-readiness.md` (launch checklist), then `docs/runbook.md` (install, update, backups, restore, incidents).
+- Files: `backend/Dockerfile`, `deploy/web.Dockerfile`, `deploy/Caddyfile`, `deploy/docker-compose.prod.yml`, `deploy/.env.production.example`, `deploy/backup.sh`, `deploy/restore.sh`.
+- `DJANGO_DEBUG=false ... manage.py check --deploy` lists unsafe production settings (`agrilink.W001`–`W005` plus Django's own checks).
 
 ### Transport
 - Browse providers at http://localhost:5173/transport (no account needed). To offer transport, confirm your email and open **Transport → Offer transport**. Requests and jobs are under **Transport → Transport requests**.
