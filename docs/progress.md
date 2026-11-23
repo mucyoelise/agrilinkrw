@@ -680,7 +680,7 @@ For each phase add: date, Git commit, work completed, migrations, tests executed
 **Not done / needs people**
 - **Manual screen-reader testing:** NVDA, TalkBack, VoiceOver; script in production-readiness §3.1.
 - **Real phones on slow 3G.**
-- **Debian `zlib1g` fix:** verify in a CI-built image.
+- ~~**Debian `zlib1g` fix:** verify in a CI-built image.~~ Done: PR #11's CI image build upgraded `zlib1g` to `+deb13u1` (and 6 other packages, incl. OpenSSL).
 - **Gunicorn upgrade:** review 23 → 27.
 
 **Remaining launch blockers:** B1 legal review, B2 privacy notice and account deletion, B3 server/hosting, B4 email provider, B5 Kinyarwanda, B6 off-site backups, B7 staff 2FA decision, B9 locations dataset. B8 is done for the app's dependencies, with the image follow-ups above.

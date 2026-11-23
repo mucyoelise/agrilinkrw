@@ -17,7 +17,7 @@ Legend: ✅ done and verified · ☐ to do · ⚠ blocked on a decision outside 
 | B5 | Kinyarwanda UI translations by native speakers (only scaffolding exists, question 2), or a decision to launch in English first | ⚠ |
 | B6 | Off-site backup location (encrypted) and a first restore test on the real server | ☐ |
 | B7 | Staff accounts: strong unique passwords; decide on two-factor authentication for the admin | ☐ |
-| B8 | Dependency vulnerability scan | ✅ App dependencies clean (pip-audit, npm audit, 2026-11-23); images fixed from 6 CRITICAL to none (`docs/security-review.md`). ☐ Remaining: Gunicorn 23 → 27 review; confirm the Debian `zlib1g` fix in a CI-built image; monthly rebuild and rescan |
+| B8 | Dependency vulnerability scan | ✅ App dependencies clean (pip-audit, npm audit, 2026-11-23); images fixed from 6 CRITICAL to none (`docs/security-review.md`). `zlib1g` fix confirmed in CI's image build. ☐ Remaining: Gunicorn 23 → 27 review; monthly rebuild and rescan |
 | B9 | Rwanda sector/cell/village dataset from an authoritative source (DEC-14, question 9) | ⚠ |
 
 ### Done in Phase 7
