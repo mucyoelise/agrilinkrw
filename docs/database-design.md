@@ -108,6 +108,13 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 - §5's `Order`/`OrderItem` is a single-item `Order` (one listing per order) because every order comes from one inquiry about one listing. Multi-item carts are not planned.
 - Migrations: `marketplace.0002`, `farms.0006`, `commerce.0001`, `commerce.0002` (opening movement for existing listings).
 
+## 7g. Implemented in Phase 6a (transport)
+- New app `transport`: `TransportProvider` (1:1 user; business name unique case-insensitively; base district; M2M service districts; `vehicle_types` as a PostgreSQL array, non-empty; optional max load; accepting switch; review status/at/by; suspended_at), `TransportRequest` (requester, provider, optional `commerce.Order`, pickup/drop-off districts and private details, preferred date, load and weight, status, quote and note, timestamps for each step, close reason/by, one-to-one `requester_transaction`/`provider_transaction`) and `TransportEvent` (append-only audit).
+- Constraints: positive quote and weight; quoted and later states need a quote; delivered needs all step dates; declined/cancelled only before pickup; finance links only when delivered; valid enums. PROTECT towards users, providers, orders and Finance.
+- `farms.TransactionSource` gained `transport`. There's no location or GPS column anywhere (task 06 §2).
+- §6's `TransportProvider`/`TransportRequest` match; `Vehicle` is a list of types on the provider (no per-vehicle register), and `TransportStatusUpdate` is `TransportEvent`.
+- Migrations: `farms.0007`, `transport.0001`, checked forward → back → forward on a scratch database.
+
 ## 8. Rules before migrations
 - Document entity ownership and permission matrix before implementing endpoints.
 - Use DB constraints for unique identifiers, nonnegative quantities where appropriate, valid status transitions, and referential integrity.

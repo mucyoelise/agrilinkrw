@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "apps.livestock",
     "apps.marketplace",
     "apps.commerce",
+    "apps.transport",
 ]
 
 MIDDLEWARE = [
@@ -208,8 +209,8 @@ SPECTACULAR_SETTINGS = {
         "Agriculture & Livestock Management System for Rwanda. "
         "Phases 1-4: accounts, farms and memberships, plots, activities and RWF finance, "
         "crop and livestock records with care reminders, the marketplace (listings, "
-        "seller profiles, private inquiries) and, from Phase 5, offers, orders and listing "
-        "stock. No payments are processed."
+        "seller profiles, private inquiries), offers, orders and listing stock (Phase 5), "
+        "and transport providers and requests (Phase 6a). No payments or GPS tracking."
     ),
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -226,6 +227,9 @@ SPECTACULAR_SETTINGS = {
         "OrderStatusEnum": "apps.commerce.models.OrderStatus",
         "OrderEventTypeEnum": "apps.commerce.models.OrderEventType",
         "StockKindEnum": "apps.commerce.models.StockKind",
+        "RequestStatusEnum": "apps.transport.models.RequestStatus",
+        "VehicleTypeEnum": "apps.transport.models.VehicleType",
+        "TransportEventTypeEnum": "apps.transport.models.TransportEventType",
     },
 }
 

@@ -77,7 +77,8 @@
     "signOut": "Sign out",
     "market": "Marketplace",
     "inquiries": "Inquiries",
-    "orders": "Orders"
+    "orders": "Orders",
+    "transport": "Transport"
   },
   "fields": {
     "email": "Email address",
@@ -500,13 +501,14 @@
       "noCycle": "Not for a specific planting cycle"
     },
     "linked": {
-      "locked": "This entry was added automatically from a crop input, a livestock purchase or sale, an animal care record or a marketplace order. Change or remove it there instead.",
+      "locked": "This entry was added automatically from a crop input, a livestock purchase or sale, an animal care record, a marketplace order or a transport job. Change or remove it there instead.",
       "open": "Open {{label}}"
     },
     "sources": {
       "crop_input": "From a crop input",
       "livestock": "From livestock",
-      "marketplace": "From a marketplace order"
+      "marketplace": "From a marketplace order",
+      "transport": "From a transport job"
     }
   },
   "dashboard": {
@@ -1349,5 +1351,166 @@
     "adjustment": "Adjustment",
     "order_reserved": "Reserved by order",
     "order_released": "Released (order cancelled)"
+  },
+  "vehicleTypes": {
+    "motorbike": "Motorbike",
+    "car": "Car or pickup",
+    "small_truck": "Small truck (up to 3.5 t)",
+    "large_truck": "Large truck",
+    "refrigerated": "Refrigerated vehicle",
+    "livestock": "Livestock carrier"
+  },
+  "transportStatuses": {
+    "requested": "Waiting for a quote",
+    "quoted": "Quote received",
+    "scheduled": "Scheduled",
+    "picked_up": "Picked up",
+    "delivered": "Delivered",
+    "declined": "Declined",
+    "cancelled": "Cancelled"
+  },
+  "transportEvents": {
+    "requested": "Request sent",
+    "quoted": "Quote sent",
+    "accepted": "Quote accepted",
+    "picked_up": "Marked as picked up",
+    "delivered": "Marked as delivered",
+    "declined": "Declined",
+    "cancelled": "Cancelled",
+    "finance_posted": "Recorded in farm finance",
+    "finance_removed": "Removed from farm finance"
+  },
+  "transportEventBy": {
+    "me": "You",
+    "requester": "Requester",
+    "provider": "Provider"
+  },
+  "transport": {
+    "title": "Transport",
+    "description": "Find people who move produce, inputs and animals between districts, and send them a request.",
+    "offer": "Offer transport",
+    "noTracking": "Statuses (scheduled, picked up, delivered) are what the provider records. AgriLink has no GPS or live vehicle tracking, and doesn't handle payments.",
+    "notAccepting": "Not taking requests",
+    "notAcceptingLong": "This provider is not taking new requests at the moment.",
+    "servesCount_one": "Serves {{count}} district",
+    "servesCount_other": "Serves {{count}} districts",
+    "basedIn": "based in {{district}}",
+    "providerNotFound": "This transport provider was not found.",
+    "filters": {
+      "anywhere": "Anywhere",
+      "serves": "Serves district",
+      "anyDistrict": "Any district",
+      "vehicle": "Vehicle",
+      "anyVehicle": "Any vehicle"
+    },
+    "empty": {
+      "title": "No transport providers found",
+      "body": "Try another district or vehicle type."
+    },
+    "profile": {
+      "title": "My transport profile",
+      "description": "Your public profile lists your business name, districts and vehicles. Your phone, email and name are never shown.",
+      "name": "Business name",
+      "about": "About your service",
+      "aboutHint": "Hours, typical routes, what you carry.",
+      "baseDistrict": "Based in",
+      "serviceDistricts": "Districts you serve",
+      "serviceHint": "Requests can be sent if the pickup or drop-off is in one of these.",
+      "serviceRequired": "Choose at least one district.",
+      "vehicles": "Vehicles",
+      "vehicleRequired": "Choose at least one vehicle.",
+      "maxLoad": "Maximum load (kg)",
+      "accepting": "Taking new requests",
+      "create": "Create transport profile",
+      "saved": "Saved.",
+      "notReviewed": "Not reviewed by AgriLink yet.",
+      "viewPublic": "View public page",
+      "suspended": "This profile is suspended and hidden. Contact AgriLink support.",
+      "confirmEmail": "Confirm your email address before offering transport."
+    },
+    "request": {
+      "title": "Request transport",
+      "signIn": "Sign in to send a transport request.",
+      "own": "This is your own transport profile.",
+      "confirmEmail": "Confirm your email address before sending requests.",
+      "servedHint": "The pickup or the drop-off must be in a district this provider serves.",
+      "pickup": "Pickup",
+      "dropoff": "Drop-off",
+      "pickupDetails": "Pickup details",
+      "dropoffDetails": "Drop-off details",
+      "detailsHint": "Only this provider sees the details. Don't put payment information here.",
+      "date": "Preferred date",
+      "dateInPast": "Choose today or a later date.",
+      "weight": "Approximate weight (kg)",
+      "load": "What needs to be moved",
+      "order": "For marketplace order",
+      "orderHint": "Only you see this link; the provider doesn't see the order.",
+      "noOrder": "Not for an order",
+      "send": "Send request"
+    },
+    "requests": {
+      "title": "Transport requests",
+      "mine": "My requests",
+      "jobs": "Jobs for me",
+      "route": "{{from}} → {{to}}",
+      "number": "Request #{{id}}",
+      "from": "From {{name}}",
+      "with": "With {{name}}",
+      "quote": "Quote",
+      "noQuote": "No quote yet.",
+      "notFound": "This transport request was not found.",
+      "empty": {
+        "requester": {
+          "title": "No transport requests yet",
+          "body": "Find a provider under Transport and send a request."
+        },
+        "provider": {
+          "title": "No jobs yet",
+          "body": "Requests from farmers and buyers appear here once you have a transport profile."
+        }
+      }
+    },
+    "next": {
+      "requester": {
+        "requested": "Waiting for the provider's quote.",
+        "quoted": "The provider sent a quote. Accept it to schedule the job, or cancel.",
+        "scheduled": "Scheduled. The provider records pickup and delivery.",
+        "picked_up": "The provider recorded the pickup.",
+        "delivered": "The provider recorded the delivery."
+      },
+      "provider": {
+        "requested": "Send a quote or decline this request.",
+        "quoted": "Waiting for the requester to accept your quote. You can still change it.",
+        "scheduled": "Scheduled. Record the pickup when you have the load.",
+        "picked_up": "Record the delivery when the load arrives.",
+        "delivered": "Delivered."
+      },
+      "declined": "Declined: {{reason}}",
+      "cancelled": "Cancelled: {{reason}}"
+    },
+    "actions": {
+      "quote": "Send a quote",
+      "requote": "Change the quote",
+      "price": "Price for the job (RWF)",
+      "quoteNote": "Quote note",
+      "quoteNoteHint": "For example the pickup time or what's included.",
+      "sendQuote": "Send quote",
+      "accept": "Accept quote",
+      "acceptConfirm": "Accept the quote of {{price}}? The job will be scheduled.",
+      "pickup": "Mark as picked up",
+      "pickupConfirm": "Record that you picked up the load?",
+      "deliver": "Mark as delivered",
+      "deliverConfirm": "Record that the load was delivered?",
+      "decline": "Decline request",
+      "cancel": "Cancel request",
+      "cancelSubmit": "Cancel the request",
+      "keep": "Keep the request",
+      "reason": "Reason",
+      "reasonHint": "The other side sees this reason."
+    },
+    "finance": {
+      "expense": "Record this transport as an expense in one of your farms.",
+      "income": "Record this job as service income in one of your farms."
+    }
   }
 }
