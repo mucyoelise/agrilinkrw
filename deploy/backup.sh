@@ -1,5 +1,5 @@
 #!/bin/sh
-# shellcheck disable=SC2086  # $COMPOSE is a whole command line, split into words on purpose
+# shellcheck disable=SC2086,SC2016  # $COMPOSE is split into words on purpose; single-quoted $POSTGRES_* expand inside the db container
 # Nightly AgriLink backup: PostgreSQL dump + uploaded photos, kept for BACKUP_KEEP_DAYS days.
 # Run on the server from the repository root, e.g. from root's crontab (docs/runbook.md):
 #   30 2 * * * cd /opt/agrilinkrw && deploy/backup.sh >> /var/log/agrilink-backup.log 2>&1

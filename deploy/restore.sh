@@ -1,5 +1,5 @@
 #!/bin/sh
-# shellcheck disable=SC2086  # $COMPOSE is a whole command line, split into words on purpose
+# shellcheck disable=SC2086,SC2016  # $COMPOSE is split into words on purpose; single-quoted $POSTGRES_* expand inside the db container
 # Restore an AgriLink backup made by deploy/backup.sh. This REPLACES the current database
 # content and uploaded photos. Read docs/runbook.md ("Restore") and take a fresh backup first.
 #   deploy/restore.sh /var/backups/agrilink/20261123T023000Z
