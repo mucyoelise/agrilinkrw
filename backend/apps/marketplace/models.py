@@ -175,8 +175,10 @@ class Listing(models.Model):
             models.Index(fields=["district", "status"], name="marketplace_listing_district"),
         ]
         constraints = [
+            # Available quantity; 0 means sold out. Changed only through the stock ledger
+            # (apps.commerce.stock, DEC-41).
             models.CheckConstraint(
-                condition=Q(quantity__gt=0), name="marketplace_listing_quantity_positive"
+                condition=Q(quantity__gte=0), name="marketplace_listing_quantity_not_negative"
             ),
             models.CheckConstraint(
                 condition=Q(price_rwf__gt=0), name="marketplace_listing_price_positive"

@@ -12,7 +12,8 @@ from apps.livestock import services
 from apps.livestock.models import AnimalBatch, LivestockMovement, Species
 
 
-@pytest.mark.django_db(transaction=True)
+# serialized_rollback restores seeded data (districts, species) flushed by other transaction tests.
+@pytest.mark.django_db(transaction=True, serialized_rollback=True)
 def test_concurrent_deaths_cannot_overdraw_a_batch(make_user, make_farm) -> None:
     owner = make_user()
     farm = make_farm(owner, farm_type="livestock")

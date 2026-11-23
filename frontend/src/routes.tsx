@@ -72,6 +72,8 @@ const ListingFormPage = lazyPage(
 )
 const InquiriesPage = lazyPage(() => import('@/features/marketplace/InquiryPages'), 'InquiriesPage')
 const InquiryPage = lazyPage(() => import('@/features/marketplace/InquiryPages'), 'InquiryPage')
+const OrdersPage = lazyPage(() => import('@/features/marketplace/OrderPages'), 'OrdersPage')
+const OrderPage = lazyPage(() => import('@/features/marketplace/OrderPages'), 'OrderPage')
 
 const guest = (element: ReactNode, redirectTo?: string) => (
   <GuestOnly redirectTo={redirectTo}>{element}</GuestOnly>
@@ -101,6 +103,8 @@ export const routes: RouteObject[] = [
       { path: 'market/selling/listings/:listingId', element: auth(<ListingFormPage />) },
       { path: 'market/inquiries', element: auth(<InquiriesPage />) },
       { path: 'market/inquiries/:inquiryId', element: auth(<InquiryPage />) },
+      { path: 'market/orders', element: auth(<OrdersPage />) },
+      { path: 'market/orders/:orderId', element: auth(<OrderPage />) },
       { path: 'farms', element: auth(<FarmsPage />) },
       { path: 'farms/new', element: auth(<CreateFarmPage />) },
       {

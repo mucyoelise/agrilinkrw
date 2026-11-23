@@ -58,11 +58,11 @@ def editable_farm_ids(user) -> list[int]:
 
 
 # --- Notifications ----------------------------------------------------------------------------
-def _notify(user, subject: str, line: str) -> None:
-    """Short email without message content; the conversation stays in the app (DEC-37)."""
+def notify(user, subject: str, line: str, path: str = "/market/inquiries") -> None:
+    """Short email without message text or terms; the details stay in the app (DEC-37)."""
     body = (
         f"{line}\n\nOpen AgriLink Rwanda to read and reply: "
-        f"{settings.FRONTEND_URL.rstrip('/')}/market/inquiries\n"
+        f"{settings.FRONTEND_URL.rstrip('/')}{path}\n"
     )
     try:
         send_mail(f"{subject} — AgriLink Rwanda", body, settings.DEFAULT_FROM_EMAIL, [user.email])
@@ -100,7 +100,7 @@ def start_inquiry(listing: Listing, buyer, body: str, quantity) -> Inquiry:
     InquiryMessage.objects.create(inquiry=inquiry, sender=buyer, body=body)
     audit.info("inquiry.created inquiry=%s listing=%s buyer=%s", inquiry.pk, listing.pk, buyer.pk)
     transaction.on_commit(
-        lambda: _notify(
+        lambda: notify(
             listing.seller.user,
             "New inquiry",
             f"A buyer sent an inquiry about your listing “{listing.title}”.",
@@ -132,13 +132,22 @@ def add_message(inquiry: Inquiry, user, body: str) -> InquiryMessage:
     recipient = inquiry.seller.user if role == "buyer" else inquiry.buyer
     title = inquiry.listing.title
     transaction.on_commit(
-        lambda: _notify(recipient, "New reply", f"There is a new message about “{title}”.")
+        lambda: notify(recipient, "New reply", f"There is a new message about “{title}”.")
     )
     return message
 
 
+@transaction.atomic
 def close_inquiry(inquiry: Inquiry, user) -> Inquiry:
+    from apps.commerce.services import withdraw_pending_on_close  # commerce builds on this app
+
+    inquiry = (
+        Inquiry.objects.select_for_update()
+        .select_related("listing", "seller", "buyer")
+        .get(pk=inquiry.pk)
+    )
     if inquiry.status != InquiryStatus.CLOSED:
+        withdraw_pending_on_close(inquiry, user)
         inquiry.status = InquiryStatus.CLOSED
         inquiry.closed_at = timezone.now()
         inquiry.closed_by = user

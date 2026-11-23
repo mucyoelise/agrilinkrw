@@ -209,7 +209,8 @@ def source_ref(listing) -> dict | None:
 
 
 class MyListingSerializer(serializers.ModelSerializer):
-    quantity = serializers.DecimalField(max_digits=12, decimal_places=3, min_value=Decimal("0.001"))
+    # Available quantity (0 = sold out). New listings need more than 0 (checked in the view).
+    quantity = serializers.DecimalField(max_digits=12, decimal_places=3, min_value=Decimal("0"))
     price_rwf = serializers.DecimalField(max_digits=14, decimal_places=2, min_value=Decimal("1"))
     district = District
     location = serializers.SerializerMethodField()
@@ -367,9 +368,20 @@ class InquiryMessageSerializer(serializers.ModelSerializer):
 
 class InquiryDetailSerializer(InquirySerializer):
     messages = serializers.SerializerMethodField()
+    offers = serializers.SerializerMethodField()
+    available_quantity = serializers.SerializerMethodField()
 
     class Meta(InquirySerializer.Meta):
-        fields = [*InquirySerializer.Meta.fields, "messages"]
+        fields = [*InquirySerializer.Meta.fields, "available_quantity", "messages", "offers"]
+
+    def get_available_quantity(self, inquiry) -> str:
+        return f"{inquiry.listing.quantity:.3f}"
+
+    def get_offers(self, inquiry) -> list[dict]:
+        from apps.commerce.serializers import OfferSerializer  # commerce builds on this app
+
+        offers = inquiry.offers.select_related("inquiry__seller", "order")
+        return OfferSerializer(offers, many=True, context=self.context).data
 
     def get_messages(self, inquiry) -> list[dict]:
         context = {**self.context, "inquiry": inquiry}

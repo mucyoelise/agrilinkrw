@@ -299,6 +299,7 @@ class TransactionSource(models.TextChoices):
     MANUAL = "manual", "Entered in Finance"
     CROP_INPUT = "crop_input", "Crop input"
     LIVESTOCK = "livestock", "Livestock purchase, sale or care"
+    MARKETPLACE = "marketplace", "Marketplace order"
 
 
 class FinancialTransactionQuerySet(models.QuerySet):

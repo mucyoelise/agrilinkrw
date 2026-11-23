@@ -3,7 +3,9 @@
 A unified web platform for crop farmers, livestock farmers, agricultural buyers, and suppliers in Rwanda. Expansion modules include transport/logistics and agricultural community/knowledge, with cooperatives and agricultural experts as future audiences.
 
 ## Status
-**Phase 4 (marketplace) is implemented, pending review; it completes the MVP.** Anyone can browse and search listings of farm produce, livestock and agricultural inputs by category, region and price. Farmers and suppliers with a confirmed email open a shop and publish listings with photos (location data is removed from photos). Buyers contact sellers through private inquiries. There are no orders, payments or deliveries: buyers and sellers settle offline.
+**Phase 5 (offers, orders and listing stock) is implemented, pending review.** In an inquiry, the buyer or the seller proposes a quantity and price; the other side accepts, declines or counters. Accepting creates an order and reserves the quantity from the listing's stock. The seller marks the order handed over (and, if they want, "paid offline"), the buyer confirms receipt, and either side can cancel before hand-over, which releases the stock. Once an order is completed, each side can record it as income or expense in one of their farms. AgriLink still processes no payments and arranges no delivery.
+
+Phase 4 (marketplace) is merged and completes the MVP. Anyone can browse and search listings of farm produce, livestock and agricultural inputs by category, region and price. Farmers and suppliers with a confirmed email open a shop and publish listings with photos (location data is removed from photos). Buyers contact sellers through private inquiries.
 
 Phase 3c (animal care and reminders) is merged and completes Phase 3. Each animal or batch has health records (including vaccinations with a next-due date), feeding (with costs added to Finance), production (milk, eggs…) and, for females, breeding with an expected birth date. Upcoming vaccinations and births appear as reminders on the Livestock page and on the dashboard calendar.
 
@@ -137,6 +139,8 @@ Frontend (run from `frontend/`):
 - Listing photos are stored in `backend/media/` in development (git-ignored) and served by Django only while `DJANGO_DEBUG=true`. The Vite dev server proxies `/media` like `/api`. `DJANGO_MEDIA_ROOT` changes the folder.
 - **"Reviewed by AgriLink" badge:** an admin selects shops in Django admin (**Marketplace → Seller profiles**) and runs "Mark as reviewed by AgriLink". The same page can suspend a shop, which hides its listings. Inquiries are private and deliberately not shown in the admin.
 - Inquiry notification emails print in the runserver terminal, like account emails.
+- **Offers and orders** (Phase 5): open an inquiry and use **Make an offer**. Accepted offers appear under **Orders**, with the next step for each side. A listing's stock history is on its edit page (**Selling → listing**), where sellers record restocks and adjustments.
+- **Stock check:** `cd backend && .venv/bin/python manage.py reconcile_listing_stock` compares each listing's quantity with its stock ledger. It only reads data, and exits with code 1 if anything differs.
 
 ### Using the farm workspace
 Open a farm from **My farms** (or the farm switcher). The sections are Overview, Plots, Crops (crop and mixed farms), Livestock (livestock and mixed farms), Activities, Finance (owners and managers only) and Farm & team (profile, members, archive). Workers can record activities and tick off tasks but cannot see finances (`docs/permissions.md`).

@@ -193,6 +193,16 @@ class TransactionSerializer(serializers.ModelSerializer):
                 record = getattr(txn, related, None)
                 if record is not None:
                     return target_ref(record)
+        if txn.source == TransactionSource.MARKETPLACE:
+            # Only the active link is kept on the order; a removed (voided) entry has none.
+            for related in ("sale_order", "purchase_order"):
+                order = getattr(txn, related, None)
+                if order is not None:
+                    return {
+                        "kind": "marketplace_order",
+                        "id": order.pk,
+                        "label": f"order #{order.pk}",
+                    }
         return None
 
     def validate_description(self, value: str) -> str:

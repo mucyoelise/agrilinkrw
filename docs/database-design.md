@@ -101,6 +101,13 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 - §5's `SupplierProfile` is the `seller_type` of `SellerProfile` (one shop per user, as recommended in §7). `ListingImage` is `ListingPhoto`. `Order`/`OrderItem` stay out of scope (Phase 5).
 - Migration: `marketplace.0001_initial`, checked forward → backward → forward on a scratch database.
 
+## 7f. Implemented in Phase 5 (offers, orders, stock)
+- New app `commerce`: `Offer` (inquiry, proposer, quantity, `unit_price_rwf`, note, status pending/accepted/declined/countered/withdrawn, responded at/by; one pending per inquiry), `Order` (one-to-one offer; inquiry, listing, buyer, seller; snapshot of title/category/unit/quantity/unit price/total/terms; status confirmed/fulfilled/completed/cancelled with timestamps; `paid_offline_at`; one-to-one `seller_transaction` and `buyer_transaction` to Finance), `OrderEvent` (append-only audit trail) and `StockMovement` (listing ledger with `quantity_change`, `balance_after`, optional order).
+- Constraints: positive amounts; valid enums; offer responded ⇔ not pending; fulfilled/completed/cancelled states need their timestamps; cancelled ⇒ never fulfilled; finance links only on completed orders; stock balance ≥ 0, sign by kind, order link only on order kinds, one reservation and one release per order. Orders, offers and movements use PROTECT towards listings, inquiries, users and Finance.
+- `marketplace.Listing.quantity` is now "available" (≥ 0 instead of > 0) and is kept equal to the ledger sum. `farms.TransactionSource` gained `marketplace`.
+- §5's `Order`/`OrderItem` is a single-item `Order` (one listing per order) because every order comes from one inquiry about one listing. Multi-item carts are not planned.
+- Migrations: `marketplace.0002`, `farms.0006`, `commerce.0001`, `commerce.0002` (opening movement for existing listings).
+
 ## 8. Rules before migrations
 - Document entity ownership and permission matrix before implementing endpoints.
 - Use DB constraints for unique identifiers, nonnegative quantities where appropriate, valid status transitions, and referential integrity.

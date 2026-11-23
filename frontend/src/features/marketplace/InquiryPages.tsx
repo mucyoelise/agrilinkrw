@@ -24,6 +24,7 @@ import {
   useSendMessage,
   type InquiryStatus,
 } from './api'
+import { OfferPanel } from './OfferPanel'
 import { Price } from './parts'
 
 const STATUS_VARIANT: Record<InquiryStatus, 'warning' | 'success' | 'outline'> = {
@@ -188,6 +189,8 @@ export function InquiryPage() {
             ` · ${t('market.inquiries.wants', { amount: unitAmount(data.quantity_wanted, data.listing.unit, t, i18n.language) })}`}
         </p>
       </div>
+
+      <OfferPanel inquiry={data} />
 
       <ol className="space-y-3" aria-label={t('market.inquiries.messages')}>
         {data.messages.map((m) => (

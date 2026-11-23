@@ -262,8 +262,8 @@ class TransactionListView(FinanceView):
 
 
 LINKED_ENTRY = (
-    "This entry was recorded from a crop input or a livestock movement. Change or remove it "
-    "there instead."
+    "This entry was recorded from a crop input, a livestock record or a marketplace order. "
+    "Change or remove it there instead."
 )
 
 

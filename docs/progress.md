@@ -414,3 +414,61 @@ For each phase add: date, Git commit, work completed, migrations, tests executed
 - **Local dev data:** the E2E and UI runs left a shop "E2E Fresh Farm …" with test listings (including "Hass avocados …") and photos in `backend/media/`, plus a test inquiry conversation.
 
 **Next phase:** `tasks/phase-05-commerce.md` (quotations, orders, stock), after review and merge of Phase 4, and after the open questions above (moderation, verification procedure, personal-data policy) are discussed with stakeholders.
+
+### Phase 5 — Offers, orders and listing stock (2026-11-23)
+**Git state:** branch `phase-5-commerce` from the updated `main` (Phase 4 PR #6 merged). Not committed, pushed or merged yet; waiting for review.
+
+**Decisions applied (product owner's choices, 2026-11-23, asked before any migration as the task file requires):**
+- Negotiation is offer → accept, from either side (DEC-39).
+- Order states: confirmed → fulfilled → completed, or cancelled; plus a "paid offline" flag the seller sets (DEC-40).
+- Each listing has a stock ledger: accepting an offer reserves stock and cancelling releases it (DEC-41).
+- Finance posting is opt-in: each side picks one of their own farms (DEC-42). This gives a working answer to question 6.
+
+**Work completed (backend)**
+- New app `apps/commerce` with the models `Offer`, `Order`, `OrderEvent` and `StockMovement`. Each has DB constraints for its valid states, and the ledger can't go below zero and reserves/releases at most once per order. Admin views are read-only.
+- **Locking and idempotency:** every change locks its rows (`select_for_update`). Repeating a change that already happened returns 200 and creates nothing. A change the state doesn't allow returns 409, and the wrong side gets 403. Non-participants get 404 on every endpoint.
+- **Stock:** new listings get an opening movement; editing the quantity records an adjustment; sellers can add restocks and adjustments. `Listing.quantity` now means "available" (≥ 0; "Sold out" at 0). The `reconcile_listing_stock` command reports mismatches. Data migration `commerce.0002` gives existing listings an opening movement.
+- **Finance:** completed orders post on request as linked entries with `source = marketplace`, with categories mapped from the listing category. Entries can't be edited in Finance, link back to the order, and can be removed (voided) and re-posted to another farm. Each side sees only its own entry.
+- **Notifications:** offers and acceptances count as inquiry activity (unread). `/marketplace/notifications/` adds `orders` counts. Emails go out for new, accepted and declined offers and for order hand-over, completion and cancellation; like Phase 4 emails, they contain no prices or terms.
+- **Other changes:** a new `orders` rate limit of 60/hour; closing an inquiry withdraws its pending offer.
+- **Concurrency fix:** the listing PATCH now locks the listing, so saving other fields can't overwrite a reservation made at the same moment.
+- **Test infrastructure:** the existing livestock concurrency test now uses `serialized_rollback`, because the new transaction tests flush seeded data before it runs.
+
+**Work completed (frontend)**
+- **Conversation page:** an Offers panel showing the history with statuses, accept (with a confirm showing the total), decline and withdraw. The offer and counter-offer form checks the available stock, shows a live total, and has an optional terms field.
+- **Orders** (`/market/orders`, `/market/orders/:id`):
+  - Buying/Selling tabs with "needs your action" markers, and a nav link with a badge.
+  - The detail page shows the agreed terms, the next step for this side, and the actions the API allows. Cancelling requires a reason. Paid-offline can be set or removed, and the history is listed.
+  - A "Farm finance" section offers only farms where the user is owner or manager.
+- **Listing edit page:** a Stock panel with the ledger (links to orders) and a restock/adjustment form.
+- **Two stale-value bugs fixed in the listing form:**
+  - It sent `quantity` on every save, so a title-only change would have undone a reservation. It now sends `quantity` only when the seller changes it.
+  - It kept the old quantity after a restock. It now reloads when the stock changes.
+- **Finance page:** marketplace entries say "From a marketplace order" and link to the order. Texts that said inquiries record no sales were updated.
+
+**Checks executed (actual results, 2026-11-23)**
+| Check | Result |
+|---|---|
+| `ruff format --check .` / `ruff check .` | 116 files formatted / All checks passed |
+| `manage.py check`, `makemigrations --check`, OpenAPI `--validate --fail-on-warn` | No issues / No changes / Valid |
+| `manage.py check --deploy` (DEBUG off) | Same 2 HTTPS warnings as before (W004, W008) |
+| Migrations on a scratch database | A listing created before Phase 5 got its opening movement. Forward → back to before Phase 5 → forward: OK, and reconcile reports no mismatch. Scratch database dropped |
+| `pytest` (PostgreSQL, DEBUG on and off) | **343 passed** (18 new: 14 API, 4 threaded concurrency). Covers: opening and adjustment movements; restock/adjustment rules and no going negative; reconcile detecting a mismatch; offer, counter and accept with one order and correct totals; repeated accept; email without terms; offer rules (stock, values, sides, 404 for strangers); closing an inquiry withdraws its offer; low stock or a closed listing blocks accepting; order lifecycle, privacy and wrong-side/wrong-order 403/409; cancel releases stock exactly once and is refused while paid; listings with orders can't be deleted; finance (not before completion, 404/403 farm rules, idempotent, other farm 409, buyer expense category, origin link, locked in Finance, remove and re-post); input purchase → "fertilizer" expense. Concurrency: 2 accepts for 60 + 60 of 100 kg → one succeeds; 3 parallel accepts → one order; 3 parallel cancels → one release; 3 parallel finance posts → one entry |
+| `npm run check` | All pass; **109 tests** (8 new); build OK (largest chunk 317 kB) |
+| End-to-end HTTP script against `runserver` + real PostgreSQL (sessions, CSRF) | **27/27 passed** after one fix. Flow: publish 100 kg; inquiry; buyer offers, seller counters; anonymous and self-accept refused; **3 parallel accepts → one order**, stock 30 kg; an offer above stock is refused; the seller sees "Buyer F."; wrong-side and wrong-order actions are refused; paid → handed over → no cancel → completed; posting to someone else's farm → 404; **3 parallel finance posts → one income entry** of 27,300 RWF linked to the order and locked in Finance; a second order is cancelled and its stock released; the ledger matches; an outsider can't read the stock. Six kinds of notification email were sent, none with prices or terms. **Bug the script found and I fixed:** parallel accepts all answered `201 Created` (the data was right, the status code wasn't), because the view checked for an existing order before taking the lock. The service now reports "created" from under the lock, and a test covers it |
+| Browser check | **Not run this phase.** The UI is covered by the Vitest/Testing Library tests above; no headless-browser pass or screenshots |
+
+**Phase 5 acceptance (tasks/phase-05-commerce.md)**
+- *Order changes have explicit valid transitions:* yes. Service rules, DB constraints, 409 for invalid changes, and an `OrderEvent` per change.
+- *Inventory cannot silently go negative:* yes. Row locks and a `balance_after ≥ 0` constraint; overselling is refused with a 400, tested with threads.
+- *Repeated requests cannot double-post finance:* yes. One-to-one links, a row lock, and idempotent repeats, tested with threads and over HTTP.
+
+**Remaining risks / caveats**
+- **No returns or disputes after hand-over.** If a buyer never confirms receipt, the order stays "handed over" and the seller can't complete it alone (no auto-completion). Needs a stakeholder rule.
+- **Payment is only a flag.** "Paid offline" is the seller's own note; AgriLink verifies nothing. A paid order must be unmarked before it can be cancelled, which relies on an offline refund.
+- **Stock edits:** a seller who types a new quantity sets it as the available amount at save time. Concurrent orders are locked correctly, but the seller decides from what the page showed.
+- **Limits:** orders never change farm records (e.g. selling from a linked batch doesn't record a livestock sale), and there's one listing per order (no carts).
+- **Not yet available:** the finance posting date is the completion date and can't be changed, and there's no moderation queue (as in Phase 4).
+- **Local dev data:** the E2E run created users `e2e-seller-p5@example.com` / `e2e-buyer-p5@example.com`, the shop "E2E Phase5 Shop", the listing "E2E P5 maize", two orders and one marketplace income entry in that seller's farm.
+
+**Next phase:** `tasks/phase-06-expansion.md` (transport requests, community knowledge, moderation), after review and merge of Phase 5. Its prerequisite is stakeholder acceptance of the logistics/community requirements, so the scope questions in that file come first.

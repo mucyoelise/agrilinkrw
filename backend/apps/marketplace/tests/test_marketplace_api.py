@@ -417,6 +417,7 @@ def test_inquiry_happy_path_and_privacy(
         "buying": 0,
         "selling": 1,
         "total": 1,
+        "orders": {"buying": 0, "selling": 0, "total": 0},
     }
     inbox = seller_client.get(u("market-inquiries") + "?role=selling").json()["results"]
     assert [i["id"] for i in inbox] == [inquiry["id"]]
