@@ -87,6 +87,22 @@ const TransportRequestsPage = lazyPage(
   () => import('@/features/transport/RequestPages'),
   'TransportRequestsPage',
 )
+const CommunityPage = lazyPage(() => import('@/features/community/CommunityPages'), 'CommunityPage')
+const ArticlePage = lazyPage(() => import('@/features/community/CommunityPages'), 'ArticlePage')
+const QuestionPage = lazyPage(() => import('@/features/community/CommunityPages'), 'QuestionPage')
+const AskPage = lazyPage(() => import('@/features/community/CommunityPages'), 'AskPage')
+const MyArticlesPage = lazyPage(
+  () => import('@/features/community/ExpertModerationPages'),
+  'MyArticlesPage',
+)
+const ArticleFormPage = lazyPage(
+  () => import('@/features/community/ExpertModerationPages'),
+  'ArticleFormPage',
+)
+const ModerationPage = lazyPage(
+  () => import('@/features/community/ExpertModerationPages'),
+  'ModerationPage',
+)
 const TransportRequestPage = lazyPage(
   () => import('@/features/transport/RequestPages'),
   'TransportRequestPage',
@@ -127,6 +143,14 @@ export const routes: RouteObject[] = [
       { path: 'transport/provider', element: auth(<ProviderProfilePage />) },
       { path: 'transport/requests', element: auth(<TransportRequestsPage />) },
       { path: 'transport/requests/:requestId', element: auth(<TransportRequestPage />) },
+      { path: 'community', element: <CommunityPage /> },
+      { path: 'community/articles/:articleId', element: <ArticlePage /> },
+      { path: 'community/questions/:questionId', element: <QuestionPage /> },
+      { path: 'community/ask', element: auth(<AskPage />) },
+      { path: 'community/my-articles', element: auth(<MyArticlesPage />) },
+      { path: 'community/my-articles/new', element: auth(<ArticleFormPage />) },
+      { path: 'community/my-articles/:articleId', element: auth(<ArticleFormPage />) },
+      { path: 'community/moderation', element: auth(<ModerationPage />) },
       { path: 'farms', element: auth(<FarmsPage />) },
       { path: 'farms/new', element: auth(<CreateFarmPage />) },
       {

@@ -134,3 +134,14 @@ Offers, orders, events and stock movements can't be added, changed or deleted in
 | Cancel before pickup | No | Yes | Only once scheduled | 404 | No |
 | See the linked marketplace order | No | If a party to it | Never | Never | — |
 | Record a delivered job in farm finance | No | Own side, in an owned/managed farm | Same | 404 | — |
+
+### Implemented in Phase 6b: community (DEC-47 to DEC-50)
+| Operation | Visitor | Signed-in user (confirmed email) | Expert | Author (own post) | Moderator (`is_staff`) |
+|---|---|---|---|---|---|
+| Read published articles, questions, answers (not hidden) | Yes | Yes | Yes | Yes | Yes |
+| Write / publish articles | No | No (403) | Yes | Edit own unless hidden | Only if also an expert |
+| Ask, answer | No | Yes | Yes | Edit own unless hidden | Yes |
+| Report content | No | Yes, not own content | Yes | — | Yes |
+| See the report queue and moderation log | No | No (403) | No (403) | No | Yes |
+| Hide / restore / dismiss / mark Kinyarwanda reviewed | No | No | No | No | Yes (logged) |
+| Grant / revoke expert status | No | No | No | No | Django admin only |

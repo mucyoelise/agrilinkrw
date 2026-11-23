@@ -524,3 +524,54 @@ For each phase add: date, Git commit, work completed, migrations, tests executed
 - **Local dev data:** the E2E runs made `e2e-seller-p5@example.com` a transport provider ("E2E P6 Movers") and created two requests (one cancelled, one delivered), plus one transport expense in the buyer's farm.
 
 **Next:** Phase 6b, the community knowledge (articles, questions and answers, reports, moderation; DEC-47), after review and merge of 6a.
+
+### Phase 6b — Community knowledge and moderation (2026-11-23)
+**Git state:** branch `phase-6b-community` from the updated `main` (Phase 6a PR #8 merged). Not committed or pushed yet; waiting for review.
+
+**Decisions applied:**
+- **Product owner's choice (DEC-47):** experts approved by admins write articles; any user asks, answers and reports; staff moderate.
+- **Documented defaults, chosen because they're small and easy to change:** the content model and privacy (DEC-48), the report and moderation rules (DEC-49), and the Kinyarwanda review step (DEC-50).
+
+**Work completed (backend)**
+- New app `apps/community` with `ExpertProfile`, `Article`, `Question`, `Answer`, `Report` and `ModerationAction`, plus DB constraints (including one open report per user and item). The admin grants and revokes experts; content is read-only there.
+- **Endpoints:** public reading with search, topic and language filters (and "unanswered"); expert article management; asking, answering and editing your own posts; reporting (idempotent, not on your own posts); and staff-only queue, actions and log. `/community/me/` reports the user's roles, so `/auth/me` is unchanged.
+- **Moderation:** hiding requires a reason, closes open reports, and is logged. Restore and dismiss are logged too, and no-op repeats write nothing. Hidden content is 404 publicly and can't be answered or edited.
+- **Other:**
+  - Kinyarwanda review is reset by any text edit.
+  - An email goes to the asker on a new answer, without the answer text.
+  - New `community` rate limit (30/hour).
+  - Two OpenAPI warnings fixed: an enum name override, and declaring the article list as a list.
+
+**Work completed (frontend)**
+- **Community page** (`/community`): Questions/Articles tabs, search, topic and language filters, and links to Ask, My articles (experts) and Moderation (staff, with the open-report count also on the nav link).
+- **Reading and posting:** question pages with answers (expert answers stand out); article pages; ask and answer forms (topics up to 3, language). Report forms appear on others' posts only.
+- **Experts:** My articles with draft/publish/unpublish and the hidden state with its reason.
+- **Moderators:** the moderation page with the queue (reports and notes), hide (reason required) and dismiss, a log with Restore, and "Mark Kinyarwanda reviewed" on Kinyarwanda articles.
+- **Every page:** text is rendered as plain text (a test checks that `<script>` text is shown, not run), and every community page has the "not a diagnosis" note.
+
+**Checks executed (actual results, 2026-11-23)**
+| Check | Result |
+|---|---|
+| `ruff format --check .` / `ruff check .` | 137 files formatted / All checks passed |
+| `makemigrations --check`, OpenAPI `--validate --fail-on-warn` | No changes / Valid |
+| Migrations on a scratch database | Forward → `community` zero → forward: OK. Scratch database dropped |
+| `pytest` (PostgreSQL) | **365 passed** (11 new). Covers: only active experts write (revoked → 403); article validation (topics 1–3 from the list, blank text, language); drafts hidden from the public; no email or full name; search, topic and language filters; another expert can't edit (404); ask/answer with the confirmed-email rule; an email to the asker without the text; the expert badge; editing own posts only; report rules (own post 400, repeat returns the same report, bad reason 400); staff-only queue and actions (403); hide needs a reason, closes reports, gives 404 publicly and blocks answers; idempotent hide; restore; log entries; dismiss logged once; a hidden article can't be edited and the author sees the reason; Kinyarwanda review only on Kinyarwanda articles, cleared by edits; `/community/me/` roles; unknown kinds 404 |
+| `npm run check` | All pass; **122 tests** (7 new); build OK (largest chunk 333 kB) |
+| End-to-end HTTP against `runserver` + PostgreSQL | **17/17 passed**: expert role; non-expert 403; Kinyarwanda article published and public as "Expert S." with the badge, without email; ask and an expert answer; **3 parallel reports by one user → one report (201 once, 200 twice)**; own-post report refused; non-staff queue 403; the moderator sees it in the queue; hide without a reason refused; hidden → 404, can't be answered; restore; Kinyarwanda review badge; the log shows review/restore/hide. The "New answer" email doesn't contain the answer text |
+| Browser check | Not run; the UI is covered by the Vitest tests above |
+
+**Phase 6 acceptance (tasks/phase-06-expansion.md), now complete with 6a**
+- *Farmers can create and find discussions:* yes, with search, topics, language and unanswered questions.
+- *Moderators can handle harmful content with auditable actions:* yes. A queue, hide/restore/dismiss with reasons, and an in-app log backed by `ModerationAction` rows.
+- *Expert attribution:* yes, an admin-granted badge that never claims government certification.
+- *Kinyarwanda content review:* yes, a moderator review flag that edits reset.
+- *Permission and abuse tests:* yes, with rate limits, confirmed email, staff-only moderation and idempotent reports.
+
+**Remaining risks / caveats**
+- **Moderation capacity:** staff are the only moderators, and there's no separate moderator role or per-region assignment. No spam filtering of text, and no automatic hiding after N reports. Hidden authors aren't notified by email; they see the reason only on their own articles.
+- **Hidden questions and answers** can't be seen by their authors in the app (only articles show the hidden state).
+- **Kinyarwanda:** the review needs native-speaker moderators, and the UI strings still have only scaffolding (question 2).
+- **Formatting:** articles are plain text, with no images or links.
+- **Local dev data:** the E2E run created `e2e-expert-p6@example.com` (an expert) and `e2e-moderator-p6@example.com` (a **staff user**, so it can also log in to the Django admin). It also made a Kinyarwanda article, a question with an answer, and a dismissed/hidden-then-restored report history. Remove the staff user before sharing the database.
+
+**Next phase:** `tasks/phase-07-quality.md` (production readiness: security, performance, accessibility, backups, runbook), after review and merge of 6b.

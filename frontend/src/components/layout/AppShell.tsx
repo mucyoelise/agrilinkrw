@@ -8,6 +8,7 @@ import { useCurrentUser, useLogout } from '@/features/auth/api'
 import { EmailVerificationBanner } from '@/features/auth/EmailVerificationBanner'
 import { FarmSwitcher } from '@/features/farms/FarmSwitcher'
 import { useNotifications } from '@/features/marketplace/api'
+import { useCommunityMe } from '@/features/community/api'
 import { useTransportNotifications } from '@/features/transport/api'
 import { setLastFarmId } from '@/features/farms/lastFarm'
 import { rememberLanguage } from '@/i18n'
@@ -31,6 +32,7 @@ export function AppShell() {
   const unread = notifications?.total ?? 0
   const ordersWaiting = notifications?.orders?.total ?? 0
   const transportWaiting = useTransportNotifications(Boolean(user)).data?.total ?? 0
+  const openReports = useCommunityMe(Boolean(user)).data?.open_reports ?? 0
   const navigate = useNavigate()
   const preferred = user?.preferred_language
 
@@ -122,6 +124,16 @@ export function AppShell() {
                   <span className="bg-primary text-primary-foreground ml-1.5 rounded-full px-1.5 text-xs">
                     {transportWaiting}{' '}
                     <span className="sr-only">{t('market.orders.needsAction')}</span>
+                  </span>
+                )}
+              </NavLink>
+              <NavLink to="/community" className={navClass}>
+                {t('nav.community')}
+                {openReports > 0 && ' '}
+                {openReports > 0 && (
+                  <span className="bg-primary text-primary-foreground ml-1.5 rounded-full px-1.5 text-xs">
+                    {openReports}{' '}
+                    <span className="sr-only">{t('community.moderation.openReports')}</span>
                   </span>
                 )}
               </NavLink>
