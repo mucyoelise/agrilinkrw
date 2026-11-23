@@ -130,6 +130,24 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | POST / DELETE | `/transport/requests/{id}/finance/` | Parties; farm owner/manager | As for orders: `{farm}`; same farm again 200, another farm 409, non-member 404, worker 403; DELETE voids |
 | GET | `/transport/notifications/` | Session | `{provider, requester, total}`: requests waiting for the user |
 
+**Community (Phase 6b, DEC-47 to DEC-50)**
+
+| Method | Path | Access | Notes |
+|---|---|---|---|
+| GET | `/community/me/` | Session | `{is_moderator, expert_field, open_reports}` (`open_reports` only for moderators) |
+| GET | `/community/articles/?q=&topic=&language=` | Public | Published, not hidden: `{id, title, summary, topics, language, language_reviewed, author{name, expert_field}, mine, published_at, updated_at}` |
+| GET | `/community/articles/{id}/` | Public | Adds `body` (plain text) |
+| GET / POST | `/community/me/articles/` | Active experts (else 403) | Own articles, all statuses, plus `status`, `hidden`, `hidden_reason`. POST `{title, summary, body, topics (1–3), language, status}` |
+| GET / PATCH | `/community/me/articles/{id}/` | Author | 404 for others; 403 if hidden. Text edits clear a Kinyarwanda review |
+| GET / POST | `/community/questions/?q=&topic=&language=&unanswered=1` | GET public; POST confirmed email | POST `{title, body, topics, language?}` |
+| GET / PATCH | `/community/questions/{id}/` | GET public; PATCH author | Adds `body` and `answers[]` (not hidden) |
+| POST | `/community/questions/{id}/answers/` | Confirmed email | `{body, language?}`; 404 if the question is hidden |
+| PATCH | `/community/answers/{id}/` | Author | `{body}` |
+| POST | `/community/{articles\|questions\|answers}/{id}/report/` | Confirmed email | `{reason, note?}`. 201 new, 200 if your report is already open, 400 on own content |
+| GET | `/community/moderation/queue/` | Staff (else 403) | Items with open reports: `{kind, id, question_id, title, excerpt, author, language, hidden, hidden_reason, open_reports, reports[{reason, note, created_at}]}` |
+| POST | `/community/moderation/{article\|question\|answer}/{id}/` | Staff | `{action: hide\|restore\|dismiss\|language_reviewed, reason}`; hide needs a reason |
+| GET | `/community/moderation/log/` | Staff | `{id, action, kind, item_id, moderator, reason, created_at}`, newest first |
+
 Paths above are relative to `/api/v1`. The authoritative contract is the generated schema at `/api/v1/schema/`.
 
 Farm-record endpoints (Phase 2) resolve the farm through the caller's membership first, so non-members get 404 on every method, and record ids from other farms get 404 too. Workers get 403 on finance endpoints. Invalid filter values (unknown choice, malformed date, `date_from` after `date_to`) return 400.

@@ -78,7 +78,8 @@
     "market": "Marketplace",
     "inquiries": "Inquiries",
     "orders": "Orders",
-    "transport": "Transport"
+    "transport": "Transport",
+    "community": "Community"
   },
   "fields": {
     "email": "Email address",
@@ -1511,6 +1512,144 @@
     "finance": {
       "expense": "Record this transport as an expense in one of your farms.",
       "income": "Record this job as service income in one of your farms."
+    }
+  },
+  "topics": {
+    "crops": "Crop growing",
+    "soil": "Soil and fertility",
+    "pests": "Pests and crop diseases",
+    "livestock": "Livestock keeping",
+    "animal_health": "Animal health",
+    "post_harvest": "Harvest and storage",
+    "markets": "Markets and prices",
+    "equipment": "Tools and equipment",
+    "farm_business": "Farm records and money",
+    "climate": "Weather and climate",
+    "other": "Other"
+  },
+  "languages": {
+    "en": "English",
+    "rw": "Kinyarwanda"
+  },
+  "expertFields": {
+    "agronomist": "Agronomist",
+    "veterinarian": "Veterinarian",
+    "extension": "Extension officer",
+    "other": "Specialist"
+  },
+  "reportReasons": {
+    "spam": "Spam or advertising",
+    "harmful": "Dangerous or harmful advice",
+    "wrong": "Wrong or misleading information",
+    "abuse": "Insulting or abusive",
+    "private": "Shares someone's private information",
+    "other": "Something else"
+  },
+  "articleStatuses": {
+    "draft": "Draft",
+    "published": "Published"
+  },
+  "contentKinds": {
+    "article": "Article",
+    "question": "Question",
+    "answer": "Answer"
+  },
+  "moderationActions": {
+    "hide": "Hidden",
+    "restore": "Restored",
+    "dismiss": "Reports dismissed",
+    "language_reviewed": "Kinyarwanda reviewed"
+  },
+  "community": {
+    "title": "Community",
+    "description": "Farming articles from AgriLink experts, and questions answered by farmers and experts.",
+    "adviceNote": "Articles and answers share knowledge and experience. They are not a diagnosis. For sick animals, crop diseases or chemical doses, also contact a veterinarian or your local agronomist.",
+    "expertBadge": "AgriLink expert · {{field}}",
+    "expertHint": "AgriLink checked this person's background. This is not a government certification.",
+    "tabs": {
+      "questions": "Questions",
+      "articles": "Articles"
+    },
+    "search": "Search the community",
+    "searchButton": "Search",
+    "allTopics": "All topics",
+    "allLanguages": "All languages",
+    "ask": "Ask a question",
+    "myArticles": "My articles",
+    "writeArticle": "Write an article",
+    "editArticle": "Edit article",
+    "answerCount_one": "{{count}} answer",
+    "answerCount_other": "{{count}} answers",
+    "emptyQuestions": {
+      "title": "No questions found",
+      "body": "Ask the first one, or try another topic."
+    },
+    "emptyArticles": {
+      "title": "No articles found",
+      "body": "Try another topic or language."
+    },
+    "notFound": "This was not found, or it was removed by a moderator.",
+    "rwReviewed": "Kinyarwanda reviewed by AgriLink",
+    "rwNotReviewed": "Kinyarwanda not reviewed yet",
+    "yourAnswer": "Your answer",
+    "answerHint": "Share what worked for you. Don't post phone numbers or other private details.",
+    "postAnswer": "Post answer",
+    "postQuestion": "Post question",
+    "signInToAnswer": "Sign in to answer this question.",
+    "confirmEmail": "Confirm your email address before posting.",
+    "expertsOnly": "Only AgriLink experts can write articles. Contact AgriLink if you are an agronomist, veterinarian or extension officer.",
+    "noArticles": {
+      "title": "No articles yet",
+      "body": "Write your first article for farmers."
+    },
+    "hiddenBadge": "Hidden by a moderator",
+    "hiddenByModerator": "A moderator hid this article: {{reason}}. It can't be edited.",
+    "viewPublished": "View the published article",
+    "publish": "Publish",
+    "unpublish": "Unpublish (back to draft)",
+    "saveDraft": "Save draft",
+    "form": {
+      "title": "Title",
+      "summary": "Short summary",
+      "body": "Article text",
+      "bodyHint": "Plain text. Leave an empty line between paragraphs.",
+      "details": "Details",
+      "detailsHint": "What you see, since when, what you tried. Don't share private details.",
+      "topics": "Topics",
+      "topicsHint": "Choose up to 3.",
+      "topicRequired": "Choose at least one topic.",
+      "language": "Language",
+      "rwReviewNote": "Kinyarwanda articles show \"not reviewed yet\" until an AgriLink moderator checks the language. Editing the text later clears the review."
+    },
+    "report": {
+      "open": "Report",
+      "reason": "Why are you reporting this?",
+      "note": "More details",
+      "send": "Send report",
+      "thanks": "Thanks. A moderator will look at it."
+    },
+    "moderation": {
+      "title": "Moderation",
+      "description": "Reported content. Hiding removes it from public pages but keeps it; the author sees your reason. Every decision is logged.",
+      "staffOnly": "Only AgriLink moderators can open this page.",
+      "queue": "Reported content",
+      "empty": "Nothing to review.",
+      "log": "Moderation log",
+      "noLog": "No decisions yet.",
+      "reports_one": "{{count}} report",
+      "reports_other": "{{count}} reports",
+      "by": "By {{name}}",
+      "open": "Open",
+      "reason": "Reason",
+      "reasonHint": "Required to hide; the author sees it.",
+      "reasonRequired": "Give a reason before hiding.",
+      "hide": "Hide",
+      "dismiss": "Dismiss reports",
+      "restore": "Restore",
+      "restored": "Restored",
+      "restorePrompt": "Reason for restoring (optional):",
+      "markRwReviewed": "Mark Kinyarwanda reviewed",
+      "openReports": "open reports"
     }
   }
 }

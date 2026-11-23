@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "apps.marketplace",
     "apps.commerce",
     "apps.transport",
+    "apps.community",
 ]
 
 MIDDLEWARE = [
@@ -200,6 +201,8 @@ REST_FRAMEWORK = {
         "uploads": "60/hour",
         # Offers and order actions per user (Phase 5).
         "orders": "60/hour",
+        # Community posts, answers and reports per user (Phase 6b).
+        "community": "30/hour",
     },
 }
 
@@ -210,7 +213,8 @@ SPECTACULAR_SETTINGS = {
         "Phases 1-4: accounts, farms and memberships, plots, activities and RWF finance, "
         "crop and livestock records with care reminders, the marketplace (listings, "
         "seller profiles, private inquiries), offers, orders and listing stock (Phase 5), "
-        "and transport providers and requests (Phase 6a). No payments or GPS tracking."
+        "transport providers and requests (Phase 6a), and community knowledge with "
+        "moderation (Phase 6b). No payments, GPS tracking or AI advice."
     ),
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -230,6 +234,13 @@ SPECTACULAR_SETTINGS = {
         "RequestStatusEnum": "apps.transport.models.RequestStatus",
         "VehicleTypeEnum": "apps.transport.models.VehicleType",
         "TransportEventTypeEnum": "apps.transport.models.TransportEventType",
+        "TopicEnum": "apps.community.models.Topic",
+        "ArticleStatusEnum": "apps.community.models.ArticleStatus",
+        "ContentLanguageEnum": "apps.community.models.ContentLanguage",
+        "ExpertFieldEnum": "apps.community.models.ExpertField",
+        "ReportReasonEnum": "apps.community.models.ReportReason",
+        "ReportStatusEnum": "apps.community.models.ReportStatus",
+        "ModerationActionTypeEnum": "apps.community.models.ModerationActionType",
     },
 }
 

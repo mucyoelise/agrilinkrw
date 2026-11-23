@@ -115,6 +115,12 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 - §6's `TransportProvider`/`TransportRequest` match; `Vehicle` is a list of types on the provider (no per-vehicle register), and `TransportStatusUpdate` is `TransportEvent`.
 - Migrations: `farms.0007`, `transport.0001`, checked forward → back → forward on a scratch database.
 
+## 7h. Implemented in Phase 6b (community)
+- New app `community`: `ExpertProfile` (1:1 user, field, internal note, approved by/at, revoked_at), `Article` / `Question` / `Answer` (shared abstract base: author, language, `hidden_at`/`hidden_reason`, timestamps; topics as a PostgreSQL array of 1–3 values), `Report` (reporter, exactly one target, reason, note, status open/actioned/dismissed, resolved by/at) and `ModerationAction` (moderator, action, exactly one target, reason).
+- Constraints: valid enums; published ⇒ `published_at`; at least one topic; a language review only on Kinyarwanda articles; one target per report/action; resolved ⇔ not open; **one open report per user and item** (partial unique indexes). `Answer.question` and moderation targets use PROTECT, so nothing moderated can be deleted by cascade.
+- §6's `KnowledgeArticle`, `CommunityQuestion`/`Answer` and `ModerationFlag` map to `Article`, `Question`/`Answer` and `Report` + `ModerationAction`. `ExpertProfile` is new.
+- Migration: `community.0001`, checked forward → zero → forward on a scratch database.
+
 ## 8. Rules before migrations
 - Document entity ownership and permission matrix before implementing endpoints.
 - Use DB constraints for unique identifiers, nonnegative quantities where appropriate, valid status transitions, and referential integrity.

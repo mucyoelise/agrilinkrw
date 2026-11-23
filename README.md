@@ -3,7 +3,9 @@
 A unified web platform for crop farmers, livestock farmers, agricultural buyers, and suppliers in Rwanda. Expansion modules include transport/logistics and agricultural community/knowledge, with cooperatives and agricultural experts as future audiences.
 
 ## Status
-**Phase 6a (transport) is implemented, pending review.** Transport providers publish a profile (districts served, vehicles); farmers and buyers send them requests (pickup, drop-off, date, load, optionally for a marketplace order). The provider quotes, the requester accepts, and the provider records pickup and delivery. Each side can record a delivered job in farm finance. Statuses are what the provider records: there's no GPS or live tracking. Community and knowledge (6b) come next.
+**Phase 6b (community knowledge) is implemented, pending review.** AgriLink experts (approved by admins) publish articles in English or Kinyarwanda. Anyone can read them and the questions and answers; signed-in users ask, answer and report posts. Moderators (staff) review reported posts, hide or restore them with a logged reason, and mark Kinyarwanda articles as language-reviewed. There's no AI and no automated advice.
+
+Phase 6a (transport) is merged. Transport providers publish a profile (districts served, vehicles); farmers and buyers send them requests (pickup, drop-off, date, load, optionally for a marketplace order). The provider quotes, the requester accepts, and the provider records pickup and delivery. Each side can record a delivered job in farm finance. Statuses are what the provider records: there's no GPS or live tracking. Community and knowledge (6b) come next.
 
 Phase 5 (offers, orders and listing stock) is merged. In an inquiry, the buyer or the seller proposes a quantity and price; the other side accepts, declines or counters. Accepting creates an order and reserves the quantity from the listing's stock. The seller marks the order handed over (and, if they want, "paid offline"), the buyer confirms receipt, and either side can cancel before hand-over, which releases the stock. Once an order is completed, each side can record it as income or expense in one of their farms. AgriLink still processes no payments and arranges no delivery.
 
@@ -148,6 +150,11 @@ Frontend (run from `frontend/`):
 - Browse providers at http://localhost:5173/transport (no account needed). To offer transport, confirm your email and open **Transport → Offer transport**. Requests and jobs are under **Transport → Transport requests**.
 - **Review badge and suspension:** Django admin → **Transport → Transport providers**, same actions as shops. Requests are read-only in the admin.
 - Notification emails (new request, quote, accepted, picked up, delivered, declined/cancelled) print in the runserver terminal and contain no prices, addresses or load details.
+
+### Community
+- Read at http://localhost:5173/community (no account needed). Signed-in users with a confirmed email use **Ask a question**, answer, and **Report**.
+- **Experts:** Django admin → **Community → Expert profiles → Add**, then choose the user and field. Revoke there too. Experts get **My articles** on the Community page.
+- **Moderators** are staff users (`is_staff`, e.g. created with `createsuperuser`). They see **Moderation** on the Community page, with the reported-content queue, hide/dismiss, restore from the log, and "Mark Kinyarwanda reviewed" on Kinyarwanda articles.
 
 ### Using the farm workspace
 Open a farm from **My farms** (or the farm switcher). The sections are Overview, Plots, Crops (crop and mixed farms), Livestock (livestock and mixed farms), Activities, Finance (owners and managers only) and Farm & team (profile, members, archive). Workers can record activities and tick off tasks but cannot see finances (`docs/permissions.md`).
