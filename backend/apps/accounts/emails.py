@@ -1,46 +1,53 @@
-"""Transactional account emails.
+"""Transactional account emails (verification and password reset).
 
-Delivery uses Django's configured EMAIL_BACKEND. In development this is the console backend:
-messages are printed to the runserver output and nothing is sent (no email gateway in Phase 1).
+Rendering, the per-account limit and delivery are in ``apps.core.emails``; the provider is
+chosen by ``DJANGO_EMAIL_PROVIDER`` (console in development by default, see settings).
 """
 
-import logging
 from urllib.parse import urlencode
 
 from django.conf import settings
-from django.core.mail import send_mail
-from django.template.loader import render_to_string
 
 from apps.accounts.models import User
-from apps.accounts.tokens import encode_uid, make_email_verification_token, password_reset_tokens
+from apps.accounts.tokens import (
+    EMAIL_VERIFICATION_MAX_AGE,
+    encode_uid,
+    make_email_verification_token,
+    password_reset_tokens,
+)
+from apps.core.emails import SendResult, frontend_link, send_to_user
 
-logger = logging.getLogger(__name__)
+
+def _duration(seconds: int) -> str:
+    hours = seconds // 3600
+    if hours >= 24 and hours % 24 == 0:
+        days = hours // 24
+        return f"{days} day{'s' if days != 1 else ''}"
+    return f"{hours} hour{'s' if hours != 1 else ''}"
 
 
-def _frontend_url(path: str, params: dict[str, str]) -> str:
-    return f"{settings.FRONTEND_URL.rstrip('/')}{path}?{urlencode(params)}"
-
-
-def _send(user: User, template: str, subject: str, link: str) -> None:
-    body = render_to_string(
-        f"accounts/email/{template}.txt",
-        {"user": user, "link": link, "app_name": "AgriLink Rwanda"},
+def send_verification_email(user: User) -> SendResult:
+    link = frontend_link("/verify-email", urlencode({"token": make_email_verification_token(user)}))
+    return send_to_user(
+        user,
+        kind="verify_email",
+        subject="Confirm your email address — AgriLink Rwanda",
+        template="accounts/email/verify_email",
+        context={"link": link, "expires": _duration(EMAIL_VERIFICATION_MAX_AGE)},
+        limit=True,
     )
-    try:
-        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email])
-    except Exception:
-        # Never reveal delivery failures to the client (account enumeration); log for operators.
-        logger.exception("Failed to send %s email to user %s", template, user.pk)
 
 
-def send_verification_email(user: User) -> None:
-    link = _frontend_url("/verify-email", {"token": make_email_verification_token(user)})
-    _send(user, "verify_email", "Confirm your email address — AgriLink Rwanda", link)
-
-
-def send_password_reset_email(user: User) -> None:
-    link = _frontend_url(
-        "/reset-password",
-        {"uid": encode_uid(user), "token": password_reset_tokens.make_token(user)},
+def send_password_reset_email(user: User) -> SendResult:
+    query = urlencode({"uid": encode_uid(user), "token": password_reset_tokens.make_token(user)})
+    return send_to_user(
+        user,
+        kind="password_reset",
+        subject="Reset your AgriLink Rwanda password",
+        template="accounts/email/password_reset",
+        context={
+            "link": frontend_link("/reset-password", query),
+            "expires": _duration(settings.PASSWORD_RESET_TIMEOUT),
+        },
+        limit=True,
     )
-    _send(user, "password_reset", "Reset your password — AgriLink Rwanda", link)

@@ -1,0 +1,10 @@
+{% autoescape off %}Hello{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+{{ line }}
+
+Open {{ app_name }} to read and reply: {{ link }}
+
+--
+You receive this email because of activity on your {{ app_name }} account.
+This is an automatic message; please do not reply.
+{% endautoescape %}

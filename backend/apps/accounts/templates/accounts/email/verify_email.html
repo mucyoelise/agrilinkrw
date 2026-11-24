@@ -1,0 +1,10 @@
+{% extends "emails/base.html" %}
+{% block preheader %}<div style="display:none;max-height:0;overflow:hidden;">Confirm your email address to finish setting up your account.</div>{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 16px;font-size:20px;line-height:28px;color:#1f2a24;">Confirm your email address</h1>
+<p style="margin:0 0 16px;">Hello{% if user.first_name %} {{ user.first_name }}{% endif %},</p>
+<p style="margin:0;">Welcome to {{ app_name }}. Please confirm your email address. A confirmed email lets you join other farms, open a shop and use the marketplace.</p>
+{% include "emails/_button.html" with label="Confirm email address" %}
+<p style="margin:0 0 16px;">The link expires in {{ expires }}.</p>
+<p style="margin:0;color:#5b6660;">If you did not create an {{ app_name }} account, you can ignore this email.</p>
+{% endblock %}

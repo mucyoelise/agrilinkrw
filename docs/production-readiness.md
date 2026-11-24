@@ -13,7 +13,7 @@ Legend: ✅ done and verified · ☐ to do · ⚠ blocked on a decision outside 
 | B1 | Qualified legal review of `docs/privacy-checklist.md` (registration with the authority, data location, breach procedure, privacy notice, retention) | ⚠ |
 | B2 | Privacy notice + terms shown at registration; account export/deletion (privacy checklist P1, P2) | ☐ not built; depends on B1 |
 | B3 | Server, domain and hosting location chosen (depends on B1/L3); DNS set | ⚠ |
-| B4 | SMTP provider chosen; SPF/DKIM/DMARC on the domain; test that verification and reset emails arrive | ⚠ |
+| B4 | Email provider chosen (Render blocks SMTP, so an HTTPS API such as Resend); domain verified with SPF/DKIM/DMARC in Netlify DNS; verification and reset emails tested end to end | ⚠ Code ready: `DJANGO_EMAIL_PROVIDER` = console / smtp / resend, branded HTML+text templates, per-account limits, `send_test_email` (runbook §10). Gmail SMTP configured for local tests only. Provider account, domain records and a production test still to do |
 | B5 | Kinyarwanda UI translations by native speakers (only scaffolding exists, question 2), or a decision to launch in English first | ⚠ |
 | B6 | Off-site backup location (encrypted) and a first restore test on the real server | ☐ |
 | B7 | Staff accounts: strong unique passwords; decide on two-factor authentication for the admin | ☐ |
@@ -102,7 +102,8 @@ Record the results (pass/fail per step, screen reader and browser versions) in `
 | Single server | Downtime during server failure; restore takes hours | Nightly backups, documented restore | Off-site backups (B6); later a managed database or a standby |
 | Staff are both admins and moderators | Too much access for moderators | Actions are logged | Separate moderator role (permission group) |
 | No virus scanning of uploads | Low: images are re-encoded | Re-encoding, sandboxed `/media/` | Add scanning if other file types are ever allowed |
-| Email deliverability | Users can't verify or reset passwords | Deploy check warns on the console backend | B4 |
+| Email deliverability | Users can't verify or reset passwords | Deploy checks W001/W006/W007/W008; `send_test_email`; failures logged without personal data | B4; monitor provider bounce/complaint reports after launch |
+| Email inbox flooding (reset/verification) | Harassment, provider reputation | Per-IP throttle plus a per-account limit (1/min, 5/h) | Shared database cache in production (DEC-55) |
 | Marketplace/transport have no ratings or disputes | Trust issues between users | Admin review badge, suspension | Product decision |
 | Kinyarwanda quality | Excludes non-English speakers | Content language review for articles | B5 |
 | Dependency vulnerabilities | Unknown until scanned | Pinned versions, LTS Django | B8, then a monthly scan |

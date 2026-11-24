@@ -86,3 +86,58 @@ Targets to agree with stakeholders: recovery point ≤ 24 h (nightly backup), re
 - **Site down:** `$dc ps`; `$dc logs --tail 200 backend web db`; `df -h`; restart one service with `$dc restart backend`.
 - **Suspected account or data breach:** keep logs (copy them off the server), rotate the secret key and passwords, list affected users, and follow the notification duties identified by the legal review (`docs/privacy-checklist.md`); Rwanda's data protection law sets deadlines for notifying the regulator.
 - **Abuse/spam:** suspend shops or providers in the admin; hide community content in Moderation; lower rate limits in `config/settings.py` if needed.
+
+## 10. Email delivery
+All email goes through Django's email backend, selected by **`DJANGO_EMAIL_PROVIDER`** without code changes (DEC-54, DEC-57):
+
+| Provider | What it does | Port | Use |
+|---|---|---|---|
+| `console` (default) | Prints each email in the runserver output; nothing is sent | none | Development |
+| `smtp` | Any SMTP server, e.g. Gmail with STARTTLS | 587 | Local testing; servers that allow SMTP |
+| `resend` | Resend's HTTPS API (`apps/core/email_backends.py`, standard library only) | 443 | Render free tier, which blocks ports 25, 465 and 587 |
+
+Automated tests always use Django's in-memory backend, whatever `backend/.env` says (`apps/core/tests/test_emails.py` checks this), so they never send email.
+
+### Which emails exist
+| Email | Trigger | Link | Expiry |
+|---|---|---|---|
+| Confirm your email address | Registration; "Resend" in the banner | `FRONTEND_URL/verify-email?token=…` | 3 days; bound to the address (changing the email invalidates it). Reusing it is harmless (it just says "confirmed") |
+| Reset your password | "Forgot password" | `FRONTEND_URL/reset-password?uid=…&token=…` | 2 hours; **single use** (it stops working once the password changes) |
+| Notifications | Inquiries, offers/orders, transport requests, community answers | `FRONTEND_URL/market/…`, `/transport/…`, `/community/…` | none; they contain no message text, prices or addresses (DEC-37) |
+
+Every email has a plain-text part and a branded HTML part (`apps/core/templates/emails/base.html`). **Farm membership has no invitation email:** members are added directly (DEC-16).
+
+### Abuse protection
+- The per-IP `auth` throttle (10/min) on register, password reset and resend.
+- **Per-account limit** for verification and reset emails: one per 60 s and at most 5 per hour (`DJANGO_EMAIL_RECIPIENT_COOLDOWN`, `DJANGO_EMAIL_RECIPIENT_HOURLY_LIMIT`). This stops one inbox from being flooded from many IPs. Password reset answers the same way whether the account exists, was limited, or the send failed. "Resend verification" (for the signed-in user's own address) answers 429 when limited and 503 when sending failed.
+- The counters live in the cache. Use `DJANGO_CACHE_BACKEND=database` in production so all workers share them.
+- Failures are logged as `Failed to send <kind> email to user <id>: <short reason>`, with no address, message or credential. A send that fails is not retried, so it can't be delivered twice.
+
+### Local: Gmail SMTP (port 587, STARTTLS)
+1. Create an App Password at https://myaccount.google.com/apppasswords (2-Step Verification must be on).
+2. In **`backend/.env`** (git-ignored, never committed), paste it after `DJANGO_EMAIL_HOST_PASSWORD=`, with no quotes. The spaces Google shows may be kept; they're removed for `smtp.gmail.com`. The other values are already in `backend/.env.example`: `DJANGO_EMAIL_HOST=smtp.gmail.com`, `DJANGO_EMAIL_PORT=587`, `DJANGO_EMAIL_USE_TLS=true`, `DJANGO_EMAIL_HOST_USER=<your Gmail address>`, `DJANGO_DEFAULT_FROM_EMAIL=AgriLink Rwanda <your Gmail address>`.
+3. Send **one** test email to yourself. `--provider smtp` uses SMTP for this message only, while the app stays on `console`:
+   ```bash
+   cd backend
+   .venv/bin/python manage.py send_test_email --to you@gmail.com --provider smtp
+   ```
+   It prints the server, the masked username and whether the password is set (never the password itself), then Gmail's reply, e.g. `SMTP server accepted the message: 250 2.0.0 OK … gsmtp`. **That is acceptance by Gmail's SMTP server, not proof of inbox delivery:** look for the subject `AgriLink Rwanda email delivery test (<reference>)` in Inbox and Spam. A `535` error means a wrong username or App Password.
+4. Optional: to have the running app send real emails too, set `DJANGO_EMAIL_PROVIDER=smtp` and restart runserver. Real messages then go to every address you register or reset locally, so use only addresses you control. Gmail limits a personal account to about 500 recipients a day.
+
+### Deployment on Render (HTTPS, port 443)
+Render's free tier blocks outbound SMTP, so **don't use `smtp` there**. Gmail SMTP over port 443 isn't possible either. Once a provider is approved (B4):
+1. Create a Resend account and verify the sending domain (e.g. `agrilinkrw.teclk.com`): add the SPF/DKIM records Resend shows in **Netlify DNS**, and a DMARC record (`_dmarc`, start with `v=DMARC1; p=none; rua=mailto:<you>`).
+2. In the Render service's **Environment** settings (never in the repository):
+
+   | Variable | Value |
+   |---|---|
+   | `DJANGO_EMAIL_PROVIDER` | `resend` |
+   | `RESEND_API_KEY` | the key from Resend (secret) |
+   | `DJANGO_DEFAULT_FROM_EMAIL` | `AgriLink Rwanda <no-reply@agrilinkrw.teclk.com>` (verified domain; **not** a `@gmail.com` address, which fails DMARC through another provider) |
+   | `FRONTEND_URL` | `https://agrilinkrw.teclk.com` |
+   | `DJANGO_CACHE_BACKEND` | `database` (shared rate-limit counters; run `createcachetable`) |
+   | `DJANGO_EMAIL_TIMEOUT` | optional, default `15` seconds |
+
+3. Check with `python manage.py check --deploy` (W001 console backend, W006 incomplete SMTP, W007 missing API key, W008 placeholder sender, W005 non-HTTPS links). Then use `send_test_email --to <your address>` from the Render shell.
+
+A **Gmail API (OAuth 2.0)** backend isn't implemented. If chosen later, add a backend class in `apps/core/email_backends.py` and an entry in `EMAIL_PROVIDERS` in `config/settings.py`; the app code doesn't change.

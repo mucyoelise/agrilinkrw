@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}
+{% block content %}
+<h1 style="margin:0 0 16px;font-size:20px;line-height:28px;color:#1f2a24;">Email delivery test</h1>
+<p style="margin:0 0 16px;">This message confirms that {{ app_name }} can send email with the <strong>{{ provider }}</strong> configuration.</p>
+<p style="margin:0 0 16px;">Reference: <strong>{{ reference }}</strong><br>Sent: {{ sent_at }}</p>
+<p style="margin:0;">No action is needed. It was sent once, by an operator, with the <code>send_test_email</code> command.</p>
+{% endblock %}

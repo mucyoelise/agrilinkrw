@@ -2,13 +2,12 @@
 
 import logging
 
-from django.conf import settings
-from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.db.models import F, Q
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
+from apps.core.emails import frontend_link, send_to_user
 from apps.farms.access import EDITORS
 from apps.farms.models import FarmMembership
 from apps.marketplace.models import (
@@ -20,7 +19,6 @@ from apps.marketplace.models import (
     SellerProfile,
 )
 
-logger = logging.getLogger(__name__)
 audit = logging.getLogger("agrilink.audit")
 
 EMAIL_REQUIRED = "Confirm your email address before using the marketplace."
@@ -60,14 +58,13 @@ def editable_farm_ids(user) -> list[int]:
 # --- Notifications ----------------------------------------------------------------------------
 def notify(user, subject: str, line: str, path: str = "/market/inquiries") -> None:
     """Short email without message text or terms; the details stay in the app (DEC-37)."""
-    body = (
-        f"{line}\n\nOpen AgriLink Rwanda to read and reply: "
-        f"{settings.FRONTEND_URL.rstrip('/')}{path}\n"
+    send_to_user(
+        user,
+        kind="notification",
+        subject=f"{subject} — AgriLink Rwanda",
+        template="emails/notification",
+        context={"heading": subject, "line": line, "link": frontend_link(path)},
     )
-    try:
-        send_mail(f"{subject} — AgriLink Rwanda", body, settings.DEFAULT_FROM_EMAIL, [user.email])
-    except Exception:
-        logger.exception("Failed to send marketplace notification to user %s", user.pk)
 
 
 # --- Inquiries --------------------------------------------------------------------------------
