@@ -720,3 +720,25 @@ New tests cover: HTML+text parts and correct `FRONTEND_URL` links; verification 
 - Email text is English only; the templates aren't translated (B5).
 - HTML was checked in a browser, not in real mail clients (Gmail app, Outlook).
 - The hosting plan (Netlify + Render + Neon) differs from DEC-51 (single Docker server). Cookie/CSRF settings for a split frontend/API domain aren't part of this change.
+
+### Deployment preparation: Render (API) + Neon (PostgreSQL) (2026-11-24)
+Branch `deploy/render-neon`. No migrations.
+
+**Changes**
+- `render.yaml` Blueprint: Python runtime, free plan, Frankfurt, `rootDir: backend`, start through `docker-entrypoint.sh` (migrate, cache table, collectstatic, deploy checks), health check `/api/v1/health/`, all non-secret settings; secrets and Neon values marked `sync: false`.
+- Gunicorn binds to `$PORT`. `POSTGRES_SSLMODE` and `DJANGO_DB_CONNECT_TIMEOUT` added for Neon. `RENDER_EXTERNAL_HOSTNAME` joins `ALLOWED_HOSTS`. The health check is exempt from the HTTPS redirect.
+- New dependency **whitenoise 6.9.0**, active only with `DJANGO_SERVE_STATIC=true` (Render), so development and the Docker/Caddy setup are unchanged.
+- Docs: runbook §11 (Neon, Render, DNS, first admin, free-tier limits), §10 corrected (no shell on the free tier), DEC-58, B3, README, `.env.example`.
+
+**Checks executed (actual results)**
+| Check | Result |
+|---|---|
+| Backend `ruff`, `pytest` | Clean; 395 passed, no warnings |
+| Local run of the Render start command with production settings | Gunicorn on `$PORT`; health over plain HTTP 200 with database ok; other HTTP paths 301 to HTTPS; admin CSS 200 via WhiteNoise; unknown host 400 |
+
+**Not done / caveats**
+- Not deployed yet: creating the Neon project, the Render service and the DNS record needs the product owner's accounts (runbook §11).
+- Test data only until the legal review (data stored outside Rwanda, B1).
+- Listing photos aren't persistent on Render, and `/media/` isn't served in production: a storage decision is needed.
+- No email delivery on Render until an HTTPS provider is chosen (B4). No off-site backups yet (B6).
+- `DJANGO_NUM_PROXIES=1` should be checked again once Netlify proxies `/api`.

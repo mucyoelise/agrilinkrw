@@ -4,5 +4,7 @@ djangorestframework==3.18.3
 drf-spectacular==0.30.0
 psycopg[binary]==3.3.9
 python-dotenv==1.2.4
+# Serves Django's static files (admin CSS/JS) where no reverse proxy does, e.g. Render (DEC-58)
+whitenoise==6.9.0
 # Image validation and re-encoding for listing photos (strips EXIF/GPS metadata), DEC-35
 pillow==13.0.0

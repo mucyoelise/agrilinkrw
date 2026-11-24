@@ -25,6 +25,9 @@ if not SECRET_KEY:
     SECRET_KEY = "insecure-dev-only-key-do-not-use-in-production"  # noqa: S105
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
+# Render sets this to the service's own <name>.onrender.com address.
+if env("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(env("RENDER_EXTERNAL_HOSTNAME"))
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
 
 INSTALLED_APPS = [
@@ -61,6 +64,11 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# Hosts without a reverse proxy for /static/ (Render, DEC-58) let WhiteNoise serve the collected
+# admin files. Off by default: Caddy serves them in the Docker setup, runserver in development.
+if env_bool("DJANGO_SERVE_STATIC", default=False):
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
@@ -93,7 +101,12 @@ DATABASES = {
         # new thread, so kept-alive connections pile up until PostgreSQL refuses new clients.
         "CONN_MAX_AGE": int(env("DJANGO_DB_CONN_MAX_AGE", default="0" if DEBUG else "60")),
         "CONN_HEALTH_CHECKS": True,
-        "OPTIONS": {"connect_timeout": 5},
+        "OPTIONS": {
+            # Neon's free tier pauses idle databases; waking one takes a few seconds.
+            "connect_timeout": int(env("DJANGO_DB_CONNECT_TIMEOUT", default="5")),
+            # "require" for hosted PostgreSQL such as Neon; libpq's default ("prefer") locally.
+            "sslmode": env("POSTGRES_SSLMODE", default="prefer"),
+        },
     }
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -195,6 +208,8 @@ SECURE_HSTS_SECONDS = int(env("DJANGO_SECURE_HSTS_SECONDS", default="0"))
 # Only once every subdomain is HTTPS-only (domain decision, docs/runbook.md).
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS", default=False)
 SECURE_HSTS_PRELOAD = env_bool("DJANGO_SECURE_HSTS_PRELOAD", default=False)
+# The platform health check calls the app over plain HTTP inside the host's network.
+SECURE_REDIRECT_EXEMPT = [r"^api/v1/health/$"]
 if env_bool("DJANGO_BEHIND_TLS_PROXY", default=False):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 

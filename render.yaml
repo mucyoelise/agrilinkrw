@@ -1,0 +1,73 @@
+# Render Blueprint for the AgriLink API (DEC-58; docs/runbook.md §11).
+# Create it in Render: New → Blueprint → this repository. Values marked `sync: false` are
+# secrets or account-specific: Render asks for them on creation, and they never live in Git.
+# The database is Neon PostgreSQL (not a Render database); copy its connection values below.
+services:
+  - type: web
+    name: agrilinkrw-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt -r requirements-deploy.txt
+    # Applies migrations, creates the cache table, collects static files and runs the deploy
+    # checks before Gunicorn starts (same script as the Docker image).
+    startCommand: ./docker-entrypoint.sh gunicorn config.wsgi:application --config gunicorn.conf.py
+    healthCheckPath: /api/v1/health/
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      # --- Django ---
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: api.agrilinkrw.teclk.com
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://agrilinkrw.teclk.com,https://api.agrilinkrw.teclk.com
+      - key: FRONTEND_URL
+        value: https://agrilinkrw.teclk.com
+      - key: DJANGO_BEHIND_TLS_PROXY
+        value: "true"
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "true"
+      - key: DJANGO_SECURE_HSTS_SECONDS
+        value: "3600"
+      # One proxy (Render's) in front of Django; verify after the frontend proxy is added.
+      - key: DJANGO_NUM_PROXIES
+        value: "1"
+      # No reverse proxy on Render: WhiteNoise serves the admin's static files.
+      - key: DJANGO_SERVE_STATIC
+        value: "true"
+      - key: DJANGO_CACHE_BACKEND
+        value: database
+      # A hard-to-guess admin path, without slashes.
+      - key: DJANGO_ADMIN_URL
+        sync: false
+      - key: DJANGO_LOG_LEVEL
+        value: INFO
+      # --- Neon PostgreSQL (direct, non-pooled host) ---
+      - key: POSTGRES_HOST
+        sync: false
+      - key: POSTGRES_DB
+        sync: false
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: POSTGRES_SSLMODE
+        value: require
+      - key: DJANGO_DB_CONNECT_TIMEOUT
+        value: "15"
+      # --- Email: Render blocks SMTP; console until an HTTPS provider is approved (B4) ---
+      - key: DJANGO_EMAIL_PROVIDER
+        value: console
+      # --- Gunicorn: the free instance has 512 MB of memory ---
+      - key: GUNICORN_WORKERS
+        value: "2"
+      - key: GUNICORN_THREADS
+        value: "2"
+      - key: GUNICORN_TIMEOUT
+        value: "60"
