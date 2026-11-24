@@ -40,6 +40,7 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | `/api/v1/health/` | Public | `{status: ok\|degraded, database: ok\|unavailable, version, time}`. HTTP 503 when the database is unavailable |
+| GET | `/api/v1/health/client/` | Staff | `{remote_addr, x_forwarded_for, x_nf_client_connection_ip, signed_proxy, throttle_identity}` for the caller only; verifies proxy settings after deployment (DEC-59) |
 | GET | `/api/v1/schema/`, `/api/v1/docs/` | Public | OpenAPI 3 schema / Swagger UI |
 | GET | `/auth/csrf/` | Public | Sets the `csrftoken` cookie |
 | POST | `/auth/register/` | Public, CSRF, `auth` throttle | Email, password, first/last name, optional phone, language, roles. Creates the user, sends the verification email, starts a session. 201 + profile |

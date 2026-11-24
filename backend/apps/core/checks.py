@@ -4,6 +4,8 @@ Django's own deploy checks cover cookies, HSTS and SSL redirects. These add the 
 only matter for this app's production setup (docs/runbook.md).
 """
 
+import os
+
 from django.conf import settings
 from django.core.checks import Tags, Warning, register
 
@@ -74,6 +76,34 @@ def agrilink_deploy_checks(app_configs, **kwargs):
                 "The OpenAPI schema and Swagger UI are public.",
                 hint="Unset DJANGO_API_DOCS_PUBLIC unless the API documentation must be public.",
                 id="agrilink.W004",
+            )
+        )
+    if settings.MEDIA_STORAGE == "local" and os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+        found.append(
+            Warning(
+                "Listing photos are stored on Render's disk, which is wiped on every deploy "
+                "and restart.",
+                hint="Set DJANGO_MEDIA_STORAGE=s3 and the MEDIA_S3_* variables (runbook §11).",
+                id="agrilink.W009",
+            )
+        )
+    if settings.MEDIA_STORAGE == "s3":
+        options = settings.STORAGES["default"]["OPTIONS"]
+        if not (options["bucket_name"] and options["access_key"] and options["secret_key"]):
+            found.append(
+                Warning(
+                    "S3 photo storage is selected but MEDIA_S3_BUCKET or its access keys are "
+                    "not set.",
+                    id="agrilink.W010",
+                )
+            )
+    if settings.REGISTRATION_RESTRICTED and not settings.REGISTRATION_ALLOWLIST:
+        found.append(
+            Warning(
+                "Registration is restricted but DJANGO_REGISTRATION_ALLOWLIST is empty, so "
+                "nobody can register.",
+                hint="Add tester emails or @domains (comma-separated).",
+                id="agrilink.W011",
             )
         )
     if not settings.FRONTEND_URL.startswith("https://"):

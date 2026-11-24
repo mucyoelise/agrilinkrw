@@ -12,7 +12,7 @@ Legend: ✅ done and verified · ☐ to do · ⚠ blocked on a decision outside 
 |---|---|---|
 | B1 | Qualified legal review of `docs/privacy-checklist.md` (registration with the authority, data location, breach procedure, privacy notice, retention) | ⚠ |
 | B2 | Privacy notice + terms shown at registration; account export/deletion (privacy checklist P1, P2) | ☐ not built; depends on B1 |
-| B3 | Server, domain and hosting location chosen (depends on B1/L3); DNS set | ⚠ Planned: Render + Neon (Frankfurt) + Netlify, `teclk.com` in Netlify DNS (DEC-58, runbook §11). Data stored outside Rwanda needs the legal review; photos need persistent storage |
+| B3 | Server, domain and hosting location chosen (depends on B1/L3); DNS set | ⚠ Restricted staging prepared: Render + Neon (Frankfurt) + Netlify, `teclk.com` in Netlify DNS (DEC-58, DEC-59, runbook §11); photos in S3-compatible storage; registration allowlist. Data stored outside Rwanda needs the legal review before real users |
 | B4 | Email provider chosen (Render blocks SMTP, so an HTTPS API such as Resend); domain verified with SPF/DKIM/DMARC in Netlify DNS; verification and reset emails tested end to end | ⚠ Code ready: `DJANGO_EMAIL_PROVIDER` = console / smtp / resend, branded HTML+text templates, per-account limits, `send_test_email` (runbook §10). Gmail SMTP configured for local tests only. Provider account, domain records and a production test still to do |
 | B5 | Kinyarwanda UI translations by native speakers (only scaffolding exists, question 2), or a decision to launch in English first | ⚠ |
 | B6 | Off-site backup location (encrypted) and a first restore test on the real server | ☐ |

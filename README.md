@@ -116,7 +116,7 @@ cd backend
 "Accepted" in the output means Gmail's SMTP server took the message; check your Inbox and Spam to confirm it arrived. For all settings, the per-account limits, and how to switch to an HTTPS provider (Resend) on Render, where SMTP is blocked, see `docs/runbook.md` §10.
 
 ### Deployment
-Two documented options: one Linux server with Docker Compose (`deploy/`, `docs/runbook.md` §1–9), or the planned managed setup with the API on Render, PostgreSQL on Neon and the frontend on Netlify (`render.yaml`, `docs/runbook.md` §11).
+Two documented options: one Linux server with Docker Compose (`deploy/`, `docs/runbook.md` §1–9), or restricted staging with the API on Render, PostgreSQL on Neon and the frontend on Netlify (`render.yaml`, `netlify.toml`, `docs/runbook.md` §11).
 
 ### Rwanda locations
 Migrations seed the 5 provinces and 30 districts. Sectors, cells and villages must be imported from an authoritative CSV (one row per village):
