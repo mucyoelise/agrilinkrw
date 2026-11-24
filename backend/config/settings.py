@@ -54,6 +54,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Must run first: fixes the visitor address for signed Netlify proxy requests (DEC-59).
+    "apps.core.proxy.SignedProxyClientIPMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -67,7 +69,7 @@ MIDDLEWARE = [
 # Hosts without a reverse proxy for /static/ (Render, DEC-58) let WhiteNoise serve the collected
 # admin files. Off by default: Caddy serves them in the Docker setup, runserver in development.
 if env_bool("DJANGO_SERVE_STATIC", default=False):
-    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+    MIDDLEWARE.insert(2, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -187,9 +189,36 @@ STATIC_URL = "static/"
 STATIC_ROOT = Path(env("DJANGO_STATIC_ROOT", default=str(BASE_DIR / "staticfiles")))
 
 # --- Uploaded files (listing photos, Phase 4) ---------------------------------------------
-# Local disk in development; production storage is decided with deployment (Phase 7).
+# DJANGO_MEDIA_STORAGE: "local" (default; development and the Docker server, DEC-52) or "s3"
+# (any S3-compatible object storage such as Cloudflare R2, Backblaze B2 or AWS S3), needed on
+# hosts whose disk is wiped on every deploy (Render, DEC-59). Requires requirements-storage.txt.
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(env("DJANGO_MEDIA_ROOT", default=str(BASE_DIR / "media")))
+MEDIA_STORAGE = env("DJANGO_MEDIA_STORAGE", default="local").strip().lower()
+if MEDIA_STORAGE not in {"local", "s3"}:
+    raise ImproperlyConfigured("DJANGO_MEDIA_STORAGE must be local or s3.")
+if MEDIA_STORAGE == "s3":
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "bucket_name": env("MEDIA_S3_BUCKET"),
+                "endpoint_url": env("MEDIA_S3_ENDPOINT_URL") or None,
+                "region_name": env("MEDIA_S3_REGION") or None,
+                "access_key": env("MEDIA_S3_ACCESS_KEY_ID"),
+                "secret_key": env("MEDIA_S3_SECRET_ACCESS_KEY"),
+                "location": "media",
+                # Private bucket: photo links are signed and expire, so drafts stay private.
+                "default_acl": None,
+                "querystring_auth": True,
+                "querystring_expire": int(env("MEDIA_S3_URL_EXPIRE", default="3600")),
+                "file_overwrite": False,
+                "signature_version": "s3v4",
+                "object_parameters": {"CacheControl": "private, max-age=3600"},
+            },
+        },
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
 # Request bodies above this are rejected before reaching views (photos are limited to 5 MB).
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
@@ -212,6 +241,15 @@ SECURE_HSTS_PRELOAD = env_bool("DJANGO_SECURE_HSTS_PRELOAD", default=False)
 SECURE_REDIRECT_EXEMPT = [r"^api/v1/health/$"]
 if env_bool("DJANGO_BEHIND_TLS_PROXY", default=False):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Shared secret for Netlify's signed proxy (netlify.toml `signed`); see apps/core/proxy.py.
+NETLIFY_PROXY_SECRET = env("NETLIFY_PROXY_SECRET", default="")
+# Restricted staging: comma-separated emails and/or @domains allowed to register. With
+# DJANGO_REGISTRATION_RESTRICTED=true an empty list means nobody may register (fail safe).
+REGISTRATION_ALLOWLIST = {
+    item.lower() for item in env_list("DJANGO_REGISTRATION_ALLOWLIST", default=[])
+}
+REGISTRATION_RESTRICTED = env_bool("DJANGO_REGISTRATION_RESTRICTED", default=False)
 
 # Serve /api/v1/schema/ and /api/v1/docs/ (development default; off in production).
 API_DOCS_PUBLIC = env_bool("DJANGO_API_DOCS_PUBLIC", default=DEBUG)

@@ -1,0 +1,4 @@
+# S3-compatible object storage for listing photos when DJANGO_MEDIA_STORAGE=s3 (Render, DEC-59).
+# Installed by render.yaml only; the Docker server keeps photos on disk (DEC-52).
+django-storages==1.14.6
+boto3==1.44.0

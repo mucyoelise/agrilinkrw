@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import (
     authenticate,
     login,
@@ -35,6 +36,20 @@ from apps.core.emails import SendResult
 AUTH_THROTTLES = [AnonRateThrottle, UserRateThrottle, ScopedRateThrottle]
 
 
+def registration_allowed(email: str) -> bool:
+    """Restricted staging (DEC-59): only listed addresses or @domains may register.
+
+    With ``DJANGO_REGISTRATION_RESTRICTED=true`` an empty allowlist closes registration (fail
+    safe). Otherwise an empty ``DJANGO_REGISTRATION_ALLOWLIST`` leaves it open (development).
+    """
+    allowlist = settings.REGISTRATION_ALLOWLIST
+    if not allowlist:
+        return not settings.REGISTRATION_RESTRICTED
+    email = email.lower()
+    domain = "@" + email.rpartition("@")[2]
+    return email in allowlist or domain in allowlist
+
+
 def _detail(message: str, code: int = status.HTTP_200_OK) -> Response:
     return Response({"detail": message}, status=code)
 
@@ -64,6 +79,11 @@ class RegisterView(APIView):
     def post(self, request: Request) -> Response:
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        if not registration_allowed(serializer.validated_data["email"]):
+            return _detail(
+                "Registration is limited to invited testers during staging.",
+                status.HTTP_403_FORBIDDEN,
+            )
         user = serializer.save()
         emails.send_verification_email(user)
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")

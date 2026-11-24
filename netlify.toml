@@ -1,0 +1,47 @@
+# Netlify configuration for the AgriLink frontend (DEC-59; docs/runbook.md §11).
+# The SPA calls the API on its own origin (/api/v1), so Netlify proxies /api/* to Render:
+# session cookies stay first-party and no CORS is needed.
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# API proxy. `signed` makes Netlify add an x-nf-sign token (HS256) made with the value of the
+# NETLIFY_PROXY_SECRET environment variable (scope must include "Runtime"). The API checks it
+# before trusting the visitor address Netlify reports (backend/apps/core/proxy.py).
+# Netlify gives up on proxied requests after 26 seconds; Render's free tier needs about a
+# minute to wake up, so the first request after a quiet period can fail once (runbook §11).
+[[redirects]]
+  from = "/api/*"
+  to = "https://api.agrilinkrw.teclk.com/api/:splat"
+  status = 200
+  force = true
+  signed = "NETLIFY_PROXY_SECRET"
+
+# Single-page app: every other path is handled by React Router.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Same security headers as deploy/Caddyfile. img-src allows https: because listing photos come
+# from the object storage host (signed links); narrow it to that host once it is chosen.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "same-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    # Restricted staging: keep search engines out.
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

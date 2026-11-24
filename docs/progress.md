@@ -742,3 +742,34 @@ Branch `deploy/render-neon`. No migrations.
 - Listing photos aren't persistent on Render, and `/media/` isn't served in production: a storage decision is needed.
 - No email delivery on Render until an HTTPS provider is chosen (B4). No off-site backups yet (B6).
 - `DJANGO_NUM_PROXIES=1` should be checked again once Netlify proxies `/api`.
+
+### Restricted staging: Netlify + Render + Neon (2026-11-24)
+Branch `staging/netlify-render-neon`. No migrations. The Docker/VPS setup (`deploy/`) is unchanged.
+
+**Changes**
+- `netlify.toml`: build from `frontend` (Node 22, `npm run build`, `dist`); signed proxy `/api/*` to `https://api.agrilinkrw.teclk.com`; SPA fallback; Caddy's security headers; `X-Robots-Tag: noindex`.
+- `apps/core/proxy.py`: checks Netlify's `x-nf-sign` (HS256, `iss`, `exp`) with `NETLIFY_PROXY_SECRET`. Only for valid signatures, the reported visitor address becomes the rate-limit identity; unsigned or forged headers are ignored.
+- Staff-only `GET /api/v1/health/client/` to verify, after deployment, how the API sees the caller's address.
+- `DJANGO_REGISTRATION_ALLOWLIST` (emails/@domains): other registrations get 403 with no account and no email. `DJANGO_REGISTRATION_RESTRICTED=true` (set on Render) keeps registration **closed** if the list is empty (fail safe, warning W011); without it, an empty list leaves registration open (development).
+- Photos: `DJANGO_MEDIA_STORAGE=s3` (private bucket, signed links expiring after 1 h, `MEDIA_S3_*`). `django-storages 1.14.6` + `boto3 1.44.0` are in `requirements-storage.txt`, installed by Render only. An unknown storage name fails at startup.
+- Deploy checks W009 (local photo storage on Render), W010 (S3 without bucket or keys) and W011 (restricted registration with an empty allowlist).
+- `render.yaml`: storage packages, proxy secret, allowlist, Resend and S3 variables.
+- Docs: runbook §11 rewritten (Render settings, all variables, Neon, safe migrations, S3, Netlify, post-deploy checks, limits), DEC-59, B3, README, `.env.example`.
+
+**Checks executed (actual results)**
+| Check | Result |
+|---|---|
+| Backend `ruff check` / `format --check` / `makemigrations --check` / `spectacular --validate --fail-on-warn` | Clean / clean / no changes / valid |
+| Backend `pytest` | **410 passed** (15 new in `apps/core/tests/test_staging.py`); the new tests also pass with `storages`/`boto3` unavailable, as in CI |
+| Frontend `npm run check` | All pass; 147 tests; production build OK |
+| `render.yaml` | Parses; all 34 variables are read by the code |
+| S3 storage, offline | Signed (SigV4) links with 1 h expiry, endpoint/bucket path correct, no secret in the URL |
+
+New tests cover: signature checks (wrong secret, expired, `alg: none`, wrong issuer, garbage); visitor address only from signed requests; staff-only diagnostics; sign-in, `/me` and sign-out through the proxy with CSRF (missing token and foreign Origin rejected; cookies Secure, HttpOnly, SameSite=Lax, host-only); health over plain HTTP while other paths redirect; allowlist; S3 settings; W009/W010.
+
+**Not done / caveats**
+- Not deployed: Neon, Render, Netlify, the object storage bucket, Resend and DNS need the product owner's accounts.
+- A live S3 round trip (upload, fetch, delete) wasn't run. A local S3 emulator was blocked by the permission system, and the MinIO image couldn't be pulled. Do the photo upload check after deployment (runbook §11.5).
+- How Netlify and Render forward the visitor address isn't documented by either; verify with `/api/v1/health/client/` after deployment and adjust `DJANGO_NUM_PROXIES` if needed.
+- Render's cold start (~1 min) is longer than Netlify's 26 s proxy timeout: the first request after a quiet period can fail once.
+- Test data and invited testers only until the legal review (B1).

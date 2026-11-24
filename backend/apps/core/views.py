@@ -8,10 +8,13 @@ from django.views.defaults import page_not_found
 from django.views.defaults import server_error as server_error_page
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
+
+from apps.core.proxy import ORIGINAL_XFF
 
 logger = logging.getLogger(__name__)
 
@@ -75,3 +78,39 @@ def not_found(request: HttpRequest, exception: Exception) -> HttpResponse:
     if request.path.startswith("/api/"):
         return JsonResponse({"detail": "Not found."}, status=404)
     return page_not_found(request, exception)
+
+
+class ClientAddressView(APIView):
+    """Staff only: how the API sees the caller's address, to verify proxy settings (DEC-59).
+
+    Shows only the requesting staff member's own addresses, never other users' data.
+    """
+
+    permission_classes = [IsAdminUser]
+
+    @extend_schema(
+        summary="Caller address as seen by the API (staff only)",
+        responses={
+            200: inline_serializer(
+                name="ClientAddressResponse",
+                fields={
+                    "remote_addr": serializers.CharField(),
+                    "x_forwarded_for": serializers.CharField(),
+                    "x_nf_client_connection_ip": serializers.CharField(),
+                    "signed_proxy": serializers.BooleanField(),
+                    "throttle_identity": serializers.CharField(),
+                },
+            )
+        },
+    )
+    def get(self, request: Request) -> Response:
+        meta = request.META
+        return Response(
+            {
+                "remote_addr": meta.get("REMOTE_ADDR", ""),
+                "x_forwarded_for": meta.get(ORIGINAL_XFF, meta.get("HTTP_X_FORWARDED_FOR", "")),
+                "x_nf_client_connection_ip": meta.get("HTTP_X_NF_CLIENT_CONNECTION_IP", ""),
+                "signed_proxy": getattr(request._request, "via_signed_proxy", False),
+                "throttle_identity": AnonRateThrottle().get_ident(request),
+            }
+        )
