@@ -43,12 +43,18 @@ def test_api_500_is_json_without_details() -> None:
     ("overrides", "expected"),
     [
         (
-            {"EMAIL_BACKEND": "django.core.mail.backends.console.EmailBackend"},
-            {"agrilink.W001", "agrilink.W002", "agrilink.W003", "agrilink.W005"},
+            {
+                "EMAIL_BACKEND": "django.core.mail.backends.console.EmailBackend",
+                "DEFAULT_FROM_EMAIL": "AgriLink Rwanda <no-reply@localhost>",
+            },
+            {"agrilink.W001", "agrilink.W002", "agrilink.W003", "agrilink.W005", "agrilink.W008"},
         ),
         (
             {
                 "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+                "EMAIL_HOST": "smtp.example.org",
+                "EMAIL_HOST_PASSWORD": "placeholder-not-a-secret",
+                "DEFAULT_FROM_EMAIL": "AgriLink Rwanda <no-reply@agrilinkrw.teclk.com>",
                 "CACHES": {
                     "default": {
                         "BACKEND": "django.core.cache.backends.db.DatabaseCache",
@@ -58,6 +64,25 @@ def test_api_500_is_json_without_details() -> None:
                 "FRONTEND_URL": "https://agrilink.example",
             },
             {"agrilink.W003"},
+        ),
+        (
+            {
+                "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+                "EMAIL_HOST": "localhost",
+                "EMAIL_HOST_PASSWORD": "",
+                "DEFAULT_FROM_EMAIL": "AgriLink Rwanda <no-reply@localhost>",
+                "FRONTEND_URL": "http://localhost:5173",
+            },
+            {"agrilink.W002", "agrilink.W003", "agrilink.W005", "agrilink.W006", "agrilink.W008"},
+        ),
+        (
+            {
+                "EMAIL_BACKEND": "apps.core.email_backends.ResendEmailBackend",
+                "RESEND_API_KEY": "",
+                "DEFAULT_FROM_EMAIL": "AgriLink Rwanda <no-reply@agrilinkrw.teclk.com>",
+                "FRONTEND_URL": "http://localhost:5173",
+            },
+            {"agrilink.W002", "agrilink.W003", "agrilink.W005", "agrilink.W007"},
         ),
     ],
 )

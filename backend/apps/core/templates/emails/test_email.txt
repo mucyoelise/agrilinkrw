@@ -1,0 +1,9 @@
+{% autoescape off %}Email delivery test
+
+This message confirms that {{ app_name }} can send email with the {{ provider }} configuration.
+
+Reference: {{ reference }}
+Sent: {{ sent_at }}
+
+No action is needed. It was sent once, by an operator, with the send_test_email command.
+{% endautoescape %}

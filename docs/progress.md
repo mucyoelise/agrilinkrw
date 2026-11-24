@@ -686,3 +686,37 @@ For each phase add: date, Git commit, work completed, migrations, tests executed
 **Remaining launch blockers:** B1 legal review, B2 privacy notice and account deletion, B3 server/hosting, B4 email provider, B5 Kinyarwanda, B6 off-site backups, B7 staff 2FA decision, B9 locations dataset. B8 is done for the app's dependencies, with the image follow-ups above.
 
 **Local tools:** the audit tools (puppeteer-core, axe-core, the audit scripts and screenshots) are in `~/.cache/agrilink-a11y-tools`, outside the project; delete that folder when no longer needed. The image `aquasec/trivy:0.58.1` and the images `agrilink-api:b8` / `agrilink-web:b8` are local only.
+
+### Email delivery: Gmail SMTP locally, HTTPS provider ready for Render (2026-11-24)
+Branch `feature/email-delivery`. No migrations and no new dependencies.
+
+**What was there:** verification and password-reset emails (plain text, `send_mail`), and short notification emails for inquiries, orders, transport and community answers (`marketplace.services.notify`), all through Django's console backend. **There are no farm invitation emails:** members are added directly (DEC-16). None were added.
+
+**Changes**
+- `DJANGO_EMAIL_PROVIDER` = `console` (default) / `smtp` / `resend` (DEC-57). `DJANGO_EMAIL_BACKEND` with a dotted path still works, so older `.env` files are unaffected. An unknown provider name fails at startup. `EMAIL_TIMEOUT` (15 s) stops requests from hanging on an unreachable server. Gmail App Password spaces are removed for `smtp.gmail.com` only.
+- `apps/core/email_backends.py`: `ResendEmailBackend`, which uses the HTTPS API (port 443, standard library only) and gives errors without credentials.
+- `apps/core/emails.py`: one sender for all emails (HTML + text, branded base layout), a per-account limit for verification/reset emails (1/min, 5/h, configurable), and failure logs with the user id and a short reason only.
+- Templates: new HTML versions of verify/reset; notification and test-email templates; expiry wording taken from the real settings. Subjects: "Confirm your email address — AgriLink Rwanda", "Reset your AgriLink Rwanda password", notifications unchanged.
+- "Resend verification" now answers 429 when limited and 503 when sending failed. The frontend already shows both as friendly messages. Password reset still answers identically in every case.
+- `manage.py send_test_email --to <one address> [--provider smtp|resend|console]`: sends one message, prints the server reply (e.g. `250 2.0.0 OK`) and says that this is acceptance, not inbox delivery. It never prints the password.
+- Deploy checks W006 (SMTP without host/password), W007 (Resend without key), W008 (placeholder sender); W001's hint updated.
+- `backend/.env.example`, `deploy/.env.production.example`, README "Email", runbook §10 (Gmail steps, Render variables), production-readiness B4, decisions DEC-54/DEC-57.
+
+**Checks executed (actual results)**
+| Check | Result |
+|---|---|
+| Backend `ruff check`, `ruff format`, `makemigrations --check` | Clean / clean / no changes |
+| Backend `pytest` | **395 passed** (was 376; 17 new in `apps/core/tests/test_emails.py`, 2 new deploy-check cases) |
+| Frontend `npm run check` | All pass; 147 tests; build OK (frontend unchanged) |
+| `check --deploy` with `DJANGO_EMAIL_PROVIDER=resend` and no key | W007 and W008 reported as expected |
+| `send_test_email` locally | console: printed and not sent; `--provider smtp` with an empty password: refused before connecting |
+| HTML rendering | Verified in headless Chrome at 375 px and 900 px widths |
+
+New tests cover: HTML+text parts and correct `FRONTEND_URL` links; verification and reset tokens accepted, expired ones rejected, reset single use; per-account limits that bypass per-IP throttles; generic responses and no secrets or addresses in logs when SMTP auth fails; escaping of user-controlled titles; the Resend payload, errors and missing key; the test command's SMTP reply, auth failure hint, single recipient and `--provider` override; tests always use the in-memory backend.
+
+**Not done / caveats**
+- Real Gmail SMTP delivery: the product owner entered the App Password locally and reported the test email working (2026-11-24). Production delivery on Render is still untested (needs a provider, B4).
+- No email provider account exists yet; Resend is supported but not chosen or connected (B4). Domain SPF/DKIM/DMARC are not set.
+- Email text is English only; the templates aren't translated (B5).
+- HTML was checked in a browser, not in real mail clients (Gmail app, Outlook).
+- The hosting plan (Netlify + Render + Neon) differs from DEC-51 (single Docker server). Cookie/CSRF settings for a split frontend/API domain aren't part of this change.

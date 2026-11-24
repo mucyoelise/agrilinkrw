@@ -30,6 +30,7 @@ from apps.accounts.serializers import (
     RegisterSerializer,
 )
 from apps.accounts.tokens import decode_uid, password_reset_tokens, read_email_verification_token
+from apps.core.emails import SendResult
 
 AUTH_THROTTLES = [AnonRateThrottle, UserRateThrottle, ScopedRateThrottle]
 
@@ -227,5 +228,16 @@ class EmailVerifyResendView(APIView):
     def post(self, request: Request) -> Response:
         if request.user.is_email_verified:
             return _detail("Your email address is already confirmed.")
-        emails.send_verification_email(request.user)
+        result = emails.send_verification_email(request.user)
+        if result == SendResult.LIMITED:
+            return _detail(
+                "A verification email was sent recently. Please wait a minute and try again.",
+                status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        if result == SendResult.FAILED:
+            # The user's own account, so no enumeration risk; details stay in the server log.
+            return _detail(
+                "We could not send the email right now. Please try again later.",
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         return _detail("Verification email sent.")

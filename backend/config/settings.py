@@ -113,18 +113,44 @@ AUTH_PASSWORD_VALIDATORS = [
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
 
 # --- Email ---------------------------------------------------------------------------------
-# Development default prints emails to the console; no email gateway is configured (Phase 1).
-EMAIL_BACKEND = env(
-    "DJANGO_EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
-)
+# DJANGO_EMAIL_PROVIDER picks the delivery method without code changes (docs/runbook.md):
+#   console - print emails in the runserver output (development default, nothing is sent)
+#   smtp    - any SMTP server, e.g. Gmail on port 587 with STARTTLS for local testing
+#   resend  - Resend's HTTPS API on port 443, for hosts that block SMTP (Render free tier)
+# A full dotted path in DJANGO_EMAIL_BACKEND still overrides the provider (older .env files).
+# Automated tests always use Django's in-memory backend: the test runner replaces this value.
+EMAIL_PROVIDERS = {
+    "console": "django.core.mail.backends.console.EmailBackend",
+    "smtp": "django.core.mail.backends.smtp.EmailBackend",
+    "resend": "apps.core.email_backends.ResendEmailBackend",
+}
+EMAIL_PROVIDER = env("DJANGO_EMAIL_PROVIDER", default="console").strip().lower()
+if EMAIL_PROVIDER not in EMAIL_PROVIDERS:
+    raise ImproperlyConfigured(
+        f"DJANGO_EMAIL_PROVIDER must be one of: {', '.join(EMAIL_PROVIDERS)}."
+    )
+EMAIL_BACKEND = env("DJANGO_EMAIL_BACKEND", default="") or EMAIL_PROVIDERS[EMAIL_PROVIDER]
+# SMTP (provider "smtp"). Credentials only ever come from the environment / backend/.env.
 EMAIL_HOST = env("DJANGO_EMAIL_HOST", default="localhost")
 EMAIL_PORT = int(env("DJANGO_EMAIL_PORT", default="25"))
 EMAIL_HOST_USER = env("DJANGO_EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("DJANGO_EMAIL_HOST_PASSWORD", default="")
-EMAIL_USE_TLS = env_bool("DJANGO_EMAIL_USE_TLS", default=False)
+if EMAIL_HOST.lower() == "smtp.gmail.com":
+    # Google shows App Passwords in groups ("abcd efgh ijkl mnop"); the spaces aren't part of it.
+    EMAIL_HOST_PASSWORD = EMAIL_HOST_PASSWORD.replace(" ", "")
+EMAIL_USE_TLS = env_bool("DJANGO_EMAIL_USE_TLS", default=False)  # STARTTLS (port 587)
+# Seconds before an unreachable email server gives up, so requests cannot hang on it.
+EMAIL_TIMEOUT = int(env("DJANGO_EMAIL_TIMEOUT", default="15"))
+# HTTPS API (provider "resend").
+RESEND_API_KEY = env("RESEND_API_KEY", default="")
 DEFAULT_FROM_EMAIL = env(
     "DJANGO_DEFAULT_FROM_EMAIL", default="AgriLink Rwanda <no-reply@localhost>"
 )
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+# Per-account limit for verification and password reset emails (apps.core.emails): one per
+# cooldown and at most this many per hour, on top of the per-IP "auth" throttle.
+EMAIL_RECIPIENT_COOLDOWN_SECONDS = int(env("DJANGO_EMAIL_RECIPIENT_COOLDOWN", default="60"))
+EMAIL_RECIPIENT_HOURLY_LIMIT = int(env("DJANGO_EMAIL_RECIPIENT_HOURLY_LIMIT", default="5"))
 # Base URL of the web app, used to build links in emails.
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
 

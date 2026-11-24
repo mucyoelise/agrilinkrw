@@ -105,8 +105,15 @@ cd frontend && npm run dev
 - Swagger UI: http://127.0.0.1:8000/api/v1/docs/ (loads Swagger UI assets from a CDN)
 - Django admin: http://127.0.0.1:8000/admin/ (create an admin with `.venv/bin/python manage.py createsuperuser`; it asks for an email address)
 
-### Emails in development
-No email provider is configured. Verification and password-reset emails are **printed in the Django runserver terminal**. Copy the `http://localhost:5173/verify-email?token=…` or `/reset-password?uid=…&token=…` link from there into the browser. Set the `DJANGO_EMAIL_*` variables in `backend/.env` to use a real SMTP server.
+### Email
+By default (`DJANGO_EMAIL_PROVIDER=console`) verification, password-reset and notification emails are **printed in the Django runserver terminal**. Copy the `http://localhost:5173/verify-email?token=…` or `/reset-password?uid=…&token=…` link from there into the browser. Automated tests always use an in-memory backend and never send email.
+
+To test real delivery with Gmail SMTP, put your Google App Password after `DJANGO_EMAIL_HOST_PASSWORD=` in **`backend/.env`** (git-ignored; see `backend/.env.example`). Then send one test message to yourself:
+```bash
+cd backend
+.venv/bin/python manage.py send_test_email --to you@gmail.com --provider smtp
+```
+"Accepted" in the output means Gmail's SMTP server took the message; check your Inbox and Spam to confirm it arrived. For all settings, the per-account limits, and how to switch to an HTTPS provider (Resend) on Render, where SMTP is blocked, see `docs/runbook.md` §10.
 
 ### Rwanda locations
 Migrations seed the 5 provinces and 30 districts. Sectors, cells and villages must be imported from an authoritative CSV (one row per village):
