@@ -10,6 +10,22 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# One address only: the site's default Netlify address redirects to the custom domain, so
+# cookies, CSRF (DJANGO_CSRF_TRUSTED_ORIGINS) and the API proxy are used on a single origin.
+# Must stay first: Netlify applies the first matching rule. Deploy previews have other
+# hostnames (deploy-preview-N--agrilinkrw.netlify.app) and are not affected.
+[[redirects]]
+  from = "https://agrilinkrw.netlify.app/*"
+  to = "https://agrilinkrw.teclk.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://agrilinkrw.netlify.app/*"
+  to = "https://agrilinkrw.teclk.com/:splat"
+  status = 301
+  force = true
+
 # API proxy. `signed` makes Netlify add an x-nf-sign token (HS256) made with the value of the
 # NETLIFY_PROXY_SECRET environment variable (scope must include "Runtime"). The API checks it
 # before trusting the visitor address Netlify reports (backend/apps/core/proxy.py).
