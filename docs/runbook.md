@@ -194,7 +194,7 @@ Generate random values locally, e.g. `python3 -c "import secrets; print(secrets.
 
 ### 2. Render web service
 1. **New → Blueprint**, repository `mucyoelise/agrilinkrw`, branch `main`. Enter the **ask** values.
-2. Wait for the deploy, then open `https://agrilinkrw-api.onrender.com/api/v1/health/` (Render shows the exact address).
+2. Wait for the deploy, then open `https://agrilinkrw-api.onrender.com/api/v1/health/` (Render shows the exact address). The deploy log's `Checking out commit … in branch main` line must name `main`; if the service was created from another branch, change it under **Settings → Build & Deploy → Branch**. Django's `security.W005`/`W021` (HSTS subdomains/preload, off on purpose) are expected; `security.W009` appears while `DJANGO_SECRET_KEY` is the value Render generated (shorter than Django's 50 characters) and goes away if it is replaced with a longer random value.
 3. **Custom domain:** in Render, open **Settings → Custom Domains → Add** `api.agrilinkrw.teclk.com`. In Netlify, open **Domains → teclk.com → DNS settings** and add a `CNAME` record named `api.agrilinkrw` pointing to the `onrender.com` address. Once the certificate is issued, open `https://api.agrilinkrw.teclk.com/api/v1/health/`.
 4. **First admin:** the free tier has no shell. Run it from your own computer against Neon (values typed only in your terminal):
    ```bash
@@ -210,11 +210,13 @@ Render's disk is wiped on every deploy and restart, so `DJANGO_MEDIA_STORAGE=s3`
 3. Photos are saved under `media/listings/<id>/` with random names. The API returns signed links that expire after an hour (`MEDIA_S3_URL_EXPIRE`), so draft photos stay private.
 4. Afterwards, narrow `img-src` in `netlify.toml` from `https:` to the bucket host.
 
+**Staging uses Backblaze B2** (chosen 2026-12-08: free 10 GB, no payment method asked at sign-up; Cloudflare R2 was not used). Account region **EU Central** (fixed at sign-up). Bucket `agrilink-staging-media`: private, lifecycle "Keep only the last version of the file" (otherwise deleted photos stay as hidden versions). Application key `agrilink-staging-render`: that bucket only, Read and Write (the master key doesn't work with the S3 API). On Render: `MEDIA_S3_ENDPOINT_URL=https://s3.eu-central-003.backblazeb2.com`, `MEDIA_S3_REGION=eu-central-003`, `MEDIA_S3_ACCESS_KEY_ID` = the `keyID`, `MEDIA_S3_SECRET_ACCESS_KEY` = the `applicationKey` (shown once; if lost, delete the key and create a new one).
+
 ### 4. Netlify frontend
 1. **Add new site → Import from Git →** `mucyoelise/agrilinkrw`. `netlify.toml` sets base `frontend`, command `npm run build`, publish `dist`, and Node 22.
 2. **Site configuration → Environment variables:** add `NETLIFY_PROXY_SECRET` with **the same value as on Render**, scope including **Runtime**. Netlify signs each proxied request with it (`x-nf-sign`, HS256). The API trusts the visitor address Netlify reports only when that signature is valid (`apps/core/proxy.py`), so each visitor gets their own rate limit and nobody can forge one.
 3. **Domain management:** add `agrilinkrw.teclk.com` (Netlify DNS creates the record) and wait for HTTPS.
-4. Netlify proxies `/api/*` to `https://api.agrilinkrw.teclk.com/api/:splat`; everything else falls back to the React app. Security headers match `deploy/Caddyfile`.
+4. `https://agrilinkrw.netlify.app/*` redirects (301) to the same path on `https://agrilinkrw.teclk.com`, so the app is used on one address only (the first rules in `netlify.toml`; check with `curl -I https://agrilinkrw.netlify.app/market`). Netlify proxies `/api/*` to `https://api.agrilinkrw.teclk.com/api/:splat`; everything else falls back to the React app. Security headers match `deploy/Caddyfile`.
 
 ### 5. Checks after deployment
 - `https://agrilinkrw.teclk.com/api/v1/health/` returns `ok` (through the proxy).

@@ -773,3 +773,21 @@ New tests cover: signature checks (wrong secret, expired, `alg: none`, wrong iss
 - How Netlify and Render forward the visitor address isn't documented by either; verify with `/api/v1/health/client/` after deployment and adjust `DJANGO_NUM_PROXIES` if needed.
 - Render's cold start (~1 min) is longer than Netlify's 26 s proxy timeout: the first request after a quiet period can fail once.
 - Test data and invited testers only until the legal review (B1).
+
+### Restricted staging rollout (started 2026-12-08)
+Configuration in the hosting accounts only; no code changes, no migrations. In progress.
+
+**Done (actual results)**
+| Step | Result |
+|---|---|
+| Neon + Render Blueprint | `https://agrilinkrw-api.onrender.com/api/v1/health/` 200, `status ok`, `database ok`; HTTP → HTTPS 301; `/api/v1/docs/` and `/admin/` 404; `/api/v1/health/client/` 403 for anonymous callers |
+| Photo storage | Backblaze B2 instead of Cloudflare R2 (no payment method wanted): private bucket `agrilink-staging-media`, EU Central, bucket-limited key; the five `MEDIA_S3_*` values set on Render; `agrilink.W010` no longer in the deploy log (runbook §11.3) |
+| Render branch | The service was deploying `staging/netlify-render-neon` (`f7be7bc`); switched to `main`, deploy log shows `a26d401` in branch `main` |
+| Deploy log warnings | `agrilink.W001` (console email, expected), Django `security.W005`/`W021` (intended), `security.W009` (Render's generated secret key is shorter than 50 characters; optional replacement) |
+
+**Not done / caveats**
+- No photo has been uploaded yet: a real upload, signed link, unsigned refusal and persistence after a redeploy are still to test.
+- DNS: `agrilinkrw.teclk.com` now serves the site (the self-pointing CNAME was replaced through Netlify domain management), but `api.agrilinkrw.teclk.com` has no record yet, so `/api/*` through Netlify returns 502.
+- `netlify.toml`: `agrilinkrw.netlify.app` redirects (301) to `agrilinkrw.teclk.com`; edited locally, not yet committed or deployed.
+- `NETLIFY_PROXY_SECRET` is set in Netlify (product owner, 2026-12-08) and the Render Blueprint now tracks `main`; the signature is still to verify with `/api/v1/health/client/`. First admin, end-to-end tests and Resend still to do.
+- Test data and invited testers only until the legal review (B1).
