@@ -60,11 +60,63 @@ export const FinanceIcon = (p: ComponentProps<'svg'>) => (
   </Svg>
 )
 
+export const MarketIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="M4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 20v-5h4v5" />
+  </Svg>
+)
+
+export const InquiryIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 9h8M8 12h5" />
+  </Svg>
+)
+
+export const OrderIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="m4 8 8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8" />
+  </Svg>
+)
+
+export const TransportIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="M7 17H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h10v11h-3M14 10h4l3 3v3a1 1 0 0 1-1 1h-1" />
+    <circle cx="9" cy="17" r="2" />
+    <circle cx="17" cy="17" r="2" />
+  </Svg>
+)
+
+export const CommunityIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <circle cx="9" cy="8.5" r="3" />
+    <path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M15.5 5.8a3 3 0 0 1 0 5.4M17 14.4c2 .7 3.5 2.4 3.5 4.6" />
+  </Svg>
+)
+
+export const AccountIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <circle cx="12" cy="8.5" r="3.5" />
+    <path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6" />
+  </Svg>
+)
+
+export const MonitorIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="M3 12h4l2.5-6 5 12 2.5-6h4" />
+  </Svg>
+)
+
 export const SettingsIcon = (p: ComponentProps<'svg'>) => (
   <Svg {...p}>
     <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
     <circle cx="16" cy="7" r="2" />
     <circle cx="10" cy="17" r="2" />
+  </Svg>
+)
+
+export const AlertIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="M12 4 2.5 20h19zM12 10v4.5M12 17.2h.01" />
   </Svg>
 )
 

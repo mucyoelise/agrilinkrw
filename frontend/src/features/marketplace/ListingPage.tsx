@@ -96,7 +96,7 @@ function ListingView({ listing }: { listing: PublicListing }) {
           )}
           <Link
             to={`/market/sellers/${listing.seller.id}`}
-            className="bg-card hover:border-primary flex flex-wrap items-center gap-2 rounded-lg border p-3 text-sm"
+            className="bg-card hover:border-primary flex flex-wrap items-center gap-2 rounded-lg border p-3 text-sm shadow-sm"
           >
             <span className="text-muted-foreground">{t('market.soldBy')}</span>
             <span className="font-medium">{listing.seller.shop_name}</span>

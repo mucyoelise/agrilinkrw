@@ -7,6 +7,7 @@ from django.contrib.auth import (
     update_session_auth_hash,
 )
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
@@ -19,7 +20,7 @@ from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle, User
 from rest_framework.views import APIView
 
 from apps.accounts import emails
-from apps.accounts.models import User
+from apps.accounts.models import ApprovalStatus, User
 from apps.accounts.serializers import (
     CurrentUserSerializer,
     DetailSerializer,
@@ -74,7 +75,9 @@ class RegisterView(APIView):
     throttle_scope = "auth"
 
     @extend_schema(
-        summary="Register with email", request=RegisterSerializer, responses=CurrentUserSerializer
+        summary="Register with email (waits for approval)",
+        request=RegisterSerializer,
+        responses={201: DetailSerializer},
     )
     def post(self, request: Request) -> Response:
         serializer = RegisterSerializer(data=request.data)
@@ -86,8 +89,10 @@ class RegisterView(APIView):
             )
         user = serializer.save()
         emails.send_verification_email(user)
-        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-        return Response(CurrentUserSerializer(user).data, status=status.HTTP_201_CREATED)
+        return _detail(
+            "Your registration was received. An administrator will review it.",
+            status.HTTP_201_CREATED,
+        )
 
 
 @method_decorator(csrf_protect, name="dispatch")
@@ -106,9 +111,26 @@ class LoginView(APIView):
             password=serializer.validated_data["password"],
         )
         if user is None:
-            return _detail("Invalid email or password.", status.HTTP_400_BAD_REQUEST)
+            return self._refusal(serializer.validated_data)
         login(request, user)
         return Response(CurrentUserSerializer(user).data)
+
+    def _refusal(self, data: dict) -> Response:
+        """Explain a pending or rejected registration, but only to someone with its password."""
+        user = (
+            User.objects.filter(email__iexact=data["email"].strip())
+            .exclude(approval_status=ApprovalStatus.APPROVED)
+            .first()
+        )
+        if user is None or not user.check_password(data["password"]):
+            return _detail("Invalid email or password.", status.HTTP_400_BAD_REQUEST)
+        message = (
+            "Your account is waiting for approval by an administrator. "
+            "We will email you when it is approved."
+            if user.approval_status == ApprovalStatus.PENDING
+            else "Your registration was not approved."
+        )
+        return _detail(message, status.HTTP_403_FORBIDDEN)
 
 
 class LogoutView(APIView):
@@ -228,7 +250,9 @@ class EmailVerifyView(APIView):
         serializer = EmailVerifySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = read_email_verification_token(serializer.validated_data["token"])
-        user = User.objects.filter(pk=data["uid"], is_active=True).first() if data else None
+        # People can confirm their email while the registration waits for approval.
+        may_confirm = Q(is_active=True) | Q(approval_status=ApprovalStatus.PENDING)
+        user = User.objects.filter(may_confirm, pk=data["uid"]).first() if data else None
         if user is None or user.email.lower() != str(data["email"]).lower():
             return _detail(
                 "This verification link is invalid or has expired.", status.HTTP_400_BAD_REQUEST

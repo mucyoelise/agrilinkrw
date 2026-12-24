@@ -4,10 +4,22 @@ import { Navigate, useLocation } from 'react-router'
 
 import { LoadingState } from '@/components/ui/spinner'
 
-import { useCurrentUser } from './api'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+
+import { isTransportCompany, useCurrentUser } from './api'
 import { safeNext } from './redirect'
 
-export function RequireAuth({ children }: { children: ReactNode }) {
+/**
+ * Signed-in pages. System administrators have their own portal, so farmer, buyer and seller pages
+ * send them there unless the page is shared (`allowAdmin`).
+ */
+export function RequireAuth({
+  children,
+  allowAdmin = false,
+}: {
+  children: ReactNode
+  allowAdmin?: boolean
+}) {
   const { t } = useTranslation()
   const location = useLocation()
   const { data: user, isPending, isError } = useCurrentUser()
@@ -18,7 +30,24 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     const next = encodeURIComponent(location.pathname + location.search)
     return <Navigate to={`/login?next=${next}`} replace />
   }
+  if (user.is_system_admin && !allowAdmin) return <Navigate to="/system" replace />
   return children
+}
+
+/** Farm start pages: transport companies go to their own dashboard instead. */
+export function FarmHome({ children }: { children: ReactNode }) {
+  const { data: user } = useCurrentUser()
+  return (
+    <RequireAuth>
+      {isTransportCompany(user) ? <Navigate to="/transport/dashboard" replace /> : children}
+    </RequireAuth>
+  )
+}
+
+/** Admin portal pages; everyone else sees "page not found". The API enforces access. */
+export function RequireSystemAdmin({ children }: { children: ReactNode }) {
+  const { data: user } = useCurrentUser()
+  return <RequireAuth allowAdmin>{user?.is_system_admin ? children : <NotFoundPage />}</RequireAuth>
 }
 
 /**

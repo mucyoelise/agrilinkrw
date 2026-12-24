@@ -41,6 +41,12 @@ class Language(models.TextChoices):
     KINYARWANDA = "rw", "Kinyarwanda"
 
 
+class ApprovalStatus(models.TextChoices):
+    PENDING = "pending", "Waiting for approval"
+    APPROVED = "approved", "Approved"
+    REJECTED = "rejected", "Rejected"
+
+
 class User(AbstractUser):
     """Platform account. Signs in with email (DEC-12).
 
@@ -64,6 +70,16 @@ class User(AbstractUser):
         max_length=8, choices=Language.choices, default=Language.ENGLISH
     )
 
+    # Registrations wait for a system administrator (DEC-61). Until approval ``is_active`` is
+    # False, so Django itself refuses sign-in and existing sessions.
+    approval_status = models.CharField(
+        max_length=10, choices=ApprovalStatus.choices, default=ApprovalStatus.APPROVED
+    )
+    approval_decided_at = models.DateTimeField(null=True, blank=True)
+    approval_decided_by = models.ForeignKey(
+        "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"
     REQUIRED_FIELDS: list[str] = []
@@ -84,6 +100,11 @@ class User(AbstractUser):
             models.CheckConstraint(
                 condition=Q(phone_verified_at__isnull=True) | ~Q(phone_number=""),
                 name="accounts_user_phone_verified_requires_number",
+            ),
+            models.CheckConstraint(
+                condition=Q(is_active=False) | Q(approval_status="approved"),
+                name="accounts_user_active_requires_approval",
+                violation_error_message="Only approved accounts can be active.",
             ),
         ]
 
@@ -110,6 +131,7 @@ class PlatformRole(models.TextChoices):
     FARMER = "farmer", "Farmer"
     BUYER = "buyer", "Buyer"
     SUPPLIER = "supplier", "Supplier"
+    TRANSPORTER = "transporter", "Transport company"
 
 
 class UserRole(models.Model):

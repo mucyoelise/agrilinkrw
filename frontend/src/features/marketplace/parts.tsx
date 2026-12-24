@@ -22,7 +22,7 @@ export function ReviewedBadge({ reviewed }: { reviewed: boolean }) {
 export function Price({ price, unit }: { price: string; unit: string }) {
   const { t, i18n } = useTranslation()
   return (
-    <span className="font-semibold tabular-nums">
+    <span className="text-primary font-extrabold tabular-nums">
       {formatRWF(price, i18n.language)}
       <span className="text-muted-foreground font-normal"> / {t(`listingUnits.${unit}`)}</span>
     </span>
@@ -48,7 +48,10 @@ export function PhotoBox({
     return (
       <div
         aria-hidden="true"
-        className={cn('bg-muted flex items-center justify-center rounded-md text-3xl', className)}
+        className={cn(
+          'from-accent to-warning-soft flex items-center justify-center rounded-md bg-linear-135 text-5xl',
+          className,
+        )}
       >
         🌱
       </div>
@@ -78,7 +81,7 @@ export function ListingCard({ listing, footer }: { listing: PublicListing; foote
         <p className="text-muted-foreground text-xs">
           {t(`listingCategories.${listing.category}`)}
         </p>
-        <h3 className="font-semibold break-words">{listing.title}</h3>
+        <h3 className="font-bold break-words">{listing.title}</h3>
         <Price price={listing.price_rwf} unit={listing.unit} />
         <p className="text-muted-foreground text-xs">
           <Quantity quantity={listing.quantity} unit={listing.unit} /> ·{' '}

@@ -145,3 +145,20 @@ Offers, orders, events and stock movements can't be added, changed or deleted in
 | See the report queue and moderation log | No | No (403) | No (403) | No | Yes |
 | Hide / restore / dismiss / mark Kinyarwanda reviewed | No | No | No | No | Yes (logged) |
 | Grant / revoke expert status | No | No | No | No | Django admin only |
+
+### System administrator portal (DEC-60, DEC-61)
+| Operation | Visitor | Signed-in user | Moderator (`is_staff`) | System admin (`is_superuser`) |
+|---|---|---|---|---|
+| Overview, system health, report | No (403) | No (403) | No (403) | Yes |
+| List people (contact details, roles, farm names) | No | No | No | Yes |
+| List registered farms (no finance or notes) | No | No | No | Yes, read-only |
+| Approve / reject a registration | No | No | No | Yes (logged) |
+| Sign in while pending or rejected | No (403 with the reason) | — | — | — |
+
+### Transport company portal (DEC-62)
+| Operation | Visitor | Signed-in user | Transport company (profile owner) |
+|---|---|---|---|
+| Company dashboard | No | 404 without a profile | Own jobs only |
+| Transport requests for an order | No | Only the ones they sent | Not shown which order a job is for |
+
+The `transporter` role only changes navigation; access depends on owning the profile or being a party to the request.

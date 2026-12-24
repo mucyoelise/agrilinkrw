@@ -2,8 +2,8 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 
 import { api, isApiError } from '@/lib/api'
 
-export type PlatformRole = 'farmer' | 'buyer' | 'supplier'
-export const PLATFORM_ROLES: PlatformRole[] = ['farmer', 'buyer', 'supplier']
+export type PlatformRole = 'farmer' | 'buyer' | 'supplier' | 'transporter'
+export const PLATFORM_ROLES: PlatformRole[] = ['farmer', 'buyer', 'supplier', 'transporter']
 
 export type CurrentUser = {
   id: number
@@ -16,6 +16,8 @@ export type CurrentUser = {
   preferred_language: 'en' | 'rw'
   roles: PlatformRole[]
   date_joined: string
+  /** System administrator: gets the admin portal instead of the farmer app (API-enforced). */
+  is_system_admin: boolean
 }
 
 export type RegisterInput = {
@@ -78,11 +80,10 @@ export function useLogin() {
   })
 }
 
+/** Creates an account that waits for a system administrator; it does not sign in. */
 export function useRegister() {
-  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: RegisterInput) => api.post<CurrentUser>('/auth/register/', input),
-    onSuccess: (user) => resetSessionCache(queryClient, user),
+    mutationFn: (input: RegisterInput) => api.post<Detail>('/auth/register/', input),
   })
 }
 
@@ -136,4 +137,11 @@ export function useVerifyEmail(token: string) {
       return result
     },
   })
+}
+
+/** Accounts that only transport goods get the company portal instead of the farm pages. */
+export function isTransportCompany(user: CurrentUser | null | undefined): boolean {
+  return Boolean(
+    user && !user.is_system_admin && user.roles.length === 1 && user.roles[0] === 'transporter',
+  )
 }

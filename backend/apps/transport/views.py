@@ -23,6 +23,7 @@ from apps.transport.models import RequestStatus, TransportProvider, VehicleType
 from apps.transport.serializers import (
     FinanceFarmSerializer,
     MyProviderSerializer,
+    ProviderDashboardSerializer,
     PublicProviderSerializer,
     QuoteSerializer,
     ReasonSerializer,
@@ -54,14 +55,16 @@ class ProviderDirectoryView(MarketView):
             .prefetch_related("service_districts")
         )
         if (district := int_param(request, "district")) is not None:
-            qs = qs.filter(service_districts=district)
+            # Subquery, so the join can't multiply rows of the job count.
+            served = TransportProvider.objects.filter(service_districts=district)
+            qs = qs.filter(pk__in=served.values("pk"))
         if vehicle := choice_param(request, "vehicle", VehicleType.values):
             qs = qs.filter(vehicle_types__contains=[vehicle])
         if q := request.query_params.get("q", "").strip()[:100]:
             for word in q.split()[:5]:
                 qs = qs.filter(Q(business_name__icontains=word) | Q(description__icontains=word))
         return self.paginated(
-            qs.distinct().order_by("business_name", "id"), PublicProviderSerializer
+            qs.order_by("-accepting_requests", "business_name", "id"), PublicProviderSerializer
         )
 
 
@@ -174,6 +177,9 @@ class RequestListView(MarketView):
         parameters=[
             OpenApiParameter("role", OpenApiTypes.STR, enum=["requester", "provider"]),
             OpenApiParameter("status", OpenApiTypes.STR, enum=RequestStatus.values),
+            OpenApiParameter(
+                "order", OpenApiTypes.INT, description="Requests I sent for this marketplace order"
+            ),
         ],
         responses=RequestSerializer(many=True),
     )
@@ -186,7 +192,28 @@ class RequestListView(MarketView):
             qs = qs.filter(provider__user=request.user)
         if value := choice_param(request, "status", RequestStatus.values):
             qs = qs.filter(status=value)
+        if (order := int_param(request, "order")) is not None:
+            # Requester side only: a provider must not learn which order a job belongs to.
+            qs = qs.filter(order=order, requester=request.user)
         return self.paginated(qs.order_by("-created_at", "-id"), RequestSerializer)
+
+
+class MyDashboardView(MarketView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = ProviderDashboardSerializer
+
+    @extend_schema(summary="My transport business overview (404 without a profile)")
+    def get(self, request: Request) -> Response:
+        provider = services.provider_of(request.user)
+        if provider is None:
+            raise Http404
+        to_do = (
+            _party_queryset(request.user)
+            .filter(provider=provider, status__in=services.PROVIDER_TO_DO)
+            .order_by("preferred_date", "id")[:10]
+        )
+        data = {**services.provider_overview(provider), "provider": provider, "to_do": to_do}
+        return Response(self.get_serializer(data).data)
 
 
 class RequestDetailView(MarketView):

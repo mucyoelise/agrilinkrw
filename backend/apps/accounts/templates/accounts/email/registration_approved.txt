@@ -1,0 +1,9 @@
+{% autoescape off %}Hello{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+An administrator approved your {{ app_name }} account. You can now sign in.
+
+{{ link }}
+
+--
+This is an automatic message from {{ app_name }}. Please do not reply.
+{% endautoescape %}

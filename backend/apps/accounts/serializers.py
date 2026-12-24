@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 
-from apps.accounts.models import Language, PlatformRole, User, UserRole
+from apps.accounts.models import ApprovalStatus, Language, PlatformRole, User, UserRole
 from apps.accounts.phone import normalize_rwanda_phone
 
 
@@ -36,6 +36,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
     email_verified = serializers.BooleanField(source="is_email_verified", read_only=True)
     phone_verified = serializers.SerializerMethodField()
     roles = RolesField(required=False)
+    is_system_admin = serializers.BooleanField(source="is_superuser", read_only=True)
 
     class Meta:
         model = User
@@ -50,6 +51,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
             "preferred_language",
             "roles",
             "date_joined",
+            "is_system_admin",
         ]
         read_only_fields = ["id", "email", "date_joined"]
         extra_kwargs = {
@@ -130,7 +132,12 @@ class RegisterSerializer(serializers.Serializer):
     def create(self, validated_data) -> User:
         roles = validated_data.pop("roles", [])
         password = validated_data.pop("password")
-        user = User.objects.create_user(password=password, **validated_data)
+        user = User.objects.create_user(
+            password=password,
+            is_active=False,
+            approval_status=ApprovalStatus.PENDING,
+            **validated_data,
+        )
         _set_roles(user, roles)
         return user
 

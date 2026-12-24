@@ -124,11 +124,13 @@ function ProfileCard({ user }: { user: CurrentUser }) {
               ))}
             </Select>
           </Field>
-          <RoleCheckboxes
-            value={form.roles}
-            onChange={(roles) => setForm({ ...form, roles })}
-            error={errors.fields.roles}
-          />
+          {!user.is_system_admin && (
+            <RoleCheckboxes
+              value={form.roles}
+              onChange={(roles) => setForm({ ...form, roles })}
+              error={errors.fields.roles}
+            />
+          )}
           <SubmitButton pending={update.isPending} pendingLabel={t('common.saving')}>
             {t('common.saveChanges')}
           </SubmitButton>

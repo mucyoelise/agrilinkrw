@@ -4,7 +4,7 @@ import type { RouteObject } from 'react-router'
 import { AppShell } from '@/components/layout/AppShell'
 import { AccountPage } from '@/features/account/AccountPage'
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage'
-import { GuestOnly, RequireAuth } from '@/features/auth/guards'
+import { FarmHome, GuestOnly, RequireAuth, RequireSystemAdmin } from '@/features/auth/guards'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage'
@@ -23,6 +23,17 @@ function lazyPage<M extends Record<string, ComponentType>>(load: () => Promise<M
 }
 
 const DashboardPage = lazyPage(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage')
+const MonitorPage = lazyPage(() => import('@/features/monitoring/MonitorPage'), 'MonitorPage')
+const RegistrationsPage = lazyPage(
+  () => import('@/features/monitoring/AccountPages'),
+  'RegistrationsPage',
+)
+const PeoplePage = lazyPage(() => import('@/features/monitoring/AccountPages'), 'PeoplePage')
+const AdminFarmsPage = lazyPage(
+  () => import('@/features/monitoring/AdminFarmsPage'),
+  'AdminFarmsPage',
+)
+const ReportPage = lazyPage(() => import('@/features/monitoring/ReportPage'), 'ReportPage')
 const PlotsPage = lazyPage(() => import('@/features/plots/PlotsPage'), 'PlotsPage')
 const PlotFormPage = lazyPage(() => import('@/features/plots/PlotFormPage'), 'PlotFormPage')
 const ActivitiesPage = lazyPage(
@@ -79,6 +90,10 @@ const TransportProviderPage = lazyPage(
   () => import('@/features/transport/DirectoryPages'),
   'ProviderPage',
 )
+const TransportDashboardPage = lazyPage(
+  () => import('@/features/transport/TransportDashboardPage'),
+  'TransportDashboardPage',
+)
 const ProviderProfilePage = lazyPage(
   () => import('@/features/transport/ProviderProfilePage'),
   'ProviderProfilePage',
@@ -111,6 +126,10 @@ const TransportRequestPage = lazyPage(
 const guest = (element: ReactNode, redirectTo?: string) => (
   <GuestOnly redirectTo={redirectTo}>{element}</GuestOnly>
 )
+/** Signed-in pages that system administrators use too. */
+const shared = (element: ReactNode) => <RequireAuth allowAdmin>{element}</RequireAuth>
+const system = (element: ReactNode) => <RequireSystemAdmin>{element}</RequireSystemAdmin>
+const farmHome = (element: ReactNode) => <FarmHome>{element}</FarmHome>
 const auth = (element: ReactNode) => <RequireAuth>{element}</RequireAuth>
 
 export const routes: RouteObject[] = [
@@ -125,8 +144,8 @@ export const routes: RouteObject[] = [
       { path: 'forgot-password', element: guest(<ForgotPasswordPage />) },
       { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'verify-email', element: <VerifyEmailPage /> },
-      { path: 'welcome', element: auth(<WelcomePage />) },
-      { path: 'account', element: auth(<AccountPage />) },
+      { path: 'welcome', element: farmHome(<WelcomePage />) },
+      { path: 'account', element: shared(<AccountPage />) },
       // Marketplace: browsing is public; selling and inquiries need an account.
       { path: 'market', element: <MarketPage /> },
       { path: 'market/listings/:listingId', element: <ListingPage /> },
@@ -140,6 +159,7 @@ export const routes: RouteObject[] = [
       { path: 'market/orders/:orderId', element: auth(<OrderPage />) },
       { path: 'transport', element: <TransportPage /> },
       { path: 'transport/providers/:providerId', element: <TransportProviderPage /> },
+      { path: 'transport/dashboard', element: auth(<TransportDashboardPage />) },
       { path: 'transport/provider', element: auth(<ProviderProfilePage />) },
       { path: 'transport/requests', element: auth(<TransportRequestsPage />) },
       { path: 'transport/requests/:requestId', element: auth(<TransportRequestPage />) },
@@ -150,8 +170,13 @@ export const routes: RouteObject[] = [
       { path: 'community/my-articles', element: auth(<MyArticlesPage />) },
       { path: 'community/my-articles/new', element: auth(<ArticleFormPage />) },
       { path: 'community/my-articles/:articleId', element: auth(<ArticleFormPage />) },
-      { path: 'community/moderation', element: auth(<ModerationPage />) },
-      { path: 'farms', element: auth(<FarmsPage />) },
+      { path: 'community/moderation', element: shared(<ModerationPage />) },
+      { path: 'system', element: system(<MonitorPage />) },
+      { path: 'system/registrations', element: system(<RegistrationsPage />) },
+      { path: 'system/people', element: system(<PeoplePage />) },
+      { path: 'system/farms', element: system(<AdminFarmsPage />) },
+      { path: 'system/report', element: system(<ReportPage />) },
+      { path: 'farms', element: farmHome(<FarmsPage />) },
       { path: 'farms/new', element: auth(<CreateFarmPage />) },
       {
         path: 'farms/:farmId',

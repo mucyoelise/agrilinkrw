@@ -64,7 +64,7 @@ function Summary() {
           <RecordedMoney finance={data.totals} />
           {data.harvest_by_crop.length > 0 && (
             <section aria-labelledby="harvest-by-crop" className="space-y-2">
-              <h3 id="harvest-by-crop" className="font-semibold">
+              <h3 id="harvest-by-crop" className="font-bold">
                 {t('crops.summary.harvested')}
               </h3>
               <ul className="flex flex-wrap gap-2 text-sm">
@@ -83,7 +83,7 @@ function Summary() {
           <div className="bg-card overflow-x-auto rounded-lg border shadow-sm">
             <table className="w-full min-w-[40rem] text-sm">
               <caption className="sr-only">{t('crops.summary.tableCaption')}</caption>
-              <thead className="text-muted-foreground border-b text-left text-xs">
+              <thead className="bg-muted/50 text-muted-foreground border-b text-left text-xs tracking-wider uppercase">
                 <tr>
                   <th scope="col" className="p-3 font-medium">
                     {t('crops.fields.crop')}

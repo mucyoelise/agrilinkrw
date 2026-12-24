@@ -15,6 +15,7 @@ import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 import { formatCalendarDate, formatKigaliDateTime, formatRWF } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { OrderTransport } from '@/features/transport/OrderTransport'
 
 import {
   unitAmount,
@@ -265,13 +266,14 @@ export function OrderPage() {
       )}
       {cancelling && <CancelForm orderId={data.id} onDone={() => setCancelling(false)} />}
 
+      <OrderTransport order={data} />
       <FinanceSection order={data} />
 
       <section aria-labelledby="history-title" className="space-y-2">
-        <h2 id="history-title" className="font-semibold">
+        <h2 id="history-title" className="font-bold">
           {t('market.orders.history')}
         </h2>
-        <ol className="bg-card divide-y rounded-lg border text-sm">
+        <ol className="bg-card divide-y rounded-lg border text-sm shadow-sm">
           {data.events.map((event) => (
             <li key={event.id} className="flex flex-wrap justify-between gap-2 p-3">
               <span>
@@ -327,7 +329,11 @@ function CancelForm({ orderId, onDone }: { orderId: number; onDone: () => void }
   }
 
   return (
-    <form onSubmit={submit} noValidate className="bg-card space-y-3 rounded-lg border p-4">
+    <form
+      onSubmit={submit}
+      noValidate
+      className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
+    >
       {errors.form && <Alert variant="error">{errors.form}</Alert>}
       <Field
         label={t('market.orders.cancelReason')}
@@ -362,8 +368,11 @@ function FinanceSection({ order }: { order: OrderDetail }) {
   if (order.status === 'cancelled') return null
 
   return (
-    <section aria-labelledby="finance-title" className="bg-card space-y-3 rounded-lg border p-4">
-      <h2 id="finance-title" className="font-semibold">
+    <section
+      aria-labelledby="finance-title"
+      className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
+    >
+      <h2 id="finance-title" className="font-bold">
         {t('market.orders.finance.title')}
       </h2>
       {order.status !== 'completed' ? (

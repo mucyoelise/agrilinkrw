@@ -200,6 +200,8 @@ export type OrderEvent = {
   created_at: string
 }
 export type OrderDetail = Order & {
+  /** Suggested pickup when arranging transport. */
+  listing_district: { id: number; name: string; province: number }
   terms: string
   fulfilled_at: string | null
   completed_at: string | null

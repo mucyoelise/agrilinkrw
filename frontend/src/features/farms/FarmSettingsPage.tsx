@@ -32,7 +32,7 @@ export function FarmSettingsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">{t('farmNav.settings')}</h2>
+        <h2 className="text-xl font-bold">{t('farmNav.settings')}</h2>
         {canEdit && (
           <Link to={`/farms/${farm.id}/edit`} className={buttonVariants({ variant: 'outline' })}>
             {t('farms.detail.edit')}
@@ -69,7 +69,7 @@ export function FarmSettingsPage() {
 
       {farm.my_role === 'owner' && (
         <section aria-labelledby="danger" className="border-destructive/40 rounded-lg border p-4">
-          <h2 id="danger" className="font-semibold">
+          <h2 id="danger" className="font-bold">
             {t('farms.archive.title')}
           </h2>
           <p className="text-muted-foreground mt-1 text-sm">{t('farms.archive.body')}</p>

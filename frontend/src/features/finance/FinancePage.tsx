@@ -304,7 +304,7 @@ function CategoryBreakdown({
                     <div
                       className={cn(
                         'h-full rounded-full',
-                        kind === 'income' ? 'bg-success' : 'bg-secondary-foreground/60',
+                        kind === 'income' ? 'bg-progress' : 'bg-warning',
                       )}
                       style={{ width: `${share}%` }}
                     />

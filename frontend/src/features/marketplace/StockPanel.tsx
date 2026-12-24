@@ -47,9 +47,12 @@ export function StockPanel({ listing }: { listing: MyListing }) {
   }
 
   return (
-    <section aria-labelledby="stock-title" className="bg-card space-y-3 rounded-lg border p-4">
+    <section
+      aria-labelledby="stock-title"
+      className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
+    >
       <div>
-        <h2 id="stock-title" className="font-semibold">
+        <h2 id="stock-title" className="font-bold">
           {t('market.stock.title')}
         </h2>
         <p className="text-muted-foreground text-sm">{t('market.stock.description')}</p>

@@ -25,6 +25,7 @@ export type PublicProvider = {
   max_load_kg: number | null
   accepting_requests: boolean
   reviewed: boolean
+  completed_jobs: number
 }
 
 export type MyProvider = {
@@ -123,6 +124,7 @@ export const transportKeys = {
   providers: (query: string) => ['transport', 'providers', query] as const,
   provider: (id: number) => ['transport', 'provider', id] as const,
   mine: ['transport', 'me'] as const,
+  dashboard: ['transport', 'dashboard'] as const,
   requests: (query: string) => ['transport', 'requests', query] as const,
   request: (id: number) => ['transport', 'request', id] as const,
   notifications: ['transport', 'notifications'] as const,
@@ -179,8 +181,30 @@ export function useCreateRequest(providerId: number) {
   )
 }
 
-export function useTransportRequests(role: 'requester' | 'provider') {
-  const query = toQuery({ role, page_size: 100 })
+export type TransportDashboard = {
+  provider: MyProvider
+  counts: Record<'requested' | 'quoted' | 'scheduled' | 'picked_up' | 'delivered', number>
+  delivered_last_30_days: number
+  value_last_30_days_rwf: string
+  to_do: TransportRequest[]
+}
+
+export function useTransportDashboard() {
+  return useQuery({
+    queryKey: transportKeys.dashboard,
+    queryFn: () => api.get<TransportDashboard>('/transport/me/dashboard/'),
+    retry: false,
+  })
+}
+
+export function useSetAccepting() {
+  return useTransportMutation((accepting_requests: boolean) =>
+    api.patch<MyProvider>('/transport/me/provider/', { accepting_requests }),
+  )
+}
+
+export function useTransportRequests(role: 'requester' | 'provider', order?: number) {
+  const query = toQuery({ role, order, page_size: 100 })
   return useQuery({
     queryKey: transportKeys.requests(query),
     queryFn: () => api.get<Paginated<TransportRequest>>(`/transport/requests/${query}`),

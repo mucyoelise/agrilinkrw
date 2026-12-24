@@ -12,7 +12,7 @@ import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
 import { useAreas } from '@/features/farms/api'
-import { useOrders } from '@/features/marketplace/api'
+import { useOrder, useOrders, unitAmount, type OrderDetail } from '@/features/marketplace/api'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 import { kigaliToday } from '@/lib/format'
@@ -40,6 +40,7 @@ export function TransportPage() {
   const province = Number(params.get('province')) || null
   const district = Number(params.get('district')) || undefined
   const vehicle = params.get('vehicle') ?? ''
+  const orderId = Number(params.get('order')) || undefined
   const providers = useProviders({ district, vehicle: vehicle || undefined })
   const provinces = useAreas(null, 'province')
   const districts = useAreas(province)
@@ -65,13 +66,31 @@ export function TransportPage() {
             <Link to="/transport/requests" className={buttonVariants({ variant: 'outline' })}>
               {t('transport.requests.title')}
             </Link>
-            <Link to="/transport/provider" className={buttonVariants({ variant: 'outline' })}>
-              {t('transport.offer')}
-            </Link>
+            {!user.roles.includes('transporter') && (
+              <Link to="/transport/provider" className={buttonVariants({ variant: 'outline' })}>
+                {t('transport.offer')}
+              </Link>
+            )}
           </div>
         )}
+        {!user && (
+          <Link to="/register?role=transporter" className={buttonVariants({ variant: 'outline' })}>
+            {t('transport.company.register')}
+          </Link>
+        )}
       </div>
-      <div className="bg-card grid gap-3 rounded-lg border p-3 sm:grid-cols-3">
+      {user && orderId && (
+        <Alert variant="info">
+          {t('transport.choose.banner', { id: orderId })}{' '}
+          <Link
+            to={`/market/orders/${orderId}`}
+            className="font-medium underline underline-offset-4 hover:decoration-2"
+          >
+            {t('transport.choose.back')}
+          </Link>
+        </Alert>
+      )}
+      <div className="bg-card grid gap-3 rounded-lg border p-3 shadow-sm sm:grid-cols-3">
         <label className="space-y-1 text-sm">
           <span className="text-muted-foreground">{t('location.province')}</span>
           <Select
@@ -122,7 +141,7 @@ export function TransportPage() {
         <ul className="grid gap-3 sm:grid-cols-2">
           {providers.data.results.map((p) => (
             <li key={p.id}>
-              <ProviderCard provider={p} />
+              <ProviderCard provider={p} orderId={orderId} />
             </li>
           ))}
         </ul>
@@ -132,11 +151,11 @@ export function TransportPage() {
   )
 }
 
-function ProviderCard({ provider }: { provider: PublicProvider }) {
+function ProviderCard({ provider, orderId }: { provider: PublicProvider; orderId?: number }) {
   const { t } = useTranslation()
   return (
     <Link
-      to={`/transport/providers/${provider.id}`}
+      to={`/transport/providers/${provider.id}${orderId ? `?order=${orderId}` : ''}`}
       className="bg-card hover:bg-accent/40 block h-full space-y-1 rounded-lg border p-4 shadow-sm"
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -153,6 +172,12 @@ function ProviderCard({ provider }: { provider: PublicProvider }) {
         {t('transport.servesCount', { count: provider.service_districts.length })} ·{' '}
         {t('transport.basedIn', { district: provider.base_district.name })}
       </p>
+      <p className="text-muted-foreground text-sm">
+        {provider.max_load_kg !== null && (
+          <>{t('transport.upTo', { value: provider.max_load_kg.toLocaleString() })} · </>
+        )}
+        {t('transport.completedJobs', { count: provider.completed_jobs })}
+      </p>
     </Link>
   )
 }
@@ -160,6 +185,7 @@ function ProviderCard({ provider }: { provider: PublicProvider }) {
 export function ProviderPage() {
   const { t } = useTranslation()
   const id = Number(useParams().providerId)
+  const order = Number(useSearchParams()[0].get('order')) || undefined
   const provider = useProvider(id)
 
   if (provider.isPending) return <LoadingState label={t('common.loading')} />
@@ -174,7 +200,7 @@ export function ProviderPage() {
   return (
     <div className="max-w-3xl space-y-5">
       <Link
-        to="/transport"
+        to={`/transport${order ? `?order=${order}` : ''}`}
         className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
       >
         ← {t('transport.title')}
@@ -198,8 +224,12 @@ export function ProviderPage() {
             <dt className="text-muted-foreground">{t('transport.profile.maxLoad')}</dt>
             <dd>{p.max_load_kg ? `${p.max_load_kg.toLocaleString()} kg` : '—'}</dd>
           </div>
+          <div>
+            <dt className="text-muted-foreground">{t('transport.deliveries')}</dt>
+            <dd>{t('transport.completedJobs', { count: p.completed_jobs })}</dd>
+          </div>
           <div className="sm:col-span-2">
-            <dt className="text-muted-foreground">{t('transport.profile.serviceDistricts')}</dt>
+            <dt className="text-muted-foreground">{t('transport.districtsServed')}</dt>
             <dd>{p.service_districts.map((d) => d.name).join(', ')}</dd>
           </div>
         </dl>
@@ -218,7 +248,7 @@ function RequestBox({ provider }: { provider: PublicProvider }) {
 
   let body
   if (!user) {
-    const next = encodeURIComponent(location.pathname)
+    const next = encodeURIComponent(location.pathname + location.search)
     body = (
       <div className="space-y-3 text-sm">
         <p>{t('transport.request.signIn')}</p>
@@ -234,11 +264,14 @@ function RequestBox({ provider }: { provider: PublicProvider }) {
   } else if (!provider.accepting_requests) {
     body = <Alert variant="info">{t('transport.notAcceptingLong')}</Alert>
   } else {
-    body = <RequestForm provider={provider} />
+    body = <OrderRequestForm provider={provider} />
   }
   return (
-    <section aria-labelledby="request-title" className="bg-card space-y-3 rounded-lg border p-4">
-      <h2 id="request-title" className="font-semibold">
+    <section
+      aria-labelledby="request-title"
+      className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
+    >
+      <h2 id="request-title" className="font-bold">
         {t('transport.request.title')}
       </h2>
       {body}
@@ -246,8 +279,18 @@ function RequestBox({ provider }: { provider: PublicProvider }) {
   )
 }
 
-function RequestForm({ provider }: { provider: PublicProvider }) {
+/** The request form; `?order=` fills in the pickup district and load from that sale or purchase. */
+function OrderRequestForm({ provider }: { provider: PublicProvider }) {
   const { t } = useTranslation()
+  const orderId = Number(useSearchParams()[0].get('order')) || 0
+  const order = useOrder(orderId)
+  if (orderId && order.isPending) return <LoadingState label={t('common.loading')} />
+  const usable = order.data && order.data.status !== 'cancelled' ? order.data : undefined
+  return <RequestForm provider={provider} forOrder={usable} />
+}
+
+function RequestForm({ provider, forOrder }: { provider: PublicProvider; forOrder?: OrderDetail }) {
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const create = useCreateRequest(provider.id)
   const buying = useOrders('buying')
@@ -255,14 +298,20 @@ function RequestForm({ provider }: { provider: PublicProvider }) {
   const orders = [...(buying.data?.results ?? []), ...(selling.data?.results ?? [])].filter(
     (o) => o.status !== 'cancelled',
   )
-  const [pickup, setPickup] = useState<number | null>(null)
+  const [pickup, setPickup] = useState<number | null>(forOrder?.listing_district.id ?? null)
   const [pickupDetails, setPickupDetails] = useState('')
   const [dropoff, setDropoff] = useState<number | null>(null)
   const [dropoffDetails, setDropoffDetails] = useState('')
   const [date, setDate] = useState('')
-  const [load, setLoad] = useState('')
-  const [weight, setWeight] = useState('')
-  const [order, setOrder] = useState('')
+  const [load, setLoad] = useState(
+    forOrder
+      ? `${forOrder.title}, ${unitAmount(forOrder.quantity, forOrder.unit, t, i18n.language)}`
+      : '',
+  )
+  const [weight, setWeight] = useState(
+    forOrder?.unit === 'kg' ? String(Number(forOrder.quantity)) : '',
+  )
+  const [order, setOrder] = useState(forOrder ? String(forOrder.id) : '')
   const [local, setLocal] = useState<Record<string, string>>({})
   const errors = toFormErrors(create.error, t)
   const err = (f: string) => local[f] ?? errors.fields[f]
@@ -300,6 +349,7 @@ function RequestForm({ provider }: { provider: PublicProvider }) {
       <p className="text-muted-foreground text-sm">{t('transport.request.servedHint')}</p>
       <DistrictSelect
         label={t('transport.request.pickup')}
+        initialProvince={forOrder?.listing_district.province}
         value={pickup}
         onChange={setPickup}
         error={err('pickup_district')}

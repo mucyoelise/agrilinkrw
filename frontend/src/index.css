@@ -1,44 +1,63 @@
 @import 'tailwindcss';
 
 /*
- * AgriLink Rwanda design tokens (original palette).
- * Inspired by highland tea fields, volcanic soil and sorghum harvests.
+ * AgriLink Rwanda design tokens: dark green navigation, pale green canvas, white panels and
+ * gold highlights, after the product owner's "AgriBusiness OS v0.2" prototype.
  * Token names follow the shadcn/ui CSS-variable convention so generated components fit in.
  */
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.8125rem;
 
-  --background: oklch(0.985 0.008 95);
-  --foreground: oklch(0.24 0.03 145);
+  --background: oklch(0.973 0.005 146);
+  --foreground: oklch(0.256 0.025 161);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.03 145);
+  --card-foreground: oklch(0.256 0.025 161);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.03 145);
+  --popover-foreground: oklch(0.256 0.025 161);
 
-  /* Tea-leaf green */
-  --primary: oklch(0.43 0.08 148);
-  --primary-foreground: oklch(0.98 0.01 120);
-  /* Sorghum gold */
-  --secondary: oklch(0.93 0.05 90);
-  --secondary-foreground: oklch(0.33 0.06 70);
-  --muted: oklch(0.955 0.012 100);
-  --muted-foreground: oklch(0.47 0.025 140);
-  --accent: oklch(0.92 0.05 140);
-  --accent-foreground: oklch(0.3 0.06 148);
+  /* Field green */
+  --primary: oklch(0.469 0.099 158);
+  --primary-foreground: oklch(1 0 0);
+  /* Mint: light buttons and notices */
+  --secondary: oklch(0.96 0.016 154);
+  --secondary-foreground: oklch(0.469 0.099 158);
+  --muted: oklch(0.958 0.005 146);
+  --muted-foreground: oklch(0.51 0.021 161);
+  --accent: oklch(0.947 0.022 154);
+  --accent-foreground: oklch(0.405 0.089 157);
 
-  --destructive: oklch(0.55 0.19 27);
-  --destructive-foreground: oklch(0.98 0 0);
-  /* L 0.50: white text on it is 5.35:1 (WCAG 1.4.3 needs 4.5:1; 0.55 was 4.33:1). */
-  --success: oklch(0.5 0.13 150);
-  --success-foreground: oklch(0.98 0.01 150);
-  --warning: oklch(0.75 0.14 75);
-  --warning-foreground: oklch(0.28 0.06 60);
+  --destructive: oklch(0.531 0.144 30);
+  --destructive-foreground: oklch(1 0 0);
+  /* White text on success must stay >= 4.5:1 (WCAG 1.4.3; src/test/accessibility.test.ts). */
+  --success: oklch(0.493 0.103 155);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.83 0.14 81);
+  --warning-foreground: oklch(0.35 0.068 80);
 
-  --border: oklch(0.9 0.015 110);
-  --input: oklch(0.9 0.015 110);
-  --ring: oklch(0.55 0.1 148);
+  --border: oklch(0.936 0.01 155);
+  --input: oklch(0.92 0.012 154);
+  --ring: oklch(0.552 0.115 158);
+
+  /* Soft status pills */
+  --success-soft: oklch(0.96 0.016 154);
+  --warning-soft: oklch(0.967 0.036 86);
+  --warning-soft-foreground: oklch(0.493 0.099 78);
+  --destructive-soft: oklch(0.953 0.019 30);
+  --destructive-soft-foreground: oklch(0.491 0.14 30);
+
+  /* Dark green navigation and banners */
+  --sidebar: oklch(0.321 0.056 163);
+  --sidebar-foreground: oklch(0.872 0.024 158);
+  --sidebar-muted: oklch(0.799 0.043 156);
+  --sidebar-accent: oklch(0.428 0.072 158);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(0.434 0.06 160);
+  --banner-from: oklch(0.374 0.07 160);
+  --banner-to: oklch(0.49 0.1 157);
+  --banner-foreground: oklch(0.93 0.022 155);
+  --progress: oklch(0.652 0.127 154);
 }
 
 .dark {
@@ -65,16 +84,21 @@
   --border: oklch(0.34 0.02 150);
   --input: oklch(0.34 0.02 150);
   --ring: oklch(0.65 0.1 145);
+  --success-soft: oklch(0.32 0.04 154);
+  --warning-soft: oklch(0.33 0.04 80);
+  --warning-soft-foreground: oklch(0.88 0.1 84);
+  --destructive-soft: oklch(0.32 0.05 30);
+  --destructive-soft-foreground: oklch(0.85 0.08 30);
 }
 
 @theme inline {
   --font-sans:
     'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 1px);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -99,6 +123,25 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-success-soft: var(--success-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-foreground: var(--destructive-soft-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-banner-from: var(--banner-from);
+  --color-banner-to: var(--banner-to);
+  --color-banner-foreground: var(--banner-foreground);
+  --color-progress: var(--progress);
+
+  --shadow-xs: 0 1px 2px #183b250a;
+  --shadow-sm: 0 8px 28px #183b2510;
+  --text-2xl: 1.625rem;
 }
 
 @layer base {
@@ -110,6 +153,13 @@
   }
   body {
     @apply bg-background text-foreground min-h-dvh font-sans antialiased;
+  }
+  h1 {
+    letter-spacing: -0.03em;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
   }
   :focus-visible {
     @apply outline-ring outline-2 outline-offset-2;

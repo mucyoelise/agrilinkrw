@@ -27,7 +27,7 @@ export function UpcomingCare() {
       aria-labelledby="upcoming-care"
       className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
     >
-      <h3 id="upcoming-care" className="font-semibold">
+      <h3 id="upcoming-care" className="font-bold">
         {t('care.reminders.title')}
       </h3>
       <ReminderList items={reminders.data} />

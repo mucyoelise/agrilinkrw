@@ -41,9 +41,12 @@ export function OfferPanel({ inquiry }: { inquiry: InquiryDetail }) {
   const pending = inquiry.offers.find((o) => o.status === 'pending')
 
   return (
-    <section aria-labelledby="offers-title" className="bg-card space-y-3 rounded-lg border p-4">
+    <section
+      aria-labelledby="offers-title"
+      className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
+    >
       <div>
-        <h2 id="offers-title" className="font-semibold">
+        <h2 id="offers-title" className="font-bold">
           {t('market.offers.title')}
         </h2>
         <p className="text-muted-foreground text-sm">{t('market.offers.description')}</p>

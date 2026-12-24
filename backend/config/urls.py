@@ -15,6 +15,7 @@ api_v1 = [
     path("marketplace/", include("apps.commerce.urls")),
     path("transport/", include("apps.transport.urls")),
     path("community/", include("apps.community.urls")),
+    path("monitoring/", include("apps.monitoring.urls")),
 ]
 # The OpenAPI schema and Swagger UI describe every endpoint; public only in development or
 # when explicitly enabled (Phase 7 hardening).

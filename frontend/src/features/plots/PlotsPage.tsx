@@ -61,7 +61,7 @@ export function PlotsPage() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {plots.data.results.map((plot) => (
             <li key={plot.id} className="bg-card flex flex-col rounded-lg border p-4 shadow-sm">
-              <h3 className="font-semibold">{plot.name}</h3>
+              <h3 className="font-bold">{plot.name}</h3>
               <p className="mt-1 text-sm">
                 {formatArea(plot.area_value, plot.area_unit, t, i18n.language)}
                 {plot.area_unit !== 'hectare' && (

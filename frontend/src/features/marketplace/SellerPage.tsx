@@ -51,7 +51,7 @@ export function SellerPage() {
         {s.description && <p className="text-sm whitespace-pre-line">{s.description}</p>}
         <p className="text-muted-foreground text-xs">{t('market.contactViaInquiry')}</p>
       </section>
-      <h2 className="text-lg font-semibold">
+      <h2 className="text-lg font-bold">
         {t('market.sellerListings', { count: s.listing_count })}
       </h2>
       {listings.data?.count === 0 && <EmptyState title={t('market.sellerNoListings')} />}

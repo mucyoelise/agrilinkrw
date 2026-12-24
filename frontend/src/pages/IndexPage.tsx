@@ -2,18 +2,21 @@ import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router'
 
 import { LoadingState } from '@/components/ui/spinner'
-import { useCurrentUser } from '@/features/auth/api'
+import { isTransportCompany, useCurrentUser } from '@/features/auth/api'
 import { useFarms } from '@/features/farms/api'
 import { getLastFarmId } from '@/features/farms/lastFarm'
 
 import { HomePage } from './HomePage'
 
-/** Signed-out visitors see the landing page; signed-in users reopen their last farm. */
+/** Signed-out visitors see the landing page; signed-in users reopen their last farm; system
+ * administrators and transport companies open their own portal. */
 export function IndexPage() {
   const { t } = useTranslation()
   const { data: user, isPending } = useCurrentUser()
   if (isPending) return <LoadingState label={t('common.loading')} />
   if (!user) return <HomePage />
+  if (user.is_system_admin) return <Navigate to="/system" replace />
+  if (isTransportCompany(user)) return <Navigate to="/transport/dashboard" replace />
   return <SignedInRedirect />
 }
 

@@ -51,3 +51,23 @@ def send_password_reset_email(user: User) -> SendResult:
         },
         limit=True,
     )
+
+
+def send_approval_email(user: User) -> SendResult:
+    return send_to_user(
+        user,
+        kind="registration_approved",
+        subject="Your AgriLink Rwanda account is approved",
+        template="accounts/email/registration_approved",
+        context={"link": frontend_link("/login", urlencode({"next": "/welcome"}))},
+    )
+
+
+def send_rejection_email(user: User) -> SendResult:
+    return send_to_user(
+        user,
+        kind="registration_rejected",
+        subject="Your AgriLink Rwanda registration",
+        template="accounts/email/registration_rejected",
+        context={},
+    )

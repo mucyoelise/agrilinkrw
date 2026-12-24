@@ -390,7 +390,7 @@ function AnimalDetail({ animal }: { animal: Animal }) {
           >
             ← {t('livestock.title')}
           </Link>
-          <h2 className="mt-1 text-xl font-semibold break-words">{animalTitle(animal)}</h2>
+          <h2 className="mt-1 text-xl font-bold break-words">{animalTitle(animal)}</h2>
           <Badge variant={animal.status === 'active' ? 'success' : 'outline'} className="mt-2">
             {t(`animalStatuses.${animal.status}`)}
           </Badge>

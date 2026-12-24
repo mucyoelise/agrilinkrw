@@ -35,19 +35,18 @@ def register(api: APIClient, **overrides):
 
 # --- Registration -----------------------------------------------------------------------------
 @pytest.mark.django_db
-def test_register_creates_account_signs_in_and_sends_verification(api: APIClient) -> None:
+def test_register_creates_pending_account_and_sends_verification(api: APIClient) -> None:
     response = register(api, phone_number="0788 123 456")
 
     assert response.status_code == 201
-    body = response.json()
-    assert body["email"] == "farmer@example.com"
-    assert body["email_verified"] is False
-    assert body["phone_number"] == "+250788123456"
-    assert body["phone_verified"] is False
-    assert body["roles"] == ["buyer", "farmer"]
-    assert "password" not in body
-    # Session established
-    assert api.get(ME).status_code == 200
+    assert set(response.json()) == {"detail"}
+    user = User.objects.get(email="farmer@example.com")
+    assert user.approval_status == "pending" and user.is_active is False
+    assert user.email_verified_at is None
+    assert user.phone_number == "+250788123456"
+    assert sorted(user.platform_roles.values_list("role", flat=True)) == ["buyer", "farmer"]
+    # No session until an administrator approves
+    assert api.get(ME).status_code == 403
     # Verification email with a frontend link
     assert len(mail.outbox) == 1
     assert "/verify-email?token=" in mail.outbox[0].body
@@ -86,6 +85,26 @@ def test_register_password_must_not_resemble_email(api) -> None:
     response = register(api, email="kamanzi.jean@example.com", password="kamanzi.jean")
     assert response.status_code == 400
     assert "password" in response.json()
+
+
+@pytest.mark.django_db
+def test_registration_cannot_approve_itself(api) -> None:
+    register(api, approval_status="approved", is_active=True, is_superuser=True)
+    user = User.objects.get()
+    assert (user.approval_status, user.is_active, user.is_superuser) == ("pending", False, False)
+
+
+@pytest.mark.django_db
+def test_pending_login_is_explained_only_with_the_right_password(api) -> None:
+    register(api)
+    creds = {"email": "farmer@example.com", "password": PASSWORD}
+
+    waiting = api.post(LOGIN, creds, format="json")
+    assert waiting.status_code == 403 and "waiting for approval" in waiting.json()["detail"]
+    wrong = api.post(LOGIN, {**creds, "password": "wrong-password"}, format="json")
+    assert wrong.status_code == 400
+    assert wrong.json() == {"detail": "Invalid email or password."}
+    assert api.get(ME).status_code == 403
 
 
 # --- Login / logout ---------------------------------------------------------------------------
@@ -188,7 +207,7 @@ def test_profile_update(make_user, client_for) -> None:
             "first_name": " Jean ",
             "phone_number": "0722 111 222",
             "preferred_language": "rw",
-            "roles": ["supplier", "supplier"],
+            "roles": ["transporter", "transporter"],
             "email": "attacker@example.com",  # read-only, ignored
         },
         format="json",
@@ -200,7 +219,7 @@ def test_profile_update(make_user, client_for) -> None:
     assert body["phone_number"] == "+250722111222"
     assert body["phone_verified"] is False  # changed number must be re-verified
     assert body["preferred_language"] == "rw"
-    assert body["roles"] == ["supplier"]
+    assert body["roles"] == ["transporter"]
     assert body["email"] == "jean@example.com"
 
 
@@ -250,7 +269,8 @@ def test_email_verification_flow(api) -> None:
     url = reverse("v1:auth-email-verify")
 
     assert APIClient().post(url, {"token": token}).status_code == 200
-    assert api.get(ME).json()["email_verified"] is True
+    assert User.objects.get().is_email_verified is True
+    assert User.objects.get().is_active is False  # still waiting for approval
     # Idempotent
     assert APIClient().post(url, {"token": token}).status_code == 200
 

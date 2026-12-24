@@ -271,7 +271,7 @@ function BatchDetail({ batch }: { batch: Batch }) {
           >
             ← {t('livestock.title')}
           </Link>
-          <h2 className="mt-1 text-xl font-semibold break-words">{batch.name}</h2>
+          <h2 className="mt-1 text-xl font-bold break-words">{batch.name}</h2>
           <p className="text-muted-foreground text-sm">
             {[batch.species.name, batch.purpose].filter(Boolean).join(' · ')} ·{' '}
             {t('livestock.batches.since', {
