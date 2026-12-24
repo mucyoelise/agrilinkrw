@@ -9,7 +9,7 @@ import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { Input, Select, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError, SectionHeader } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarmContext } from '@/features/farms/farmContext'
@@ -49,7 +49,7 @@ export function AnimalFormPage() {
   const editing = Number.isInteger(id) && id > 0
 
   if (!canEdit) return <Alert variant="error">{t('livestock.forbidden')}</Alert>
-  if (editing && animal.isPending) return <LoadingState label={t('common.loading')} />
+  if (editing && animal.isPending) return <LoadingState shape="form" label={t('common.loading')} />
   if (editing && animal.isError) {
     return isApiError(animal.error, 404) ? (
       <Alert variant="error">{t('records.notFound')}</Alert>
@@ -331,7 +331,7 @@ function AnimalForm({ animal }: { animal?: Animal }) {
 export function AnimalDetailPage() {
   const { t } = useTranslation()
   const { animal } = useAnimalFromRoute()
-  if (animal.isPending) return <LoadingState label={t('common.loading')} />
+  if (animal.isPending) return <LoadingState shape="detail" label={t('common.loading')} />
   if (animal.isError) {
     return isApiError(animal.error, 404) ? (
       <Alert variant="error">{t('records.notFound')}</Alert>

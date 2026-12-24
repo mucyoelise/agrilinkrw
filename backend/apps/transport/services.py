@@ -23,6 +23,7 @@ from apps.farms.models import (
     TransactionSource,
 )
 from apps.marketplace.services import notify
+from apps.transport import chats
 from apps.transport.models import (
     RequestStatus,
     TransportEvent,
@@ -77,6 +78,8 @@ def _event(req: TransportRequest, event: str, user, before: str, note: str = "")
         to_status=req.status,
         note=note[:300],
     )
+    if event not in (TransportEventType.FINANCE_POSTED, TransportEventType.FINANCE_REMOVED):
+        chats.record_request_activity(req, user)  # finance is private to one side
     audit.info(
         "transport.%s request=%s from=%s to=%s by=%s", event, req.pk, before, req.status, user.pk
     )
@@ -311,4 +314,5 @@ def action_counts(user) -> dict:
         ).count(),
     }
     counts["total"] = counts["provider"] + counts["requester"]
+    counts["messages"] = chats.unread_counts(user)
     return counts

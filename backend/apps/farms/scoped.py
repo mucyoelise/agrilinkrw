@@ -51,6 +51,15 @@ def choice_param(request: Request, name: str, choices) -> str | None:
     return raw
 
 
+def choices_param(request: Request, name: str, choices) -> list[str]:
+    """A comma-separated list of choices, e.g. ``crop,mixed``."""
+    values = [v for v in request.query_params.get(name, "").split(",") if v]
+    for value in values:
+        if value not in choices:
+            raise ValidationError({name: [f'"{value}" is not a valid choice.']})
+    return values
+
+
 def int_param(request: Request, name: str) -> int | None:
     raw = request.query_params.get(name)
     if not raw:

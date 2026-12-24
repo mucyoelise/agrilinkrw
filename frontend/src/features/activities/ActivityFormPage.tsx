@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
 import { Input, Select, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError, SectionHeader } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
@@ -34,7 +34,8 @@ export function ActivityFormPage() {
   const editing = Number.isInteger(activityId) && activityId > 0
   const activity = useActivity(farm.id, activityId)
 
-  if (editing && activity.isPending) return <LoadingState label={t('common.loading')} />
+  if (editing && activity.isPending)
+    return <LoadingState shape="form" label={t('common.loading')} />
   if (editing && activity.isError) {
     return isApiError(activity.error, 404) ? (
       <Alert variant="error">{t('records.notFound')}</Alert>

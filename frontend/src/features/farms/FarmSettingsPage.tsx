@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -18,6 +18,7 @@ export function FarmSettingsPage() {
   const { farm, canEdit } = useFarmContext()
   const archive = useArchiveFarm(farm.id)
   const navigate = useNavigate()
+  const { search } = useLocation()
 
   function onArchive() {
     if (!window.confirm(t('farms.archive.confirm', { name: farm.name }))) return
@@ -34,7 +35,10 @@ export function FarmSettingsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">{t('farmNav.settings')}</h2>
         {canEdit && (
-          <Link to={`/farms/${farm.id}/edit`} className={buttonVariants({ variant: 'outline' })}>
+          <Link
+            to={`/farms/${farm.id}/edit${search}`}
+            className={buttonVariants({ variant: 'outline' })}
+          >
             {t('farms.detail.edit')}
           </Link>
         )}

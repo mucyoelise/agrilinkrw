@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { Input, Select } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
 import { toFormErrors } from '@/lib/errors'
@@ -61,7 +61,7 @@ export function MembersSection({ farm }: { farm: Farm }) {
         <CardDescription>{t('members.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        {members.isPending && <LoadingState label={t('common.loading')} />}
+        {members.isPending && <LoadingState shape="lines" label={t('common.loading')} />}
         {members.isError && <Alert variant="error">{t('errors.loadFailed')}</Alert>}
         {(change.isError || remove.isError) && (
           <Alert variant="error">{actionError.form ?? Object.values(actionError.fields)[0]}</Alert>

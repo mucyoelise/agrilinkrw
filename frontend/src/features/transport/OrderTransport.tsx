@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { buttonVariants } from '@/components/ui/button-variants'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import type { OrderDetail } from '@/features/marketplace/api'
 
@@ -30,7 +30,7 @@ export function OrderTransport({ order }: { order: OrderDetail }) {
       <h2 id="transport-title" className="font-bold">
         {t('transport.choose.title')}
       </h2>
-      {requests.isPending && <LoadingState label={t('common.loading')} />}
+      {requests.isPending && <LoadingState shape="lines" label={t('common.loading')} />}
       {requests.isError && <LoadError onRetry={() => void requests.refetch()} />}
       {sent.length > 0 && <RequestList requests={sent} />}
       {requests.isSuccess && open && !booked && (

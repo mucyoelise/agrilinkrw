@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { isApiError } from '@/lib/api'
 import { formatCalendarDate } from '@/lib/format'
@@ -16,7 +16,7 @@ export function SellerPage() {
   const seller = useSeller(id)
   const listings = useListings({ seller: id })
 
-  if (seller.isPending) return <LoadingState label={t('common.loading')} />
+  if (seller.isPending) return <LoadingState shape="detail" label={t('common.loading')} />
   if (seller.isError) {
     return isApiError(seller.error, 404) ? (
       <Alert variant="error">{t('market.sellerNotFound')}</Alert>

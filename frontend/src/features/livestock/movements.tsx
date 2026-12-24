@@ -5,7 +5,7 @@ import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Input, Select } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarmContext } from '@/features/farms/farmContext'
@@ -183,7 +183,7 @@ export function MovementHistory({
 
   return (
     <div className="space-y-3">
-      {movements.isPending && <LoadingState label={t('common.loading')} />}
+      {movements.isPending && <LoadingState shape="lines" label={t('common.loading')} />}
       {movements.isError && <LoadError onRetry={() => void movements.refetch()} />}
       {remove.isError && <Alert variant="error">{toFormErrors(remove.error, t).form}</Alert>}
       {movements.data && (

@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 
-from apps.accounts.models import User
+from apps.accounts.models import ApprovalStatus, RoleRequest, User
 from apps.accounts.tokens import (
     EMAIL_VERIFICATION_MAX_AGE,
     encode_uid,
@@ -70,4 +70,19 @@ def send_rejection_email(user: User) -> SendResult:
         subject="Your AgriLink Rwanda registration",
         template="accounts/email/registration_rejected",
         context={},
+    )
+
+
+def send_role_decision_email(request: RoleRequest) -> SendResult:
+    return send_to_user(
+        request.user,
+        kind="role_decision",
+        subject="Your role request on AgriLink Rwanda",
+        template="accounts/email/role_decision",
+        context={
+            "approved": request.status == ApprovalStatus.APPROVED,
+            "role": request.get_role_display(),
+            "note": request.decision_note,
+            "link": frontend_link("/account"),
+        },
     )

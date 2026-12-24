@@ -3,8 +3,16 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
 
-from apps.accounts.models import ApprovalStatus, Language, PlatformRole, User, UserRole
+from apps.accounts.models import (
+    ApprovalStatus,
+    Language,
+    PlatformRole,
+    RoleRequest,
+    User,
+    UserRole,
+)
 from apps.accounts.phone import normalize_rwanda_phone
+from apps.cooperatives.services import manages_any
 
 
 def _validate_phone(value: str) -> str:
@@ -14,13 +22,6 @@ def _validate_phone(value: str) -> str:
         return normalize_rwanda_phone(value)
     except DjangoValidationError as exc:
         raise serializers.ValidationError(exc.messages) from exc
-
-
-def _set_roles(user: User, roles: list[str]) -> None:
-    wanted = set(roles)
-    UserRole.objects.filter(user=user).exclude(role__in=wanted).delete()
-    existing = set(UserRole.objects.filter(user=user).values_list("role", flat=True))
-    UserRole.objects.bulk_create([UserRole(user=user, role=r) for r in wanted - existing])
 
 
 class RolesField(serializers.ListField):
@@ -35,8 +36,10 @@ class CurrentUserSerializer(serializers.ModelSerializer):
 
     email_verified = serializers.BooleanField(source="is_email_verified", read_only=True)
     phone_verified = serializers.SerializerMethodField()
-    roles = RolesField(required=False)
+    # Read-only: a new role has to be requested and approved (DEC-66).
+    roles = RolesField(read_only=True)
     is_system_admin = serializers.BooleanField(source="is_superuser", read_only=True)
+    portals = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -52,6 +55,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
             "roles",
             "date_joined",
             "is_system_admin",
+            "portals",
         ]
         read_only_fields = ["id", "email", "date_joined"]
         extra_kwargs = {
@@ -59,6 +63,30 @@ class CurrentUserSerializer(serializers.ModelSerializer):
             "last_name": {"max_length": 150},
             "phone_number": {"required": False, "allow_blank": True},
         }
+
+    def get_portals(self, user: User) -> list[str]:
+        """Which portals the app offers (DEC-63). Navigation only: every endpoint checks access.
+
+        Approved roles open portals, and so do real links: being on a farm's team, or having
+        a transport profile from before the transport role existed.
+        """
+        if user.is_superuser:
+            return ["system"]
+        roles = set(user.platform_roles.values_list("role", flat=True))
+        transports = PlatformRole.TRANSPORTER in roles or hasattr(user, "transport_provider")
+        portals = []
+        if (
+            roles - {PlatformRole.TRANSPORTER}
+            or not transports
+            or user.farm_memberships.filter(farm__archived_at__isnull=True).exists()
+        ):
+            portals.append("user")
+        if transports:
+            portals.append("transport")
+        # Only real managers get this portal; there is no platform role for it (DEC-65).
+        if manages_any(user):
+            portals.append("coop")
+        return portals
 
     def get_phone_verified(self, user: User) -> bool:
         return user.phone_verified_at is not None and bool(user.phone_number)
@@ -79,15 +107,11 @@ class CurrentUserSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance: User, validated_data):
-        roles = validated_data.pop("roles", None)
         new_phone = validated_data.get("phone_number")
         if new_phone is not None and new_phone != instance.phone_number:
             # A changed number must be re-verified once SMS OTP exists.
             instance.phone_verified_at = None
-        instance = super().update(instance, validated_data)
-        if roles is not None:
-            _set_roles(instance, roles)
-        return instance
+        return super().update(instance, validated_data)
 
 
 class RegisterSerializer(serializers.Serializer):
@@ -138,8 +162,17 @@ class RegisterSerializer(serializers.Serializer):
             approval_status=ApprovalStatus.PENDING,
             **validated_data,
         )
-        _set_roles(user, roles)
+        UserRole.objects.bulk_create([UserRole(user=user, role=role) for role in roles])
         return user
+
+
+class RoleRequestSerializer(serializers.ModelSerializer):
+    """The person's own request."""
+
+    class Meta:
+        model = RoleRequest
+        fields = ["id", "role", "reason", "status", "decision_note", "created_at", "decided_at"]
+        read_only_fields = ["id", "status", "decision_note", "created_at", "decided_at"]
 
 
 class LoginSerializer(serializers.Serializer):

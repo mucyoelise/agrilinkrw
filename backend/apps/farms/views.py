@@ -4,7 +4,8 @@ from django.db import transaction
 from django.db.models import Count, OuterRef, Subquery
 from django.http import Http404
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.generics import GenericAPIView
@@ -12,8 +13,10 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.accounts.models import User
+from apps.accounts.roles import require_farm_role
 from apps.farms.access import EDITORS, OWNERS, can_manage_member, get_membership, require_role
-from apps.farms.models import Farm, FarmMembership, FarmRole
+from apps.farms.models import Farm, FarmMembership, FarmRole, FarmType
+from apps.farms.scoped import choices_param
 from apps.farms.serializers import (
     AddMemberSerializer,
     ChangeRoleSerializer,
@@ -42,13 +45,29 @@ class FarmListCreateView(GenericAPIView):
     def get_queryset(self):
         return farms_for(self.request.user)
 
-    @extend_schema(summary="List my farms", responses=FarmSerializer(many=True))
+    @extend_schema(
+        summary="List my farms",
+        parameters=[
+            OpenApiParameter(
+                "farm_type",
+                OpenApiTypes.STR,
+                description="One or more farm types, comma-separated (`crop,mixed`).",
+            )
+        ],
+        responses=FarmSerializer(many=True),
+    )
     def get(self, request: Request) -> Response:
-        page = self.paginate_queryset(self.get_queryset())
+        farms = self.get_queryset()
+        if types := choices_param(request, "farm_type", FarmType.values):
+            farms = farms.filter(farm_type__in=types)
+        page = self.paginate_queryset(farms)
         return self.get_paginated_response(FarmSerializer(page, many=True).data)
 
-    @extend_schema(summary="Register a farm (creator becomes owner)", responses=FarmSerializer)
+    @extend_schema(
+        summary="Register a farm (Farmer role; creator becomes owner)", responses=FarmSerializer
+    )
     def post(self, request: Request) -> Response:
+        require_farm_role(request.user)
         serializer = FarmSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():

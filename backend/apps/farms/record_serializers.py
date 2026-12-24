@@ -232,3 +232,16 @@ class TransactionSerializer(serializers.ModelSerializer):
                     {"plot": ["This plot does not match the planting cycle's plot."]}
                 )
         return attrs
+
+
+class MyTransactionSerializer(TransactionSerializer):
+    """Read-only entry in the all-farms finance list, with the farm it belongs to."""
+
+    farm = serializers.SerializerMethodField()
+
+    class Meta(TransactionSerializer.Meta):
+        fields = [*TransactionSerializer.Meta.fields, "farm"]
+        read_only_fields = fields
+
+    def get_farm(self, txn: FinancialTransaction) -> dict:
+        return {"id": txn.farm_id, "name": txn.farm.name}

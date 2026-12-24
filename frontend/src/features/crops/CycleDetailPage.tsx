@@ -8,7 +8,7 @@ import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { Input, Select } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
@@ -48,7 +48,7 @@ export function CycleDetailPage() {
   const cycleId = Number(useParams().cycleId)
   const cycle = useCycle(farm.id, cycleId)
 
-  if (cycle.isPending) return <LoadingState label={t('common.loading')} />
+  if (cycle.isPending) return <LoadingState shape="detail" label={t('common.loading')} />
   if (cycle.isError) {
     return isApiError(cycle.error, 404) ? (
       <Alert variant="error">{t('records.notFound')}</Alert>
@@ -231,7 +231,7 @@ function HarvestsSection({ cycle }: { cycle: PlantingCycle }) {
         <CardDescription>{t('crops.harvests.description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {harvests.isPending && <LoadingState label={t('common.loading')} />}
+        {harvests.isPending && <LoadingState shape="lines" label={t('common.loading')} />}
         {harvests.isError && <LoadError onRetry={() => void harvests.refetch()} />}
         {remove.isError && <Alert variant="error">{toFormErrors(remove.error, t).form}</Alert>}
         {harvests.data?.count === 0 && (
@@ -370,7 +370,7 @@ function InputsSection({ cycle }: { cycle: PlantingCycle }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {inputs.isPending && <LoadingState label={t('common.loading')} />}
+        {inputs.isPending && <LoadingState shape="lines" label={t('common.loading')} />}
         {inputs.isError && <LoadError onRetry={() => void inputs.refetch()} />}
         {remove.isError && <Alert variant="error">{toFormErrors(remove.error, t).form}</Alert>}
         {inputs.data?.count === 0 && (

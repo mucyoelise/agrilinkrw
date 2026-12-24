@@ -229,3 +229,44 @@ class TransportEvent(models.Model):
 
     def __str__(self) -> str:
         return f"{self.event} on request {self.request_id}"
+
+
+class TransportChat(models.Model):
+    """One private conversation per customer and transport company (DEC-68)."""
+
+    customer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="transport_chats"
+    )
+    provider = models.ForeignKey(TransportProvider, on_delete=models.PROTECT, related_name="chats")
+    last_sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    customer_read_at = models.DateTimeField(null=True, blank=True)
+    provider_read_at = models.DateTimeField(null=True, blank=True)
+    # Moves with every message and with every step of a request between the two.
+    last_message_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-last_message_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["customer", "provider"], name="transport_chat_one_per_pair"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Transport chat {self.pk}"
+
+
+class TransportMessage(models.Model):
+    chat = models.ForeignKey(TransportChat, on_delete=models.CASCADE, related_name="messages")
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    body = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self) -> str:
+        return f"Message {self.pk} in transport chat {self.chat_id}"

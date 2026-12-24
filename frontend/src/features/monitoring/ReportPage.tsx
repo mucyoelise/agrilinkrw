@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { formatKigaliDateTime, intlLocale } from '@/lib/format'
 
@@ -33,7 +33,7 @@ export function ReportPage() {
           </Button>
         )}
       </div>
-      {report.isPending && <LoadingState label={t('common.loading')} />}
+      {report.isPending && <LoadingState shape="stats" label={t('common.loading')} />}
       {report.isError && <LoadError onRetry={() => void report.refetch()} />}
       {report.data && <Report data={report.data} />}
     </div>

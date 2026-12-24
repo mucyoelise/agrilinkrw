@@ -1,22 +1,38 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useMatch, useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 
 import { Select } from '@/components/ui/input'
 
 import { useFarms } from './api'
+import { currentArea, inSection, SECTION_HOME, sectionQuery } from './section'
 
-/** Switches the active farm. The farm id in the URL is re-authorized by the API on each request. */
+/**
+ * Switches the active farm among those that fit the current section. The farm id in the URL is
+ * re-authorized by the API on each request.
+ */
 export function FarmSwitcher() {
   const { t } = useTranslation()
   const id = useId()
   const navigate = useNavigate()
-  const farms = useFarms()
-  const match = useMatch('/farms/:farmId/*')
+  const { pathname, search } = useLocation()
+  const all = useFarms().data?.results ?? []
+  const area = currentArea(pathname, search, all)
+  const farms = all.filter((farm) =>
+    area === 'finance' ? farm.my_role !== 'worker' : !area || inSection(area, farm),
+  )
   const current =
-    match?.params.farmId && /^\d+$/.test(match.params.farmId) ? match.params.farmId : ''
+    /^\/farms\/(\d+)(\/|$)/.exec(pathname)?.[1] ??
+    (area === 'finance' ? (new URLSearchParams(search).get('farm') ?? '') : '')
 
-  if (!farms.data || farms.data.count === 0) return null
+  if (farms.length === 0) return null
+
+  function open(value: string) {
+    if (area === 'finance') return navigate(value ? `/finance?farm=${value}` : '/finance')
+    const farm = farms.find((f) => String(f.id) === value)
+    if (!farm) return navigate(area ? SECTION_HOME[area] : '/farms')
+    return navigate(`/farms/${farm.id}${sectionQuery(farm, area)}`)
+  }
 
   return (
     <div className="flex items-center gap-2">
@@ -27,10 +43,14 @@ export function FarmSwitcher() {
         id={id}
         className="h-9 max-w-[8.5rem] sm:max-w-[14rem]"
         value={current}
-        onChange={(e) => navigate(e.target.value ? `/farms/${e.target.value}` : '/farms')}
+        onChange={(e) => void open(e.target.value)}
       >
-        <option value="">{t('farms.switcher.all')}</option>
-        {farms.data.results.map((farm) => (
+        <option value="">
+          {t(
+            area === 'crop' || area === 'livestock' ? `sections.${area}.all` : 'farms.switcher.all',
+          )}
+        </option>
+        {farms.map((farm) => (
           <option key={farm.id} value={farm.id}>
             {farm.name}
           </option>

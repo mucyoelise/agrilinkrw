@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { meKey } from '@/features/auth/api'
 import { api, type Paginated } from '@/lib/api'
+
+import { SECTION_TYPES, type FarmSection } from './section'
 
 export type FarmType = 'crop' | 'livestock' | 'mixed'
 export const FARM_TYPES: FarmType[] = ['crop', 'livestock', 'mixed']
@@ -61,10 +64,13 @@ export const farmKeys = {
   members: (id: number) => [...farmKeys.all, 'members', id] as const,
 }
 
-export function useFarms() {
+/** My farms; `section` asks the API for only the farm types that belong there. */
+export function useFarms(section?: FarmSection, enabled = true) {
+  const types = section ? `farm_type=${SECTION_TYPES[section].join(',')}&` : ''
   return useQuery({
-    queryKey: farmKeys.list(),
-    queryFn: () => api.get<Paginated<Farm>>('/farms/?page_size=100'),
+    queryKey: section ? [...farmKeys.list(), section] : farmKeys.list(),
+    queryFn: () => api.get<Paginated<Farm>>(`/farms/?${types}page_size=100`),
+    enabled,
   })
 }
 
@@ -83,6 +89,8 @@ export function useCreateFarm() {
     onSuccess: (farm) => {
       queryClient.setQueryData(farmKeys.detail(farm.id), farm)
       void queryClient.invalidateQueries({ queryKey: farmKeys.list() })
+      // A first farm opens the user portal for accounts that only transport.
+      void queryClient.invalidateQueries({ queryKey: meKey })
     },
   })
 }

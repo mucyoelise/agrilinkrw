@@ -13,9 +13,10 @@ import {
   useUpdateProfile,
   type CurrentUser,
 } from '@/features/auth/api'
-import { RoleCheckboxes } from '@/features/auth/RoleCheckboxes'
 import { rememberLanguage, SUPPORTED_LANGUAGES } from '@/i18n'
 import { toFormErrors } from '@/lib/errors'
+
+import { RolesCard } from './RolesCard'
 
 export function AccountPage() {
   const { t } = useTranslation()
@@ -25,6 +26,7 @@ export function AccountPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <h1 className="text-2xl font-bold">{t('account.title')}</h1>
       <ProfileCard key={user.id} user={user} />
+      {!user.is_system_admin && <RolesCard user={user} />}
       <PasswordCard />
     </div>
   )
@@ -38,7 +40,6 @@ function ProfileCard({ user }: { user: CurrentUser }) {
     last_name: user.last_name,
     phone_number: user.phone_number,
     preferred_language: user.preferred_language,
-    roles: user.roles,
   })
   const errors = toFormErrors(update.error, t)
 
@@ -124,13 +125,6 @@ function ProfileCard({ user }: { user: CurrentUser }) {
               ))}
             </Select>
           </Field>
-          {!user.is_system_admin && (
-            <RoleCheckboxes
-              value={form.roles}
-              onChange={(roles) => setForm({ ...form, roles })}
-              error={errors.fields.roles}
-            />
-          )}
           <SubmitButton pending={update.isPending} pendingLabel={t('common.saving')}>
             {t('common.saveChanges')}
           </SubmitButton>

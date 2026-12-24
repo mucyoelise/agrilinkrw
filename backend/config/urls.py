@@ -10,11 +10,13 @@ api_v1 = [
     path("farms/", include("apps.farms.urls")),
     path("farms/<int:farm_id>/", include("apps.crops.urls")),
     path("farms/<int:farm_id>/", include("apps.livestock.urls")),
+    path("finance/", include("apps.farms.finance_urls")),
     path("locations/", include("apps.locations.urls")),
     path("marketplace/", include("apps.marketplace.urls")),
     path("marketplace/", include("apps.commerce.urls")),
     path("transport/", include("apps.transport.urls")),
     path("community/", include("apps.community.urls")),
+    path("cooperatives/", include("apps.cooperatives.urls")),
     path("monitoring/", include("apps.monitoring.urls")),
 ]
 # The OpenAPI schema and Swagger UI describe every endpoint; public only in development or

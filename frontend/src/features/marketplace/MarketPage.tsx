@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Input, Select } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, Pager } from '@/components/ui/states'
 import { useCurrentUser } from '@/features/auth/api'
 import { useAreas } from '@/features/farms/api'
@@ -61,8 +61,8 @@ export function MarketPage() {
             <Link to="/market/selling" className={buttonVariants()}>
               {t('market.sell')}
             </Link>
-            <Link to="/market/inquiries" className={buttonVariants({ variant: 'outline' })}>
-              {t('market.inquiries.title')}
+            <Link to="/messages" className={buttonVariants({ variant: 'outline' })}>
+              {t('messages.title')}
             </Link>
           </div>
         )}
@@ -169,7 +169,7 @@ export function MarketPage() {
         </label>
       </div>
 
-      {listings.isPending && <LoadingState label={t('common.loading')} />}
+      {listings.isPending && <LoadingState shape="cards" label={t('common.loading')} />}
       {listings.isError && <LoadError onRetry={() => void listings.refetch()} />}
       {listings.data?.count === 0 && (
         <EmptyState

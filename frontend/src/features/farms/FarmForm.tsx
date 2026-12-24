@@ -12,16 +12,17 @@ import { LocationPicker, type LocationValue } from './LocationPicker'
 
 type Props = {
   farm?: Farm
+  defaultType?: FarmType
   errors: FormErrors
   pending: boolean
   submitLabel: string
   onSubmit: (input: FarmInput) => void
 }
 
-export function FarmForm({ farm, errors, pending, submitLabel, onSubmit }: Props) {
+export function FarmForm({ farm, defaultType, errors, pending, submitLabel, onSubmit }: Props) {
   const { t } = useTranslation()
   const [name, setName] = useState(farm?.name ?? '')
-  const [farmType, setFarmType] = useState<FarmType | ''>(farm?.farm_type ?? '')
+  const [farmType, setFarmType] = useState<FarmType | ''>(farm?.farm_type ?? defaultType ?? '')
   const [area, setArea] = useState(farm?.area_hectares ? String(Number(farm.area_hectares)) : '')
   const [description, setDescription] = useState(farm?.description ?? '')
   const [details, setDetails] = useState(farm?.location_details ?? '')

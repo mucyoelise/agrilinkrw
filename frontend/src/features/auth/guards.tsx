@@ -2,11 +2,12 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation } from 'react-router'
 
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
-import { isTransportCompany, useCurrentUser } from './api'
+import { homeFor, portalsOf } from '@/features/portals/portal'
+import { useCurrentUser } from './api'
 import { safeNext } from './redirect'
 
 /**
@@ -24,7 +25,7 @@ export function RequireAuth({
   const location = useLocation()
   const { data: user, isPending, isError } = useCurrentUser()
 
-  if (isPending) return <LoadingState label={t('common.loading')} />
+  if (isPending) return <LoadingState shape="page" label={t('common.loading')} />
   if (isError) return <Navigate to="/" replace />
   if (!user) {
     const next = encodeURIComponent(location.pathname + location.search)
@@ -34,12 +35,16 @@ export function RequireAuth({
   return children
 }
 
-/** Farm start pages: transport companies go to their own dashboard instead. */
-export function FarmHome({ children }: { children: ReactNode }) {
+/** Pages of the user portal; accounts without it go to their own portal instead. */
+export function UserPortal({ children }: { children: ReactNode }) {
   const { data: user } = useCurrentUser()
   return (
     <RequireAuth>
-      {isTransportCompany(user) ? <Navigate to="/transport/dashboard" replace /> : children}
+      {user && !portalsOf(user).includes('user') ? (
+        <Navigate to={homeFor(user)} replace />
+      ) : (
+        children
+      )}
     </RequireAuth>
   )
 }
@@ -59,7 +64,7 @@ export function GuestOnly({ children, redirectTo }: { children: ReactNode; redir
   const { data: user, isPending } = useCurrentUser()
   const next = new URLSearchParams(useLocation().search).get('next')
 
-  if (isPending) return <LoadingState label={t('common.loading')} />
+  if (isPending) return <LoadingState shape="form" label={t('common.loading')} />
   if (user) return <Navigate to={redirectTo ?? safeNext(next)} replace />
   return children
 }

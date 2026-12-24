@@ -328,9 +328,11 @@ class InquirySerializer(serializers.ModelSerializer):
 
     def get_listing(self, inquiry) -> dict:
         listing = inquiry.listing
+        photos = listing.photos.all()  # prefetched for lists
         return {
             "id": listing.pk,
             "title": listing.title,
+            "photo": PhotoSerializer(photos[0]).data if photos else None,
             "unit": listing.unit,
             "price_rwf": f"{listing.price_rwf:.2f}",
             "status": listing.status,
@@ -346,6 +348,24 @@ class InquirySerializer(serializers.ModelSerializer):
 
     def get_unread(self, inquiry) -> bool:
         return is_unread(inquiry, self._user())
+
+
+class InquiryListSerializer(InquirySerializer):
+    """For the chat list; needs ``services.with_preview``."""
+
+    preview = serializers.SerializerMethodField()
+
+    class Meta(InquirySerializer.Meta):
+        fields = [*InquirySerializer.Meta.fields, "preview"]
+
+    def get_preview(self, inquiry) -> dict:
+        # Making or answering an offer also moves last_message_at, without adding a message.
+        is_offer = inquiry.newest_at is None or inquiry.last_message_at > inquiry.newest_at
+        return {
+            "kind": "offer" if is_offer else "message",
+            "from_me": inquiry.last_sender_id == self._user().pk,
+            "text": "" if is_offer else inquiry.newest_body[:140],
+        }
 
 
 class InquiryMessageSerializer(serializers.ModelSerializer):

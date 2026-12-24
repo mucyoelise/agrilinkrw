@@ -13,12 +13,14 @@ import {
   PlotIcon,
   PlusIcon,
 } from '@/components/ui/icons'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { useCurrentUser } from '@/features/auth/api'
 import { ActivityItem } from '@/features/activities/ActivityItem'
 import type { Activity } from '@/features/activities/api'
+import type { FarmType } from '@/features/farms/api'
 import { useFarmContext } from '@/features/farms/farmContext'
+import type { FarmSection } from '@/features/farms/section'
 import type { Reminder } from '@/features/livestock/care'
 import { ReminderList } from '@/features/livestock/UpcomingCare'
 import { toFormErrors } from '@/lib/errors'
@@ -34,20 +36,36 @@ export function DashboardPage() {
   const { farm } = useFarmContext()
   const dashboard = useDashboard(farm.id)
 
-  if (dashboard.isPending) return <LoadingState label={t('common.loading')} />
+  if (dashboard.isPending) return <LoadingState shape="stats" label={t('common.loading')} />
   if (dashboard.isError) return <LoadError onRetry={() => void dashboard.refetch()} />
   return <DashboardView data={dashboard.data} />
 }
 
-function DashboardView({ data }: { data: Dashboard }) {
+/** What a mixed farm's dashboard shows when opened from one section; other farms show it all. */
+function sides(farmType: FarmType, view: FarmSection | null) {
+  return {
+    fields: view !== 'livestock',
+    crops: farmType !== 'livestock' && view !== 'livestock',
+    livestock: farmType !== 'crop' && view !== 'crop',
+  }
+}
+
+function DashboardView({ data: all }: { data: Dashboard }) {
   const { t, i18n } = useTranslation()
-  const { farm, canEdit } = useFarmContext()
+  const { farm, canEdit, view } = useFarmContext()
   const { data: me } = useCurrentUser()
   const [actionError, setActionError] = useState<unknown>(null)
   const lang = i18n.language
   const base = `/farms/${farm.id}`
-  const growsCrops = farm.farm_type !== 'livestock'
-  const keepsLivestock = farm.farm_type !== 'crop'
+  const show = sides(farm.farm_type, view)
+  const growsCrops = show.crops
+  const keepsLivestock = show.livestock
+  const data: Dashboard = {
+    ...all,
+    agenda: show.fields ? all.agenda : [],
+    overdue: show.fields ? all.overdue : [],
+    care: show.livestock ? all.care : { ...all.care, reminders: [] },
+  }
   const overdueCare = data.care.reminders.filter((r) => r.overdue)
 
   return (
@@ -71,21 +89,23 @@ function DashboardView({ data }: { data: Dashboard }) {
       {actionError !== null && <Alert variant="error">{toFormErrors(actionError, t).form}</Alert>}
 
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4">
-        <StatCard
-          label={t('dashboard.stats.plots')}
-          icon={PlotIcon}
-          value={String(data.plots.count)}
-          detail={[
-            t('dashboard.stats.plotsArea', {
-              value: new Intl.NumberFormat(lang === 'rw' ? 'rw-RW' : 'en-RW', {
-                maximumFractionDigits: 2,
-              }).format(Number(data.plots.total_area_hectares)),
-            }),
-            ...(growsCrops
-              ? [t('dashboard.stats.growing', { count: data.crops.growing_cycles })]
-              : []),
-          ].join(' · ')}
-        />
+        {show.fields && (
+          <StatCard
+            label={t('dashboard.stats.plots')}
+            icon={PlotIcon}
+            value={String(data.plots.count)}
+            detail={[
+              t('dashboard.stats.plotsArea', {
+                value: new Intl.NumberFormat(lang === 'rw' ? 'rw-RW' : 'en-RW', {
+                  maximumFractionDigits: 2,
+                }).format(Number(data.plots.total_area_hectares)),
+              }),
+              ...(growsCrops
+                ? [t('dashboard.stats.growing', { count: data.crops.growing_cycles })]
+                : []),
+            ].join(' · ')}
+          />
+        )}
         {keepsLivestock && (
           <StatCard
             label={t('dashboard.stats.animals')}
@@ -109,19 +129,25 @@ function DashboardView({ data }: { data: Dashboard }) {
             ].join(' · ')}
           />
         )}
-        <StatCard
-          label={t('dashboard.stats.dueToday')}
-          icon={ActivityIcon}
-          value={String(data.activities.due_today)}
-          detail={t('dashboard.stats.upcoming', { count: data.activities.upcoming })}
-        />
-        <StatCard
-          label={t('dashboard.stats.overdue')}
-          icon={AlertIcon}
-          value={String(data.activities.overdue)}
-          detail={t('dashboard.stats.doneRecently', { count: data.activities.done_last_30_days })}
-          tone={data.activities.overdue > 0 ? 'warning' : undefined}
-        />
+        {show.fields && (
+          <>
+            <StatCard
+              label={t('dashboard.stats.dueToday')}
+              icon={ActivityIcon}
+              value={String(data.activities.due_today)}
+              detail={t('dashboard.stats.upcoming', { count: data.activities.upcoming })}
+            />
+            <StatCard
+              label={t('dashboard.stats.overdue')}
+              icon={AlertIcon}
+              value={String(data.activities.overdue)}
+              detail={t('dashboard.stats.doneRecently', {
+                count: data.activities.done_last_30_days,
+              })}
+              tone={data.activities.overdue > 0 ? 'warning' : undefined}
+            />
+          </>
+        )}
         {data.finance ? (
           <StatCard
             label={t('dashboard.stats.net')}
@@ -179,13 +205,19 @@ function DashboardView({ data }: { data: Dashboard }) {
           {t('dashboard.quick.title')}
         </h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-2.5">
-          <QuickAction to={`${base}/activities/new?status=done`}>
-            {t('activities.recordDone')}
-          </QuickAction>
-          <QuickAction to={`${base}/activities/new?status=planned`}>
-            {t('activities.plan')}
-          </QuickAction>
-          {canEdit && <QuickAction to={`${base}/plots/new`}>{t('plots.add')}</QuickAction>}
+          {show.fields && (
+            <>
+              <QuickAction to={`${base}/activities/new?status=done`}>
+                {t('activities.recordDone')}
+              </QuickAction>
+              <QuickAction to={`${base}/activities/new?status=planned`}>
+                {t('activities.plan')}
+              </QuickAction>
+            </>
+          )}
+          {canEdit && show.fields && (
+            <QuickAction to={`${base}/plots/new`}>{t('plots.add')}</QuickAction>
+          )}
           {canEdit && growsCrops && (
             <QuickAction to={`${base}/crops/new`}>{t('crops.start')}</QuickAction>
           )}
@@ -231,7 +263,8 @@ function QuickAction({ to, children }: { to: string; children: ReactNode }) {
 
 function WeekView({ data, onError }: { data: Dashboard; onError: (error: unknown) => void }) {
   const { t, i18n } = useTranslation()
-  const { farm } = useFarmContext()
+  const { farm, view } = useFarmContext()
+  const show = sides(farm.farm_type, view)
   const lang = i18n.language
   const days = Array.from({ length: 7 }, (_, i) => addDays(data.agenda_start, i))
   const byDay = new Map<string, Activity[]>(days.map((day) => [day, []]))
@@ -248,12 +281,25 @@ function WeekView({ data, onError }: { data: Dashboard; onError: (error: unknown
         <h2 id="week-title" className="text-lg font-bold">
           {t('dashboard.week.title')}
         </h2>
-        <Link
-          to={`/farms/${farm.id}/activities`}
-          className="text-primary text-sm font-medium underline underline-offset-4 hover:decoration-2"
-        >
-          {t('dashboard.week.all')}
-        </Link>
+        {show.fields && (
+          <span className="flex flex-wrap gap-4 text-sm font-medium">
+            {/* A livestock farm's menu has only animal sections; its plots stay reachable here. */}
+            {farm.farm_type === 'livestock' && (
+              <Link
+                to={`/farms/${farm.id}/plots`}
+                className="text-primary underline underline-offset-4 hover:decoration-2"
+              >
+                {t('farmNav.plots')}
+              </Link>
+            )}
+            <Link
+              to={`/farms/${farm.id}/activities`}
+              className="text-primary underline underline-offset-4 hover:decoration-2"
+            >
+              {t('dashboard.week.all')}
+            </Link>
+          </span>
+        )}
       </div>
       {nothingPlanned && (
         <p className="bg-card text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
@@ -316,12 +362,15 @@ type Step = { key: string; done: boolean; to?: string }
 /** Onboarding steps derived from saved records; hidden once everything is done. */
 function GettingStarted({ data }: { data: Dashboard }) {
   const { t } = useTranslation()
-  const { farm, canEdit } = useFarmContext()
+  const { farm, canEdit, view } = useFarmContext()
+  const show = sides(farm.farm_type, view)
   const base = `/farms/${farm.id}`
   const steps: Step[] = [
     { key: 'farm', done: true },
-    ...(canEdit ? [{ key: 'plot', done: data.plots.count > 0, to: `${base}/plots/new` }] : []),
-    ...(canEdit && farm.farm_type !== 'crop'
+    ...(canEdit && show.fields
+      ? [{ key: 'plot', done: data.plots.count > 0, to: `${base}/plots/new` }]
+      : []),
+    ...(canEdit && show.livestock
       ? [
           {
             key: 'livestock',
@@ -330,7 +379,7 @@ function GettingStarted({ data }: { data: Dashboard }) {
           },
         ]
       : []),
-    ...(canEdit && farm.farm_type !== 'livestock'
+    ...(canEdit && show.crops
       ? [
           {
             key: 'cycle',
@@ -339,11 +388,15 @@ function GettingStarted({ data }: { data: Dashboard }) {
           },
         ]
       : []),
-    {
-      key: 'activity',
-      done: data.activities.total > 0,
-      to: `${base}/activities/new?status=planned`,
-    },
+    ...(show.fields
+      ? [
+          {
+            key: 'activity',
+            done: data.activities.total > 0,
+            to: `${base}/activities/new?status=planned`,
+          },
+        ]
+      : []),
     ...(data.finance
       ? [
           {

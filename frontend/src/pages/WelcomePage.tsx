@@ -36,7 +36,7 @@ export function WelcomePage() {
             ? user.roles.map((r) => t(`roles.${r}.label`)).join(', ')
             : t('welcome.steps.roles.todo')}{' '}
           <Link
-            to="/account"
+            to="/account#roles"
             className="text-primary underline underline-offset-4 hover:decoration-2"
           >
             {t('welcome.steps.roles.action')}

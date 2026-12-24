@@ -6,10 +6,11 @@ import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Field } from '@/components/ui/field'
 import { Input, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
+import { RoleNeeded } from '@/features/auth/RoleNeeded'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 
@@ -28,7 +29,7 @@ export function ProviderProfilePage() {
   const { data: user } = useCurrentUser()
   const mine = useMyProvider()
 
-  if (mine.isPending) return <LoadingState label={t('common.loading')} />
+  if (mine.isPending) return <LoadingState shape="form" label={t('common.loading')} />
   const missing = mine.isError && isApiError(mine.error, 404)
   if (mine.isError && !missing) return <LoadError onRetry={() => void mine.refetch()} />
 
@@ -61,7 +62,9 @@ export function ProviderProfilePage() {
           </Link>
         </p>
       )}
-      {missing && !user?.email_verified ? (
+      {missing && !user?.roles.includes('transporter') ? (
+        <RoleNeeded to="transport" />
+      ) : missing && !user?.email_verified ? (
         <Alert variant="info">{t('transport.profile.confirmEmail')}</Alert>
       ) : (
         <ProviderForm key={mine.data?.id ?? 'new'} provider={mine.data} />

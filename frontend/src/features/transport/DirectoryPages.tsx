@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Field } from '@/components/ui/field'
 import { Input, Select, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
@@ -188,7 +188,7 @@ export function ProviderPage() {
   const order = Number(useSearchParams()[0].get('order')) || undefined
   const provider = useProvider(id)
 
-  if (provider.isPending) return <LoadingState label={t('common.loading')} />
+  if (provider.isPending) return <LoadingState shape="detail" label={t('common.loading')} />
   if (provider.isError) {
     return isApiError(provider.error, 404) ? (
       <Alert variant="error">{t('transport.providerNotFound')}</Alert>
@@ -234,8 +234,30 @@ export function ProviderPage() {
           </div>
         </dl>
       </div>
+      <ContactCompany provider={p} />
       <RequestBox provider={p} />
       <NoTrackingNote />
+    </div>
+  )
+}
+
+function ContactCompany({ provider }: { provider: PublicProvider }) {
+  const { t } = useTranslation()
+  const { data: user } = useCurrentUser()
+  const mine = useMyProvider(Boolean(user))
+  if (user && mine.data?.id === provider.id) return null
+  return (
+    <div className="space-y-2">
+      {/* Signed-out visitors sign in first and then land in the same chat. */}
+      <Link
+        to={`/messages/transport/new/${provider.id}`}
+        className={buttonVariants({ className: 'w-full sm:w-auto' })}
+      >
+        {t('messages.transport.contact')}
+      </Link>
+      <p className="text-muted-foreground text-xs">
+        {t(user ? 'messages.transport.privacy' : 'market.contact.signIn')}
+      </p>
     </div>
   )
 }
@@ -284,7 +306,7 @@ function OrderRequestForm({ provider }: { provider: PublicProvider }) {
   const { t } = useTranslation()
   const orderId = Number(useSearchParams()[0].get('order')) || 0
   const order = useOrder(orderId)
-  if (orderId && order.isPending) return <LoadingState label={t('common.loading')} />
+  if (orderId && order.isPending) return <LoadingState shape="lines" label={t('common.loading')} />
   const usable = order.data && order.data.status !== 'cancelled' ? order.data : undefined
   return <RequestForm provider={provider} forOrder={usable} />
 }

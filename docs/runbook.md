@@ -77,7 +77,12 @@ Targets to agree with stakeholders: recovery point ≤ 24 h (nightly backup), re
 |---|---|
 | Django shell | `$dc exec backend python manage.py shell` |
 | Stock ledger check | `$dc exec backend python manage.py reconcile_listing_stock` (exit 1 on mismatch) |
-| Mark a shop / provider reviewed, grant experts, suspend | Django admin at `https://<domain>/<DJANGO_ADMIN_URL>/` |
+| Mark a shop / transport company reviewed | In the app: System administration → Reviews (`/system/reviews`); the Django admin actions also work |
+| Approve a request for another role | In the app: System administration → Registrations → Role requests |
+| Take a role away from someone | Django admin → Users → the person's roles |
+| Approve a cooperative | In the app: System administration → Registrations → Cooperatives |
+| Suspend a cooperative or lift it | In the app: System administration → Cooperatives |
+| Grant experts, suspend a shop / provider | Django admin at `https://<domain>/<DJANGO_ADMIN_URL>/` |
 | Moderate community content | In the app: Community → Moderation (staff users) |
 | Rotate the Django secret key | Change `DJANGO_SECRET_KEY`, `$dc up -d backend`; signs everyone out and invalidates open reset/verification links |
 | Rotate the database password | `$dc exec db psql -U agrilink -c "ALTER USER agrilink PASSWORD '...'"`, update `.env.production`, `$dc up -d backend` |
@@ -103,7 +108,8 @@ Automated tests always use Django's in-memory backend, whatever `backend/.env` s
 |---|---|---|---|
 | Confirm your email address | Registration; "Resend" in the banner | `FRONTEND_URL/verify-email?token=…` | 3 days; bound to the address (changing the email invalidates it). Reusing it is harmless (it just says "confirmed") |
 | Reset your password | "Forgot password" | `FRONTEND_URL/reset-password?uid=…&token=…` | 2 hours; **single use** (it stops working once the password changes) |
-| Notifications | Inquiries, offers/orders, transport requests, community answers | `FRONTEND_URL/market/…`, `/transport/…`, `/community/…` | none; they contain no message text, prices or addresses (DEC-37) |
+| Cooperative decision | A system admin approves or rejects an application | `FRONTEND_URL/coop` or `/cooperatives` | none; includes the admin's note |
+| Notifications | Inquiries, offers/orders, transport requests, community answers | `FRONTEND_URL/messages/…`, `/market/…`, `/transport/…`, `/community/…` | none; they contain no message text, prices or addresses (DEC-37) |
 
 Every email has a plain-text part and a branded HTML part (`apps/core/templates/emails/base.html`). **Farm membership has no invitation email:** members are added directly (DEC-16).
 

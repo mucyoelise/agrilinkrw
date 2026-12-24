@@ -20,14 +20,17 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.generics import GenericAPIView
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from apps.farms.access import EDITORS, require_role
+from apps.farms.access import EDITORS, get_membership, require_role
 from apps.farms.models import (
     ActivityCategory,
     ActivityStatus,
+    Farm,
     FarmActivity,
+    FarmMembership,
     FarmRole,
     FinancialTransaction,
     Plot,
@@ -37,6 +40,7 @@ from apps.farms.models import (
 )
 from apps.farms.record_serializers import (
     ActivitySerializer,
+    MyTransactionSerializer,
     PlotSerializer,
     TransactionSerializer,
 )
@@ -47,7 +51,12 @@ from apps.farms.scoped import (
     date_range,
     int_param,
 )
-from apps.farms.summaries import FINANCE_WINDOW_DAYS, farm_dashboard, financial_summary
+from apps.farms.summaries import (
+    FINANCE_WINDOW_DAYS,
+    farm_dashboard,
+    finance_totals,
+    financial_summary,
+)
 
 audit = logging.getLogger("agrilink.audit")
 
@@ -197,19 +206,39 @@ class ActivityDetailView(ActivityQuerysetMixin, FarmScopedView):
 
 
 # --- Transactions -----------------------------------------------------------------------------
+def _transactions():
+    return FinancialTransaction.objects.active().select_related(
+        "plot", "created_by", "planting_cycle__crop_type", "planting_cycle__plot"
+    )
+
+
+def _in_range(request: Request, qs):
+    date_from, date_to = date_range(request)
+    if date_from:
+        qs = qs.filter(date__gte=date_from)
+    if date_to:
+        qs = qs.filter(date__lte=date_to)
+    return qs
+
+
+def _summary_range(request: Request):
+    """The requested dates, or the last 30 days; at most five years."""
+    date_from, date_to = date_range(request)
+    if date_from is None and date_to is None:
+        date_to = timezone.localdate()
+        date_from = date_to - timedelta(days=FINANCE_WINDOW_DAYS - 1)
+    if date_from and date_to and (date_to - date_from).days > MAX_RANGE_DAYS:
+        raise ValidationError({"date_from": ["The date range may cover at most five years."]})
+    return date_from, date_to
+
+
 class FinanceView(FarmScopedView):
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
         require_role(self.membership, EDITORS, FINANCE_DENIED)
 
     def get_queryset(self):
-        return (
-            FinancialTransaction.objects.active()
-            .filter(farm=self.farm)
-            .select_related(
-                "plot", "created_by", "planting_cycle__crop_type", "planting_cycle__plot"
-            )
-        )
+        return _transactions().filter(farm=self.farm)
 
 
 class TransactionListView(FinanceView):
@@ -227,12 +256,7 @@ class TransactionListView(FinanceView):
         responses=TransactionSerializer(many=True),
     )
     def get(self, request: Request, farm_id: int) -> Response:
-        qs = self.get_queryset()
-        date_from, date_to = date_range(request)
-        if date_from:
-            qs = qs.filter(date__gte=date_from)
-        if date_to:
-            qs = qs.filter(date__lte=date_to)
+        qs = _in_range(request, self.get_queryset())
         if value := choice_param(request, "kind", TransactionKind.values):
             qs = qs.filter(kind=value)
         if value := choice_param(request, "category", TransactionCategory.values):
@@ -351,13 +375,65 @@ class FinancialSummaryView(FinanceView):
         responses=inline_serializer("FinancialSummary", fields=_summary_fields),
     )
     def get(self, request: Request, farm_id: int) -> Response:
-        date_from, date_to = date_range(request)
-        if date_from is None and date_to is None:
-            date_to = timezone.localdate()
-            date_from = date_to - timedelta(days=FINANCE_WINDOW_DAYS - 1)
-        if date_from and date_to and (date_to - date_from).days > MAX_RANGE_DAYS:
-            raise ValidationError({"date_from": ["The date range may cover at most five years."]})
-        return Response(financial_summary(self.farm, date_from, date_to))
+        return Response(financial_summary(self.farm, *_summary_range(request)))
+
+
+# --- Finance across my farms (DEC-63) ---------------------------------------------------------
+FARM_PARAM = OpenApiParameter(
+    "farm", OpenApiTypes.INT, description="Only this farm (I must be its owner or manager)"
+)
+
+
+class MyFinanceView(GenericAPIView):
+    """Read-only finance of every farm the user owns or manages; nothing from other farms.
+
+    Farms where the user is only a worker are left out. Asking for one of them is a 403, and
+    asking for a farm the user is not a member of is a 404 (DEC-15, DEC-21).
+    """
+
+    serializer_class = None
+
+    def my_transactions(self, request: Request):
+        qs = _transactions().filter(
+            farm__in=Farm.objects.active().filter(
+                memberships__in=FarmMembership.objects.filter(user=request.user, role__in=EDITORS)
+            )
+        )
+        if (farm_id := int_param(request, "farm")) is not None:
+            require_role(get_membership(request.user, farm_id), EDITORS, FINANCE_DENIED)
+            qs = qs.filter(farm_id=farm_id)
+        return qs
+
+
+class MyTransactionListView(MyFinanceView):
+    serializer_class = MyTransactionSerializer
+
+    @extend_schema(
+        summary="Income and expenses of all farms I own or manage",
+        parameters=[
+            *DATE_PARAMS,
+            FARM_PARAM,
+            OpenApiParameter("kind", OpenApiTypes.STR, enum=TransactionKind.values),
+        ],
+        responses=MyTransactionSerializer(many=True),
+    )
+    def get(self, request: Request) -> Response:
+        qs = _in_range(request, self.my_transactions(request)).select_related("farm")
+        if value := choice_param(request, "kind", TransactionKind.values):
+            qs = qs.filter(kind=value)
+        page = self.paginate_queryset(qs.order_by("-date", "-id"))
+        return self.get_paginated_response(self.get_serializer(page, many=True).data)
+
+
+class MyFinancialSummaryView(MyFinanceView):
+    @extend_schema(
+        summary="Income, expenses and net of all farms I own or manage",
+        description=f"Defaults to the last {FINANCE_WINDOW_DAYS} days including today.",
+        parameters=[*DATE_PARAMS, FARM_PARAM],
+        responses=inline_serializer("MyFinancialSummary", fields=_summary_fields),
+    )
+    def get(self, request: Request) -> Response:
+        return Response(finance_totals(self.my_transactions(request), *_summary_range(request)))
 
 
 class DashboardView(FarmScopedView):

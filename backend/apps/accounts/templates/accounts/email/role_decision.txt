@@ -1,0 +1,11 @@
+{% autoescape off %}Hello{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+{% if approved %}An administrator approved your request. You now also have the {{ role }} role on {{ app_name }}. Your other roles have not changed.{% else %}An administrator did not approve your request for the {{ role }} role on {{ app_name }}. Your account and other roles have not changed.{% endif %}
+{% if note %}
+Note from the administrator: {{ note }}
+{% endif %}
+{{ link }}
+
+--
+This is an automatic message from {{ app_name }}. Please do not reply.
+{% endautoescape %}

@@ -18,8 +18,7 @@
     "planned": {
       "commerce": "Quotations and orders",
       "logistics": "Transport and delivery",
-      "community": "Farming knowledge and community",
-      "cooperatives": "Cooperatives"
+      "community": "Farming knowledge and community"
     },
     "plannedBadge": "Planned",
     "conventionsTitle": "Platform conventions",
@@ -67,19 +66,22 @@
     "edit": "Edit",
     "delete": "Delete",
     "cancel": "Cancel",
-    "choose": "Choose…"
+    "choose": "Choose…",
+    "slowStart": "AgriLink is starting up. This can take up to a minute after a quiet period."
   },
   "nav": {
     "label": "Main",
-    "farms": "My farms",
     "account": "Account",
     "signIn": "Sign in",
     "signOut": "Sign out",
     "market": "Marketplace",
-    "inquiries": "Inquiries",
     "orders": "Orders",
     "transport": "Transport",
-    "community": "Community"
+    "community": "Community",
+    "overview": "Overview",
+    "waiting": "waiting for you",
+    "help": "Help",
+    "notifications": "Notifications"
   },
   "fields": {
     "email": "Email address",
@@ -105,7 +107,7 @@
   },
   "roles": {
     "legend": "How will you use AgriLink?",
-    "hint": "Choose all that apply. You can change this later.",
+    "hint": "Choose all that apply. After registration, an administrator has to approve any new role.",
     "farmer": {
       "label": "Farmer",
       "hint": "Manage crop or livestock farms"
@@ -177,7 +179,7 @@
     "intro": "A few steps to get you started.",
     "done": "Done",
     "todo": "To do",
-    "nonFarmer": "Marketplace features for buyers and suppliers are planned for a later release.",
+    "nonFarmer": "Use the menu to browse the marketplace, sell your products or arrange transport.",
     "steps": {
       "email": {
         "title": "Confirm your email address",
@@ -185,9 +187,9 @@
         "todo": "Open the link we sent to {{email}}."
       },
       "roles": {
-        "title": "Choose how you use AgriLink",
-        "todo": "No role selected yet.",
-        "action": "Edit roles"
+        "title": "How you use AgriLink",
+        "todo": "No role yet. Ask an administrator for one.",
+        "action": "Ask for a role"
       },
       "farm": {
         "title": "Register your first farm",
@@ -318,10 +320,11 @@
     "overview": "Overview",
     "plots": "Plots",
     "activities": "Activities",
-    "finance": "Finance",
     "settings": "Farm & team",
     "crops": "Crops",
-    "livestock": "Livestock"
+    "animals": "Animals",
+    "batches": "Batches",
+    "care": "Animal care"
   },
   "records": {
     "notFound": "This record was not found. It may have been removed.",
@@ -517,6 +520,16 @@
       "livestock": "From livestock",
       "marketplace": "From a marketplace order",
       "transport": "From a transport job"
+    },
+    "all": {
+      "title": "Farm finance",
+      "description": "Income and expenses of all farms you own or manage, in Rwandan francs.",
+      "farm": "Farm",
+      "chooseFarm": "Choose a farm above to record income or an expense.",
+      "emptyTitle": "No farm finance to show",
+      "emptyBody": "Finance appears here for farms you own or manage.",
+      "farmUnavailable": "This farm was not found, or you can't see its finance.",
+      "showAll": "Show all my farms"
     }
   },
   "dashboard": {
@@ -996,6 +1009,12 @@
       "dismiss": "Dismiss",
       "dismissNamed": "Dismiss {{title}} for {{target}}",
       "expectedBirth": "Expected birth"
+    },
+    "page": {
+      "title": "Animal care",
+      "description": "Vaccinations, follow-ups and births due in the next 30 days, and anything overdue.",
+      "emptyTitle": "Nothing is due",
+      "emptyBody": "Open an animal or batch to record vaccinations, feeding, production or breeding. Reminders then appear here."
     }
   },
   "listingCategories": {
@@ -1046,9 +1065,77 @@
       "closed": "Closed"
     }
   },
+  "messages": {
+    "title": "Messages",
+    "description": "Private chats with buyers, sellers and transport companies.",
+    "list": "Your chats",
+    "filter": "Show chats",
+    "filters": {
+      "all": "All",
+      "buying": "Buying",
+      "selling": "Selling",
+      "transport": "Transport"
+    },
+    "unread": "unread",
+    "pick": "Choose a chat to read it here.",
+    "empty": {
+      "title": "No chats yet",
+      "all": "Find a product in the marketplace and choose Contact seller.",
+      "buying": "Find a product in the marketplace and choose Contact seller.",
+      "selling": "Buyers' messages about your products appear here.",
+      "transport": "Choose a transport company and write to it.",
+      "company": "Messages from customers appear here."
+    },
+    "fromYou": "You: {{text}}",
+    "offerPreview": "Price offer",
+    "back": "Back",
+    "chatWith": "Chat with {{name}}",
+    "conversation": "Conversation",
+    "you": "You",
+    "seller": "Seller",
+    "buyer": "Buyer",
+    "aboutProduct": "About this product",
+    "wants": "Wants {{amount}}",
+    "write": "Write a message",
+    "send": "Send",
+    "newHint": "Ask about the product below. The seller sees it together with your first message.",
+    "starters": {
+      "available": "Is this still available?",
+      "price": "Is the price negotiable?",
+      "delivery": "Can you deliver it?"
+    },
+    "quantity": "Quantity you want ({{unit}})",
+    "privacy": "Only you and the seller can read this chat. Your email address is not shared.",
+    "notFound": "This chat was not found.",
+    "close": "Close chat",
+    "closeConfirm": "Close this chat? Neither of you can reply afterwards.",
+    "closedNote": "This chat is closed.",
+    "offerNote": "An accepted offer becomes an order. You arrange payment and delivery between you, outside AgriLink.",
+    "unlisted": "This product is no longer listed, so new offers can't be made.",
+    "transport": {
+      "contact": "Contact company",
+      "company": "Transport company",
+      "customer": "Customer",
+      "description": "Private chats with your customers.",
+      "request": "Request transport",
+      "requestPreview": "Transport request",
+      "details": "Open request",
+      "open": "Open chat",
+      "newHint": "Ask about price, dates or vehicles. When you are ready, send a transport request.",
+      "starters": {
+        "price": "How much would you charge?",
+        "available": "Are you available this week?",
+        "livestock": "Do you transport animals?"
+      },
+      "privacy": "Only you and the company can read this chat. Your email address is not shared.",
+      "note": "Transport requests and quotes between you appear in this chat. Payment is arranged between you, outside AgriLink.",
+      "own": "This is your own company. Messages from customers arrive in Messages.",
+      "suspended": "This transport company is suspended, so no new messages can be sent."
+    }
+  },
   "market": {
     "title": "Marketplace",
-    "description": "Farm produce, livestock and agricultural inputs offered by sellers across Rwanda. Contact sellers through private inquiries.",
+    "description": "Farm produce, livestock and agricultural inputs offered by sellers across Rwanda. Open a product to message its seller.",
     "sell": "Sell on AgriLink",
     "back": "Back to the marketplace",
     "reviewed": "Reviewed by AgriLink",
@@ -1061,7 +1148,7 @@
     "listingNotFound": "This listing is not available. It may have been closed.",
     "sellerNotFound": "This shop is not available.",
     "memberSince": "on AgriLink since {{date}}",
-    "contactViaInquiry": "Contact this seller by sending an inquiry from one of their listings.",
+    "contactViaInquiry": "To contact this seller, open one of their products and choose Contact seller.",
     "sellerListings_one": "{{count}} listing",
     "sellerListings_other": "{{count}} listings",
     "sellerNoListings": "No listings right now.",
@@ -1092,18 +1179,11 @@
       "title": "No listings found",
       "body": "Try other words or filters, or check back soon."
     },
-    "inquiry": {
-      "title": "Ask the seller",
-      "signIn": "Sign in or create an account to contact the seller.",
-      "ownListing": "This is your listing. Buyers' inquiries appear in Inquiries.",
-      "confirmEmail": "Confirm your email address to contact sellers.",
-      "message": "Your message",
-      "messageHint": "For example the quantity you need, when, and where you are.",
-      "quantity": "Quantity you want ({{unit}})",
-      "send": "Send inquiry",
-      "privacy": "Only you and the seller can read this conversation. Your email address is not shared.",
-      "alreadyOpen": "You already have an open inquiry about this listing.",
-      "openIt": "Open it"
+    "contact": {
+      "button": "Contact seller",
+      "signIn": "You will be asked to sign in or create an account first.",
+      "ownListing": "This is your listing. Buyers' messages about it arrive in Messages.",
+      "confirmEmail": "Confirm your email address to contact sellers."
     },
     "selling": {
       "title": "Selling",
@@ -1121,8 +1201,8 @@
       "listings": "Your listings",
       "newListing": "New listing",
       "noListings": "No listings yet.",
-      "inquiryCount_one": "{{count}} inquiry",
-      "inquiryCount_other": "{{count}} inquiries",
+      "inquiryCount_one": "{{count}} chat",
+      "inquiryCount_other": "{{count}} chats",
       "profileFirst": {
         "title": "Create your shop first",
         "body": "Set up your shop to start listing products."
@@ -1168,36 +1248,6 @@
       "tooBig": "This photo is larger than 5 MB.",
       "wrongType": "Use a JPEG, PNG or WebP photo."
     },
-    "inquiries": {
-      "title": "Inquiries",
-      "description": "Private conversations with buyers and sellers.",
-      "buying": "Buying",
-      "selling": "Selling",
-      "unread": "unread",
-      "notFound": "This conversation was not found.",
-      "withSeller": "With {{name}}",
-      "withBuyer": "From {{name}}",
-      "wants": "wants {{amount}}",
-      "messages": "Messages",
-      "you": "You",
-      "reply": "Reply",
-      "replyHint": "Share contact details only if you want to.",
-      "send": "Send",
-      "close": "Close conversation",
-      "closeConfirm": "Close this conversation? Neither of you can reply afterwards.",
-      "closedNote": "This conversation is closed.",
-      "noSaleNote": "Agree on terms with an offer. An accepted offer becomes an order; payment and delivery are arranged between you, outside AgriLink.",
-      "empty": {
-        "buying": {
-          "title": "No inquiries yet",
-          "body": "Find something in the marketplace and ask the seller."
-        },
-        "selling": {
-          "title": "No inquiries yet",
-          "body": "Buyers' questions about your listings appear here."
-        }
-      }
-    },
     "soldOut": "Sold out",
     "offers": {
       "title": "Offers",
@@ -1221,7 +1271,8 @@
       "decline": "Decline",
       "withdraw": "Withdraw",
       "viewOrder": "View order #{{id}}",
-      "quantityTooHigh": "Only {{amount}} available."
+      "quantityTooHigh": "Only {{amount}} available.",
+      "counterShort": "Counter-offer"
     },
     "orders": {
       "title": "Orders",
@@ -1277,7 +1328,7 @@
       "empty": {
         "buying": {
           "title": "No orders yet",
-          "body": "Accept a seller's offer, or have yours accepted, in an inquiry."
+          "body": "Accept a seller's offer, or have yours accepted, in a chat."
         },
         "selling": {
           "title": "No orders yet",
@@ -1532,8 +1583,7 @@
       "nav": {
         "dashboard": "Dashboard",
         "jobs": "Jobs",
-        "profile": "Company profile",
-        "business": "My transport business"
+        "profile": "Company profile"
       },
       "title": "Transport dashboard",
       "setupTitle": "Set up your company profile",
@@ -1723,7 +1773,9 @@
       "orders": "Orders",
       "ordersDetail": "{{open}} in progress",
       "transport": "Transport requests",
-      "transportDetail": "{{open}} open · {{providers}} providers"
+      "transportDetail": "{{open}} open · {{providers}} providers",
+      "cooperatives": "Cooperatives",
+      "cooperativesDetail": "{{members}} members"
     },
     "attention": {
       "title": "Needs attention",
@@ -1733,9 +1785,14 @@
       "shops": "Shops not reviewed yet",
       "providers": "Transport providers not reviewed yet",
       "unconfirmed": "Accounts with an unconfirmed email",
-      "adminHint": "Shops and transport providers are reviewed in the Django admin.",
       "registrations": "People waiting for approval",
-      "registrationsAction": "Review"
+      "registrationsAction": "Review",
+      "shopsAction": "Review shops",
+      "providersAction": "Review companies",
+      "cooperatives": "Cooperatives waiting for approval",
+      "cooperativesAction": "Review cooperatives",
+      "roles": "People asking for another role",
+      "rolesAction": "Review role requests"
     },
     "system": {
       "title": "System health",
@@ -1803,7 +1860,10 @@
       "people": "People",
       "farms": "Registered farms",
       "report": "Reports",
-      "moderation": "Community reports"
+      "moderation": "Community reports",
+      "reviews": "Reviews",
+      "waitingReview": "waiting for review",
+      "cooperatives": "Cooperatives"
     },
     "status": {
       "pending": "Waiting",
@@ -1823,7 +1883,12 @@
       "registered": "Registered {{date}}",
       "noRoles": "No role chosen",
       "approved": "{{name}} was approved and can now sign in.",
-      "rejected": "{{name}} was rejected."
+      "rejected": "{{name}} was rejected.",
+      "kinds": {
+        "people": "People",
+        "roles": "Role requests",
+        "cooperatives": "Cooperatives"
+      }
     },
     "people": {
       "title": "People",
@@ -1876,6 +1941,368 @@
       "cycles": "Plantings",
       "farmCount": "Farms",
       "empty": "Nothing recorded yet."
+    },
+    "reviews": {
+      "title": "Shop and transport reviews",
+      "description": "Give the “Reviewed by AgriLink” badge to shops and transport companies you have checked. It is not a government verification.",
+      "tabs": {
+        "waiting": "Waiting",
+        "reviewed": "Reviewed"
+      },
+      "search": "Search by name, owner or place",
+      "kind": "Type",
+      "kinds": {
+        "shop": "Shop",
+        "transport": "Transport company"
+      },
+      "empty": {
+        "waiting": "Nothing is waiting for review.",
+        "reviewed": "Nothing has been reviewed yet."
+      },
+      "noMatch": "No shops or companies match.",
+      "suspended": "Suspended",
+      "owner": "Owner: {{name}}",
+      "created": "Created {{date}}",
+      "reviewedBy": "Reviewed by {{name}} on {{date}}",
+      "unknown": "an unknown administrator",
+      "publicPage": "Open public page",
+      "publicPageName": "Open the public page of {{name}}",
+      "approve": "Approve",
+      "remove": "Remove badge",
+      "approveName": "Approve {{name}}",
+      "removeName": "Remove the badge of {{name}}",
+      "confirm": {
+        "approve": "Give the badge",
+        "remove": "Remove the badge"
+      },
+      "note": "Note",
+      "noteHint": "What you checked, or why. Only administrators can see it.",
+      "done": {
+        "approve": "{{name}} now has the badge.",
+        "remove": "The badge of {{name}} was removed."
+      },
+      "history_one": "{{count}} decision",
+      "history_other": "{{count}} decisions",
+      "entry": {
+        "approve": "Badge given by {{name}} on {{date}}",
+        "remove": "Badge removed by {{name}} on {{date}}"
+      }
+    },
+    "cooperatives": {
+      "description": "Approving a cooperative makes the applicant its manager. They get an email with your decision.",
+      "status": "Status",
+      "empty": "No cooperative is waiting for approval.",
+      "none": "No cooperatives here.",
+      "number": "Registration number: {{number}}",
+      "applicant": "Applicant: {{name}}",
+      "applied": "Applied {{date}}",
+      "decided": "Decided by {{name}} on {{date}}",
+      "noteHint": "The applicant reads this in the email.",
+      "confirm": {
+        "approve": "Approve the cooperative",
+        "reject": "Reject the application"
+      },
+      "done": {
+        "approve": "{{name}} was approved.",
+        "reject": "{{name}} was rejected."
+      },
+      "title": "Cooperatives",
+      "listDescription": "Every approved cooperative on the platform. You see how many members each one has, not who they are.",
+      "search": "Search by name, number, district or province",
+      "noMatch": "No cooperatives match.",
+      "state": "Show",
+      "active": "Active",
+      "name": "Cooperative",
+      "location": "Location",
+      "registeredBy": "Registered by",
+      "members": "Members",
+      "managers": "Managers",
+      "requests": "Join requests",
+      "centres": "Centres",
+      "announcements": "Announcements",
+      "approvedOn": "Approved",
+      "waiting": "Review applications",
+      "totals": {
+        "total": "Cooperatives",
+        "totalDetail": "{{recent}} new in 7 days · {{districts}} districts",
+        "members": "Members",
+        "membersDetail": "People in at least one cooperative",
+        "centres": "Collection centres",
+        "centresDetail": "Across all cooperatives",
+        "pending": "Waiting for approval",
+        "pendingDetail": "Decided under Registrations",
+        "suspended": "Suspended",
+        "suspendedDetail": "Hidden from everyone"
+      },
+      "suspension": {
+        "action": "Action",
+        "suspend": "Suspend",
+        "suspendName": "Suspend {{name}}",
+        "suspendConfirm": "Suspend {{name}}? It disappears from search, and its managers and members can't open it until you lift the suspension. Nothing is deleted.",
+        "suspendDone": "{{name}} was suspended.",
+        "lift": "Lift suspension",
+        "liftName": "Lift the suspension of {{name}}",
+        "liftConfirm": "Lift the suspension of {{name}}? Its managers and members can use it again.",
+        "liftDone": "{{name}} is active again."
+      }
+    },
+    "roleRequests": {
+      "description": "People asking to use AgriLink in another way. Approving adds the role and keeps the ones they have. They get an email with your decision.",
+      "empty": "No one is asking for another role.",
+      "none": "No role requests here.",
+      "wants": "Wants to be: {{role}}",
+      "current": "Now: {{roles}}",
+      "asked": "Asked {{date}}",
+      "approveName": "Approve {{role}} for {{name}}",
+      "rejectName": "Reject {{role}} for {{name}}",
+      "confirm": {
+        "approve": "Add the role",
+        "reject": "Reject the request"
+      },
+      "done": {
+        "approve": "{{name}} now also has the {{role}} role.",
+        "reject": "The request from {{name}} was rejected."
+      }
+    }
+  },
+  "portals": {
+    "switch": "Switch portal",
+    "farmer": "Farmer",
+    "trader": "Buyer and supplier",
+    "transport": "Transport company",
+    "system": "System administration",
+    "coop": "Cooperative"
+  },
+  "sections": {
+    "crop": {
+      "title": "Farm management",
+      "description": "Farms that grow crops: plots, planting and activities.",
+      "all": "All crop farms",
+      "register": "Register a crop farm",
+      "emptyTitle": "You have no crop farms yet",
+      "emptyBody": "Register a farm that grows crops. A farm with both crops and animals also appears under Livestock."
+    },
+    "livestock": {
+      "title": "Livestock",
+      "description": "Farms that keep animals: individual animals, batches and their care.",
+      "all": "All livestock farms",
+      "register": "Register a livestock farm",
+      "emptyTitle": "You have no livestock farms yet",
+      "emptyBody": "Register a farm that keeps animals. A farm with both crops and animals also appears under Farm management."
+    }
+  },
+  "overview": {
+    "title": "Welcome, {{name}}",
+    "cropFarms": "Crop farms",
+    "cropFarmsHint": "Under Farm management",
+    "livestockFarms": "Livestock farms",
+    "livestockFarmsHint": "Under Livestock",
+    "waiting": "Waiting for you",
+    "waitingHint": "Messages, orders and quotes",
+    "start": "What would you like to do?",
+    "browse": "Browse the marketplace",
+    "sell": "Sell your products",
+    "findTransport": "Find transport"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "What is waiting for you right now. Items disappear once you have dealt with them.",
+    "emptyTitle": "You are up to date",
+    "emptyBody": "Nothing is waiting for you.",
+    "items": {
+      "inquiriesBuying": "Unread messages from sellers",
+      "inquiriesSelling": "Unread messages from buyers",
+      "ordersBuying": "Purchases that need your action",
+      "ordersSelling": "Sales that need your action",
+      "quotes": "Transport quotes to accept or cancel",
+      "jobs": "Transport jobs that need your action",
+      "reports": "Community reports to review",
+      "transportMessages": "Unread messages from transport companies",
+      "customerMessages": "Unread messages from transport customers"
+    }
+  },
+  "help": {
+    "title": "Help",
+    "description": "Where to find things in AgriLink.",
+    "topics": {
+      "crop": {
+        "title": "Record crops and field work",
+        "body": "Under Farm management, open a farm to add plots, planting cycles, harvests and activities.",
+        "link": "Open Farm management"
+      },
+      "livestock": {
+        "title": "Record animals and their care",
+        "body": "Under Livestock, open a farm to register animals or batches. Vaccinations, feeding and births are recorded on each animal or batch.",
+        "link": "Open Livestock"
+      },
+      "finance": {
+        "title": "Follow income and expenses",
+        "body": "Farm finance adds up all farms you own or manage. Choose one farm to record an entry. Workers don't see finance.",
+        "link": "Open Farm finance"
+      },
+      "selling": {
+        "title": "Sell your products",
+        "body": "Create your shop, then publish a listing. Buyers message you about it, and an accepted offer becomes an order. AgriLink doesn't handle payments.",
+        "link": "Open your shop"
+      },
+      "transport": {
+        "title": "Arrange transport",
+        "body": "Choose a transport company from an order or from the list, and ask for a price. You pay the company directly.",
+        "link": "Find a transport company"
+      },
+      "community": {
+        "title": "Ask a question",
+        "body": "Ask other farmers and experts, or read articles.",
+        "link": "Open Community"
+      },
+      "account": {
+        "title": "Change your details or role",
+        "body": "Your roles decide which parts of AgriLink you see. An account with several portals can switch at the top of the page.",
+        "link": "Open your account"
+      },
+      "cooperatives": {
+        "title": "Join a cooperative",
+        "body": "Search by district and ask to join. A manager accepts you, and then you can read the announcements. Managers see your name, phone number and district, never your farm records.",
+        "link": "Open My cooperatives"
+      }
+    }
+  },
+  "coop": {
+    "suspended": "Suspended",
+    "notFound": "This cooperative was not found, or you are not a member.",
+    "save": "Save",
+    "saved": "Saved.",
+    "edit": "Edit",
+    "editName": "Edit {{name}}",
+    "delete": "Remove",
+    "deleteName": "Remove {{name}}",
+    "confirmDelete": "Remove {{name}}? Members will no longer see it.",
+    "roles": {
+      "manager": "Manager",
+      "member": "Member"
+    },
+    "status": {
+      "pending": "Waiting for a manager",
+      "rejected": "Not accepted"
+    },
+    "mine": {
+      "title": "My cooperatives",
+      "description": "Join a cooperative and read its announcements.",
+      "emptyTitle": "You are not in a cooperative yet",
+      "emptyBody": "Search below and ask to join. If your cooperative is not on AgriLink, you can register it.",
+      "manage": "Manage",
+      "manageName": "Manage {{name}}",
+      "leave": "Leave",
+      "leaveName": "Leave {{name}}",
+      "withdraw": "Withdraw request",
+      "withdrawName": "Withdraw your request to {{name}}",
+      "confirmLeave": "Leave {{name}}? Its managers will no longer see your details.",
+      "confirmWithdraw": "Withdraw your request to join {{name}}?"
+    },
+    "application": {
+      "pending": "{{name}} is waiting for approval by an administrator.",
+      "rejected": "{{name}} was not approved. You can apply again.",
+      "note": "Note from the administrator: {{note}}"
+    },
+    "find": {
+      "title": "Find a cooperative",
+      "where": "Where",
+      "name": "Name",
+      "empty": "No cooperatives match."
+    },
+    "join": {
+      "action": "Ask to join",
+      "actionName": "Ask to join {{name}}",
+      "district": "Your district",
+      "privacy": "The managers will see your name, phone number and district. They never see your farm records or finances.",
+      "noPhone": "You have no phone number on your account. You can add one under Account so managers can reach you.",
+      "submit": "Send request"
+    },
+    "apply": {
+      "title": "Register a cooperative",
+      "description": "An administrator checks your application. When it is approved, you become the manager.",
+      "submit": "Send application"
+    },
+    "fields": {
+      "name": "Cooperative name",
+      "location": "Location",
+      "address": "Address or landmark",
+      "registrationNumber": "Registration number",
+      "registrationNumberHint": "The official number, if the cooperative has one. Only administrators and managers see it.",
+      "description": "Description"
+    },
+    "portal": {
+      "title": "Cooperative portal",
+      "choose": "Cooperative",
+      "overview": "Overview",
+      "privacy": "You see members' names, phone numbers and districts. Their farm records and finances stay private.",
+      "managers_one": "{{count}} manager",
+      "managers_other": "{{count}} managers",
+      "requestsHint": "Waiting for your answer",
+      "centresHint": "Where members bring their produce",
+      "announcementsHint": "Visible to all members",
+      "reviewRequests": "Answer join requests",
+      "profile": "Cooperative details",
+      "profileHint": "Shown to people who search and to members. The name {{name}} was approved and can't be changed here."
+    },
+    "members": {
+      "title": "Members",
+      "requests": "Join requests",
+      "waiting": "waiting for your answer",
+      "search": "Search by name or phone",
+      "none": "No members yet",
+      "noRequests": "No one is waiting",
+      "noMatch": "No one matches",
+      "noName": "No name given",
+      "noPhone": "No phone number",
+      "you": "You",
+      "asked": "Asked {{date}}",
+      "approve": "Accept",
+      "reject": "Refuse",
+      "approveName": "Accept {{name}}",
+      "rejectName": "Refuse {{name}}",
+      "make": {
+        "manager": "Make manager",
+        "member": "Make member",
+        "managerName": "Make {{name}} a manager",
+        "memberName": "Make {{name}} a member"
+      },
+      "remove": "Remove",
+      "removeName": "Remove {{name}}",
+      "confirmRemove": "Remove {{name}} from the cooperative?"
+    },
+    "centres": {
+      "title": "Collection centres",
+      "description": "Places where members bring their produce.",
+      "add": "Add a centre",
+      "empty": "No collection centres yet",
+      "name": "Centre name"
+    },
+    "announcements": {
+      "title": "Announcements",
+      "description": "Every member can read these. They are not sent by email or SMS.",
+      "add": "Write an announcement",
+      "empty": "No announcements yet",
+      "heading": "Title",
+      "body": "Message"
+    }
+  },
+  "roleRequests": {
+    "title": "Your roles",
+    "description": "Roles decide how you use AgriLink. An administrator approves every new role, and you keep the ones you have.",
+    "none": "You have no role yet.",
+    "waiting": "Your request for the {{role}} role is waiting for an administrator.",
+    "rejected": "Your request for the {{role}} role was not approved. You can ask again.",
+    "note": "Note from the administrator: {{note}}",
+    "role": "Ask for another role",
+    "reason": "Why do you need it?",
+    "reasonHint": "This helps the administrator decide.",
+    "submit": "Send request",
+    "needed": {
+      "farm": "You need the Farmer role to register a farm.",
+      "shop": "You need the Farmer or Supplier role to open a shop.",
+      "transport": "You need the Transport company role to offer transport.",
+      "action": "Ask for this role"
     }
   }
 }

@@ -33,8 +33,14 @@ def money(value: Decimal | None) -> str:
 
 
 def financial_summary(farm: Farm, date_from: date | None, date_to: date | None) -> dict:
-    """Income, expenses and net for active (non-voided) transactions in an inclusive date range."""
-    qs = FinancialTransaction.objects.active().filter(farm=farm)
+    """One farm's income, expenses and net in an inclusive date range."""
+    return finance_totals(
+        FinancialTransaction.objects.active().filter(farm=farm), date_from, date_to
+    )
+
+
+def finance_totals(qs, date_from: date | None, date_to: date | None) -> dict:
+    """Income, expenses and net for the given active (non-voided) transactions."""
     if date_from:
         qs = qs.filter(date__gte=date_from)
     if date_to:

@@ -19,7 +19,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle, UserRateThrottle
 from rest_framework.views import APIView
 
-from apps.accounts import emails
+from apps.accounts import emails, roles
 from apps.accounts.models import ApprovalStatus, User
 from apps.accounts.serializers import (
     CurrentUserSerializer,
@@ -30,6 +30,7 @@ from apps.accounts.serializers import (
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
     RegisterSerializer,
+    RoleRequestSerializer,
 )
 from apps.accounts.tokens import decode_uid, password_reset_tokens, read_email_verification_token
 from apps.core.emails import SendResult
@@ -159,6 +160,35 @@ class MeView(APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         return Response(CurrentUserSerializer(user).data)
+
+
+class RoleRequestView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get_throttles(self):
+        # Only asking is limited; reading my own requests isn't.
+        if self.request.method == "POST":
+            self.throttle_scope = "role_requests"
+            return [*super().get_throttles(), ScopedRateThrottle()]
+        return super().get_throttles()
+
+    @extend_schema(
+        summary="My role requests, newest first", responses=RoleRequestSerializer(many=True)
+    )
+    def get(self, request: Request) -> Response:
+        return Response(RoleRequestSerializer(request.user.role_requests.all(), many=True).data)
+
+    @extend_schema(
+        summary="Ask for one more role (a system admin decides)",
+        request=RoleRequestSerializer,
+        responses={201: RoleRequestSerializer},
+    )
+    def post(self, request: Request) -> Response:
+        serializer = RoleRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        created = roles.request_role(request.user, data["role"], data.get("reason", ""))
+        return Response(RoleRequestSerializer(created).data, status=status.HTTP_201_CREATED)
 
 
 class PasswordChangeView(APIView):

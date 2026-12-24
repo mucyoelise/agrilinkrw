@@ -8,7 +8,7 @@ import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { Input, Select, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError, SectionHeader } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarmContext } from '@/features/farms/farmContext'
@@ -44,7 +44,7 @@ export function BatchFormPage() {
   const editing = Number.isInteger(id) && id > 0
 
   if (!canEdit) return <Alert variant="error">{t('livestock.forbidden')}</Alert>
-  if (editing && batch.isPending) return <LoadingState label={t('common.loading')} />
+  if (editing && batch.isPending) return <LoadingState shape="form" label={t('common.loading')} />
   if (editing && batch.isError) {
     return isApiError(batch.error, 404) ? (
       <Alert variant="error">{t('records.notFound')}</Alert>
@@ -232,7 +232,7 @@ function BatchForm({ batch }: { batch?: Batch }) {
 export function BatchDetailPage() {
   const { t } = useTranslation()
   const { batch } = useBatchFromRoute()
-  if (batch.isPending) return <LoadingState label={t('common.loading')} />
+  if (batch.isPending) return <LoadingState shape="detail" label={t('common.loading')} />
   if (batch.isError) {
     return isApiError(batch.error, 404) ? (
       <Alert variant="error">{t('records.notFound')}</Alert>

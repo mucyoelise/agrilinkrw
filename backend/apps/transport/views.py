@@ -15,12 +15,21 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from apps.accounts.roles import require_transport_role
 from apps.farms.scoped import choice_param, int_param
+from apps.marketplace.serializers import MessageInputSerializer
 from apps.marketplace.services import require_confirmed_email
 from apps.marketplace.views import MarketView
-from apps.transport import services
-from apps.transport.models import RequestStatus, TransportProvider, VehicleType
+from apps.transport import chats, services
+from apps.transport.models import (
+    RequestStatus,
+    TransportChat,
+    TransportProvider,
+    VehicleType,
+)
 from apps.transport.serializers import (
+    ChatDetailSerializer,
+    ChatListSerializer,
     FinanceFarmSerializer,
     MyProviderSerializer,
     ProviderDashboardSerializer,
@@ -101,11 +110,12 @@ class MyProviderView(MarketView):
     def get(self, request: Request) -> Response:
         return Response(self.get_serializer(self._provider()).data)
 
-    @extend_schema(summary="Create my transport provider profile (confirmed email required)")
+    @extend_schema(summary="Create my transport profile (Transport company role, confirmed email)")
     def post(self, request: Request) -> Response:
         require_confirmed_email(request.user)
         if services.provider_of(request.user) is not None:
             raise ValidationError({"detail": "You already have a transport profile."})
+        require_transport_role(request.user)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         provider = serializer.save(user=request.user)
@@ -335,15 +345,117 @@ class TransportNotificationsView(MarketView):
     serializer_class = None
 
     @extend_schema(
-        summary="Transport requests waiting for the signed-in user",
+        summary="Transport requests waiting for the signed-in user, and unread transport chats",
         responses=inline_serializer(
             "TransportNotifications",
             fields={
                 "provider": serializers.IntegerField(),
                 "requester": serializers.IntegerField(),
                 "total": serializers.IntegerField(),
+                "messages": inline_serializer(
+                    "TransportUnreadMessages",
+                    fields={
+                        "requester": serializers.IntegerField(),
+                        "provider": serializers.IntegerField(),
+                    },
+                ),
             },
         ),
     )
     def get(self, request: Request) -> Response:
         return Response(services.action_counts(request.user))
+
+
+# --- Chats with transport companies (DEC-68) ------------------------------------------------------
+CHAT_REQUESTS = 50
+
+
+def _chat(view, chat_id) -> TransportChat:
+    chat = chats.party_chats(view.request.user).filter(pk=chat_id).first()
+    if chat is None:
+        raise Http404  # not a party, or does not exist
+    return chat
+
+
+def _chat_detail(view, chat: TransportChat, code=status.HTTP_200_OK) -> Response:
+    requests = (
+        _party_queryset(view.request.user)
+        .filter(requester=chat.customer_id, provider=chat.provider_id)
+        .prefetch_related("events")
+        .order_by("-created_at", "-id")[:CHAT_REQUESTS]
+    )
+    context = {**view.get_serializer_context(), "requests": requests}
+    return Response(ChatDetailSerializer(chat, context=context).data, status=code)
+
+
+class ChatListView(MarketView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = ChatListSerializer
+
+    @extend_schema(
+        summary="My chats with transport companies (requester) or with customers (provider)",
+        parameters=[
+            OpenApiParameter("role", OpenApiTypes.STR, enum=["requester", "provider"]),
+            OpenApiParameter("provider", OpenApiTypes.INT, description="My chat with this company"),
+        ],
+        responses=ChatListSerializer(many=True),
+    )
+    def get(self, request: Request) -> Response:
+        qs = chats.party_chats(request.user)
+        role = choice_param(request, "role", ["requester", "provider"])
+        if role == "requester":
+            qs = qs.filter(customer=request.user)
+        elif role == "provider":
+            qs = qs.filter(provider__user=request.user)
+        if (provider := int_param(request, "provider")) is not None:
+            qs = qs.filter(provider=provider)
+        qs = chats.with_preview(qs).order_by("-last_message_at", "-id")
+        return self.paginated(qs, ChatListSerializer)
+
+
+class StartChatView(MarketView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = MessageInputSerializer
+    throttle_scope = "inquiries"
+
+    @extend_schema(
+        summary="Write to a transport company (confirmed email required)",
+        description="Continues the chat if there already is one with this company.",
+        responses={201: ChatDetailSerializer},
+    )
+    def post(self, request: Request, provider_id: int) -> Response:
+        require_confirmed_email(request.user)
+        provider = services.public_providers().filter(pk=provider_id).first()
+        if provider is None:
+            raise Http404
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        chat = chats.start_chat(provider, request.user, serializer.validated_data["message"])
+        return _chat_detail(self, _chat(self, chat.pk), status.HTTP_201_CREATED)
+
+
+class ChatDetailView(MarketView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = ChatDetailSerializer
+
+    @extend_schema(summary="A transport chat with its messages and requests; marks it read")
+    def get(self, request: Request, chat_id: int) -> Response:
+        chat = _chat(self, chat_id)
+        chats.mark_read(chat, request.user)
+        return _chat_detail(self, chat)
+
+
+class ChatMessageView(MarketView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = MessageInputSerializer
+    throttle_scope = "messages"
+
+    @extend_schema(
+        summary="Write in a transport chat (parties only)", responses={201: ChatDetailSerializer}
+    )
+    def post(self, request: Request, chat_id: int) -> Response:
+        chat = _chat(self, chat_id)
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        chats.add_message(chat, request.user, serializer.validated_data["message"])
+        return _chat_detail(self, _chat(self, chat_id), status.HTTP_201_CREATED)

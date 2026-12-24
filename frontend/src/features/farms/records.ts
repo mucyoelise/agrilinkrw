@@ -41,6 +41,9 @@ export const recordKeys = {
     [...recordKeys.farm(farmId), 'care-summary', query] as const,
 }
 
+/** Finance of all my farms together; any farm record can change it. */
+export const myFinanceKey = ['my-finance'] as const
+
 export function useRecordMutation<TInput, TResult>(
   farmId: number,
   fn: (input: TInput) => Promise<TResult>,
@@ -48,7 +51,10 @@ export function useRecordMutation<TInput, TResult>(
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: fn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: recordKeys.farm(farmId) }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: myFinanceKey })
+      return queryClient.invalidateQueries({ queryKey: recordKeys.farm(farmId) })
+    },
   })
 }
 

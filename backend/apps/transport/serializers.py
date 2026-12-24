@@ -14,8 +14,11 @@ from apps.commerce.models import Order, OrderStatus
 from apps.locations.models import AdministrativeArea, AreaLevel
 from apps.marketplace.models import ReviewStatus
 from apps.marketplace.serializers import buyer_label
+from apps.transport import chats
 from apps.transport.models import (
+    TransportChat,
     TransportEvent,
+    TransportMessage,
     TransportProvider,
     TransportRequest,
     VehicleType,
@@ -273,6 +276,7 @@ class RequestDetailSerializer(RequestSerializer):
     events = serializers.SerializerMethodField()
     actions = serializers.SerializerMethodField()
     finance = serializers.SerializerMethodField()
+    chat = serializers.SerializerMethodField()
 
     class Meta(RequestSerializer.Meta):
         fields = [
@@ -292,7 +296,15 @@ class RequestDetailSerializer(RequestSerializer):
             "events",
             "actions",
             "finance",
+            "chat",
         ]
+
+    def get_chat(self, req) -> int | None:
+        """The chat of these two parties."""
+        if "chat_id" in self.context:
+            return self.context["chat_id"]
+        pair = TransportChat.objects.filter(customer=req.requester_id, provider=req.provider_id)
+        return pair.values_list("pk", flat=True).first()
 
     def get_provider(self, req) -> dict:
         return {"id": req.provider_id, "business_name": req.provider.business_name}
@@ -341,3 +353,99 @@ class RequestDetailSerializer(RequestSerializer):
             "amount_rwf": f"{txn.amount_rwf:.2f}",
             "date": txn.date.isoformat(),
         }
+
+
+class ChatSerializer(serializers.ModelSerializer):
+    role = serializers.SerializerMethodField()
+    counterpart = serializers.SerializerMethodField()
+    provider = serializers.SerializerMethodField()
+    unread = serializers.SerializerMethodField()
+
+    class Meta:
+        model = TransportChat
+        fields = [
+            "id",
+            "role",
+            "counterpart",
+            "provider",
+            "unread",
+            "last_message_at",
+            "created_at",
+        ]
+
+    def _user(self):
+        return self.context["request"].user
+
+    def get_role(self, chat) -> str:
+        return "requester" if chats.side_of(chat, self._user()) == "customer" else "provider"
+
+    def get_counterpart(self, chat) -> str:
+        if self.get_role(chat) == "requester":
+            return chat.provider.business_name
+        return buyer_label(chat.customer)
+
+    def get_provider(self, chat) -> dict:
+        provider = chat.provider
+        return {
+            "id": provider.pk,
+            "business_name": provider.business_name,
+            "accepting_requests": provider.accepting_requests,
+            "suspended": provider.suspended_at is not None,
+        }
+
+    def get_unread(self, chat) -> bool:
+        return chats.is_unread(chat, self._user())
+
+
+class ChatListSerializer(ChatSerializer):
+    """For the chat list; needs ``chats.with_preview``."""
+
+    preview = serializers.SerializerMethodField()
+
+    class Meta(ChatSerializer.Meta):
+        fields = [*ChatSerializer.Meta.fields, "preview"]
+
+    def get_preview(self, chat) -> dict:
+        # A step of a request also moves last_message_at, without adding a message.
+        is_request = chat.newest_at is None or chat.last_message_at > chat.newest_at
+        return {
+            "kind": "request" if is_request else "message",
+            "from_me": chat.last_sender_id == self._user().pk,
+            "text": "" if is_request else chat.newest_body[:140],
+        }
+
+
+class ChatMessageSerializer(serializers.ModelSerializer):
+    from_me = serializers.SerializerMethodField()
+    sender = serializers.SerializerMethodField()
+
+    class Meta:
+        model = TransportMessage
+        fields = ["id", "from_me", "sender", "body", "created_at"]
+
+    def get_from_me(self, message) -> bool:
+        return message.sender_id == self.context["request"].user.pk
+
+    def get_sender(self, message) -> str:
+        chat = self.context["chat"]
+        if message.sender_id == chat.customer_id:
+            return buyer_label(chat.customer)
+        return chat.provider.business_name
+
+
+class ChatDetailSerializer(ChatSerializer):
+    """Needs ``requests`` in the context: the pair's transport requests."""
+
+    messages = serializers.SerializerMethodField()
+    requests = serializers.SerializerMethodField()
+
+    class Meta(ChatSerializer.Meta):
+        fields = [*ChatSerializer.Meta.fields, "messages", "requests"]
+
+    def get_messages(self, chat) -> list[dict]:
+        context = {**self.context, "chat": chat}
+        return ChatMessageSerializer(chat.messages.all(), many=True, context=context).data
+
+    def get_requests(self, chat) -> list[dict]:
+        context = {**self.context, "chat_id": chat.pk}
+        return RequestDetailSerializer(self.context["requests"], many=True, context=context).data

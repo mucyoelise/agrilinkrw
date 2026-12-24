@@ -97,9 +97,9 @@ def test_notification_html_has_no_private_details(make_user) -> None:
 
     [message] = mail.outbox
     assert message.subject == "New inquiry — AgriLink Rwanda"
-    assert message.body.count("/market/inquiries") == 1
+    assert message.body.count("/messages") == 1
     html = html_of(message)
-    assert "/market/inquiries" in html and "Beans" in html
+    assert "/messages" in html and "Beans" in html
     # Template-escaped: user-controlled titles cannot inject markup.
     notify(user, "New reply", "About “<b>x</b>”.")
     assert "<b>x</b>" not in html_of(mail.outbox[1])

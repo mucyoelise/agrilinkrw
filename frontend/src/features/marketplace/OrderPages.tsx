@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Select, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarms } from '@/features/farms/api'
@@ -137,7 +137,7 @@ export function OrderPage() {
   const [cancelling, setCancelling] = useState(false)
   const errors = toFormErrors(change.error, t)
 
-  if (order.isPending) return <LoadingState label={t('common.loading')} />
+  if (order.isPending) return <LoadingState shape="detail" label={t('common.loading')} />
   if (order.isError) {
     return isApiError(order.error, 404) ? (
       <Alert variant="error">{t('market.orders.notFound')}</Alert>
@@ -175,7 +175,7 @@ export function OrderPage() {
           })}{' '}
           ·{' '}
           <Link
-            to={`/market/inquiries/${data.inquiry}`}
+            to={`/messages/${data.inquiry}`}
             className="text-primary underline underline-offset-4 hover:decoration-2"
           >
             {t('market.orders.conversation')}
@@ -407,7 +407,7 @@ function FinanceSection({ order }: { order: OrderDetail }) {
           </div>
         </div>
       ) : farms.isPending ? (
-        <LoadingState label={t('common.loading')} />
+        <LoadingState shape="lines" label={t('common.loading')} />
       ) : editable.length === 0 ? (
         <p className="text-muted-foreground text-sm">{t('market.orders.finance.noFarms')}</p>
       ) : (

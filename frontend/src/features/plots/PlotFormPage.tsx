@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
 import { Input, Select, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError, SectionHeader } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarmContext } from '@/features/farms/farmContext'
@@ -23,7 +23,7 @@ export function PlotFormPage() {
   const plot = usePlot(farm.id, plotId)
 
   if (!canEdit) return <Alert variant="error">{t('plots.forbidden')}</Alert>
-  if (editing && plot.isPending) return <LoadingState label={t('common.loading')} />
+  if (editing && plot.isPending) return <LoadingState shape="form" label={t('common.loading')} />
   if (editing && plot.isError) {
     return isApiError(plot.error, 404) ? (
       <Alert variant="error">{t('records.notFound')}</Alert>

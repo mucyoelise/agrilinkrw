@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.commerce",
     "apps.transport",
     "apps.community",
+    "apps.cooperatives",
     "apps.monitoring",
 ]
 
@@ -287,14 +288,20 @@ REST_FRAMEWORK = {
         "anon": "60/min",
         "user": "600/min",
         "auth": "10/min",
-        # Marketplace abuse limits (DEC-36): new inquiries/messages and listing writes per user.
+        # Marketplace abuse limits (DEC-36, DEC-67): new conversations, chat messages and
+        # listing writes per user.
         "inquiries": "30/hour",
+        "messages": "300/hour",
         "listing_writes": "120/hour",
         "uploads": "60/hour",
         # Offers and order actions per user (Phase 5).
         "orders": "60/hour",
         # Community posts, answers and reports per user (Phase 6b).
         "community": "30/hour",
+        # Applying to register a cooperative and asking to join one, per user (DEC-65).
+        "cooperative_requests": "30/hour",
+        # Asking for another role, per user (DEC-66).
+        "role_requests": "20/hour",
     },
 }
 
@@ -313,7 +320,14 @@ SPECTACULAR_SETTINGS = {
     "SCHEMA_PATH_PREFIX": r"/api/v[0-9]+",
     "ENUM_NAME_OVERRIDES": {
         "FarmRoleEnum": "apps.farms.models.FarmRole",
+        "PlatformRoleEnum": "apps.accounts.models.PlatformRole",
+        "ApprovalStatusEnum": "apps.accounts.models.ApprovalStatus",
+        "CooperativeRoleEnum": "apps.cooperatives.models.MemberRole",
+        "CooperativeMembershipStatusEnum": "apps.cooperatives.models.MembershipStatus",
+        "CooperativeOpenMembershipEnum": "apps.cooperatives.models.OPEN_MEMBERSHIPS",
+        "ApprovalDecisionEnum": ["approve", "reject"],
         "ActivityCategoryEnum": "apps.farms.models.ActivityCategory",
+        "TransactionKindEnum": "apps.farms.models.TransactionKind",
         "TransactionCategoryEnum": "apps.farms.models.TransactionCategory",
         "ListingCategoryEnum": "apps.marketplace.models.ListingCategory",
         "ListingStatusEnum": "apps.marketplace.models.ListingStatus",

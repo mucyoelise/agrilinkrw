@@ -1,32 +1,14 @@
-import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router'
 
-import { LoadingState } from '@/components/ui/spinner'
-import { isTransportCompany, useCurrentUser } from '@/features/auth/api'
-import { useFarms } from '@/features/farms/api'
-import { getLastFarmId } from '@/features/farms/lastFarm'
+import { useCurrentUser } from '@/features/auth/api'
+import { homeFor } from '@/features/portals/portal'
 
 import { HomePage } from './HomePage'
 
-/** Signed-out visitors see the landing page; signed-in users reopen their last farm; system
- * administrators and transport companies open their own portal. */
+/** Signed-out visitors see the landing page; signed-in people open the portal they last chose. */
 export function IndexPage() {
-  const { t } = useTranslation()
-  const { data: user, isPending } = useCurrentUser()
-  if (isPending) return <LoadingState label={t('common.loading')} />
+  const { data: user } = useCurrentUser()
+  // Visitors don't wait for the account check; returning users see the opening screen (AppShell).
   if (!user) return <HomePage />
-  if (user.is_system_admin) return <Navigate to="/system" replace />
-  if (isTransportCompany(user)) return <Navigate to="/transport/dashboard" replace />
-  return <SignedInRedirect />
-}
-
-function SignedInRedirect() {
-  const { t } = useTranslation()
-  const farms = useFarms()
-  if (farms.isPending) return <LoadingState label={t('common.loading')} />
-  const results = farms.data?.results ?? []
-  const last = getLastFarmId()
-  const target = results.find((f) => f.id === last) ?? (results.length === 1 ? results[0] : null)
-  if (target) return <Navigate to={`/farms/${target.id}`} replace />
-  return <Navigate to="/farms" replace />
+  return <Navigate to={homeFor(user)} replace />
 }

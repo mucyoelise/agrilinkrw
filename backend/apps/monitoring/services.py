@@ -14,9 +14,18 @@ from django.db.models import Count, IntegerField, OuterRef, Prefetch, Q, Subquer
 from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
 
-from apps.accounts.models import ApprovalStatus, PlatformRole, User, UserRole
+from apps.accounts.models import ApprovalStatus, PlatformRole, RoleRequest, User, UserRole
 from apps.commerce.models import Order, OrderStatus
 from apps.community.models import Article, ArticleStatus, Question, Report, ReportStatus
+from apps.cooperatives.models import (
+    Announcement,
+    CollectionCentre,
+    Cooperative,
+    CooperativeMembership,
+    CooperativeStatus,
+    MemberRole,
+    MembershipStatus,
+)
 from apps.crops.models import CycleStatus, PlantingCycle
 from apps.farms.models import Farm, FarmMembership, FarmRole, FarmType, Plot
 from apps.livestock.models import Animal, AnimalBatch, AnimalStatus, LivestockMovement
@@ -25,9 +34,9 @@ from apps.marketplace.models import (
     InquiryStatus,
     Listing,
     ListingStatus,
-    ReviewStatus,
     SellerProfile,
 )
+from apps.monitoring.reviews import WAITING
 from apps.transport.models import OPEN_STATUSES, TransportProvider, TransportRequest
 
 SIGNUP_DAYS = 14
@@ -85,19 +94,16 @@ def overview() -> dict:
         deactivated=Count("pk", filter=Q(is_active=False, approval_status=ApprovalStatus.APPROVED)),
         administrators=Count("pk", filter=Q(is_superuser=True, is_active=True)),
     )
+    users["role_requests"] = RoleRequest.objects.filter(status=ApprovalStatus.PENDING).count()
     farms = Farm.objects.filter(archived_at__isnull=True)
     shops = SellerProfile.objects.aggregate(
         total=Count("pk"),
-        not_reviewed=Count(
-            "pk", filter=Q(review_status=ReviewStatus.NOT_REVIEWED, suspended_at__isnull=True)
-        ),
+        not_reviewed=Count("pk", filter=WAITING),
         suspended=Count("pk", filter=Q(suspended_at__isnull=False)),
     )
     providers = TransportProvider.objects.aggregate(
         total=Count("pk"),
-        not_reviewed=Count(
-            "pk", filter=Q(review_status=ReviewStatus.NOT_REVIEWED, suspended_at__isnull=True)
-        ),
+        not_reviewed=Count("pk", filter=WAITING),
         suspended=Count("pk", filter=Q(suspended_at__isnull=False)),
     )
     return {
@@ -137,6 +143,7 @@ def overview() -> dict:
             "questions": Question.objects.filter(hidden_at__isnull=True).count(),
             "open_reports": Report.objects.filter(status=ReportStatus.OPEN).count(),
         },
+        "cooperatives": _cooperative_totals(week_ago),
     }
 
 
@@ -181,9 +188,48 @@ def decide_registration(user_id: int, approve: bool, admin: User) -> User | None
 
 
 # --- Registered farms and the report ------------------------------------------------------------
-def _per_farm(queryset, aggregate):
+def _cooperative_totals(since) -> dict:
+    """``approved`` includes suspended ones. Someone in two cooperatives is one member."""
+    approved = Q(status=CooperativeStatus.APPROVED)
+    totals = Cooperative.objects.aggregate(
+        approved=Count("pk", filter=approved),
+        new_last_7_days=Count("pk", filter=approved & Q(decided_at__gte=since)),
+        districts=Count("district", filter=approved, distinct=True),
+        pending=Count("pk", filter=Q(status=CooperativeStatus.PENDING)),
+        suspended=Count("pk", filter=Q(suspended_at__isnull=False)),
+    )
+    members = CooperativeMembership.objects.filter(status=MembershipStatus.ACTIVE)
+    return {
+        **totals,
+        "members": members.aggregate(n=Count("user", distinct=True))["n"],
+        "centres": CollectionCentre.objects.filter(archived_at__isnull=True).count(),
+    }
+
+
+def cooperatives():
+    """Cooperatives with totals only: administrators never see who the members are."""
+    members = CooperativeMembership.objects.filter(status=MembershipStatus.ACTIVE)
+    requests = CooperativeMembership.objects.filter(status=MembershipStatus.PENDING)
+    centres = CollectionCentre.objects.filter(archived_at__isnull=True)
+    announcements = Announcement.objects.filter(archived_at__isnull=True)
+
+    def per(queryset):
+        return _per_farm(queryset, Count("pk"), owner="cooperative")
+
+    return Cooperative.objects.select_related(
+        "district__parent", "applicant", "decided_by"
+    ).annotate(
+        members=per(members),
+        managers=per(members.filter(role=MemberRole.MANAGER)),
+        join_requests=per(requests),
+        centre_count=per(centres),
+        announcement_count=per(announcements),
+    )
+
+
+def _per_farm(queryset, aggregate, owner="farm"):
     """One number per farm as a subquery, so several counts never multiply each other."""
-    rows = queryset.filter(farm=OuterRef("pk")).order_by().values("farm").annotate(n=aggregate)
+    rows = queryset.filter(**{owner: OuterRef("pk")}).order_by().values(owner).annotate(n=aggregate)
     return Coalesce(Subquery(rows.values("n"), output_field=IntegerField()), 0)
 
 

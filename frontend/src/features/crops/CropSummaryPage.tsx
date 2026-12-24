@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { Select } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, SectionHeader } from '@/components/ui/states'
 import { useFarmContext } from '@/features/farms/farmContext'
 import { formatRWF } from '@/lib/format'
@@ -56,7 +56,7 @@ function Summary() {
         </Select>
       </label>
 
-      {summary.isPending && <LoadingState label={t('common.loading')} />}
+      {summary.isPending && <LoadingState shape="stats" label={t('common.loading')} />}
       {summary.isError && <LoadError onRetry={() => void summary.refetch()} />}
       {data && data.totals.cycle_count === 0 && <EmptyState title={t('crops.summary.empty')} />}
       {data && data.totals.cycle_count > 0 && (

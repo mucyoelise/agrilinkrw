@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { LoadingState } from '@/components/ui/spinner'
+import { InlineProgress } from '@/components/ui/spinner'
 import { toFormErrors } from '@/lib/errors'
 
 import { useCurrentUser, useVerifyEmail } from './api'
@@ -21,7 +21,7 @@ export function VerifyEmailPage() {
   if (!token) {
     content = <Alert variant="error">{t('auth.verify.missingToken')}</Alert>
   } else if (verify.isPending) {
-    content = <LoadingState label={t('auth.verify.checking')} />
+    content = <InlineProgress label={t('auth.verify.checking')} />
   } else if (verify.isError) {
     content = (
       <Alert variant="error">

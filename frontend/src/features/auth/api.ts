@@ -18,6 +18,8 @@ export type CurrentUser = {
   date_joined: string
   /** System administrator: gets the admin portal instead of the farmer app (API-enforced). */
   is_system_admin: boolean
+  /** Portals this account can open, worked out by the API (DEC-63). */
+  portals?: ('system' | 'user' | 'transport' | 'coop')[]
 }
 
 export type RegisterInput = {
@@ -31,7 +33,7 @@ export type RegisterInput = {
 }
 
 export type ProfileInput = Partial<
-  Pick<CurrentUser, 'first_name' | 'last_name' | 'phone_number' | 'preferred_language' | 'roles'>
+  Pick<CurrentUser, 'first_name' | 'last_name' | 'phone_number' | 'preferred_language'>
 >
 
 export const meKey = ['auth', 'me'] as const
@@ -139,9 +141,31 @@ export function useVerifyEmail(token: string) {
   })
 }
 
-/** Accounts that only transport goods get the company portal instead of the farm pages. */
-export function isTransportCompany(user: CurrentUser | null | undefined): boolean {
-  return Boolean(
-    user && !user.is_system_admin && user.roles.length === 1 && user.roles[0] === 'transporter',
-  )
+// --- Asking for another role (DEC-66) -----------------------------------------------------------
+export type RoleRequest = {
+  id: number
+  role: PlatformRole
+  reason: string
+  status: 'pending' | 'approved' | 'rejected'
+  decision_note: string
+  created_at: string
+  decided_at: string | null
+}
+const roleRequestsKey = ['auth', 'role-requests'] as const
+
+/** My requests, newest first. */
+export function useMyRoleRequests() {
+  return useQuery({
+    queryKey: roleRequestsKey,
+    queryFn: () => api.get<RoleRequest[]>('/auth/me/role-requests/'),
+  })
+}
+
+export function useRequestRole() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { role: PlatformRole; reason: string }) =>
+      api.post<RoleRequest>('/auth/me/role-requests/', input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: roleRequestsKey }),
+  })
 }

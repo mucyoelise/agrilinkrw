@@ -6,7 +6,7 @@ import { makeUser } from '@/test/fixtures'
 import { mockApi, paginated, type Routes } from '@/test/mockApi'
 import { renderRoute } from '@/test/render'
 
-import type { InquiryDetail, MyListing, MyProfile, PublicListing } from './api'
+import type { MyListing, MyProfile, PublicListing } from './api'
 
 const place = {
   district: { id: 24, name: 'Musanze' },
@@ -88,21 +88,18 @@ describe('public catalog', () => {
   })
 
   it('asks visitors to sign in before contacting a seller', async () => {
+    const user = userEvent.setup()
     mockApi({ ...anonymous, 'GET /marketplace/listings/50/': [200, listing()] })
-    renderRoute('/market/listings/50')
+    const { router } = renderRoute('/market/listings/50')
 
     expect(
       await screen.findByRole('heading', { name: 'Irish potatoes (Kinigi)' }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/Sign in or create an account to contact the seller/),
-    ).toBeInTheDocument()
-    const card = screen.getByText(/Sign in or create an account/).closest('section')!
-    expect(within(card).getByRole('link', { name: 'Sign in' })).toHaveAttribute(
-      'href',
-      '/login?next=%2Fmarket%2Flistings%2F50',
-    )
     expect(screen.getByText(/does not handle payments or delivery/)).toBeInTheDocument()
+    expect(screen.getByText(/asked to sign in or create an account/)).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Contact seller' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+    expect(router.state.location.search).toBe('?next=%2Fmessages%2Fnew%2F50')
   })
 
   it('shows a not-available message for closed listings', async () => {
@@ -112,86 +109,21 @@ describe('public catalog', () => {
   })
 })
 
-describe('inquiries', () => {
-  it('sends an inquiry and opens the conversation', async () => {
-    const user = userEvent.setup()
-    const detail: InquiryDetail = {
-      id: 9,
-      listing: {
-        id: 50,
-        title: 'Irish potatoes (Kinigi)',
-        unit: 'kg',
-        price_rwf: '450.00',
-        status: 'published',
-      },
-      role: 'buyer',
-      counterpart: "Jean's Fresh Farm",
-      status: 'open',
-      quantity_wanted: '500.000',
-      unread: false,
-      last_message_at: '2026-11-21T08:00:00Z',
-      created_at: '2026-11-21T08:00:00Z',
-      closed_at: null,
-      available_quantity: '2000.000',
-      offers: [],
-      messages: [
-        {
-          id: 1,
-          from_me: true,
-          sender: 'Aline U.',
-          body: 'Can you deliver 500 kg?',
-          created_at: '2026-11-21T08:00:00Z',
-        },
-      ],
-    }
-    const { calls } = mockApi({
-      ...signedIn(),
-      'GET /marketplace/listings/50/': [200, listing()],
-      'GET /marketplace/me/profile/': [404, { detail: 'Not found.' }],
-      'POST /marketplace/listings/50/inquiries/': [201, detail],
-      'GET /marketplace/inquiries/9/': [200, detail],
-    })
-    const { router } = renderRoute('/market/listings/50')
-
-    const form = await screen.findByRole('region', { name: 'Ask the seller' })
-    await user.type(within(form).getByLabelText('Your message'), 'Can you deliver 500 kg?')
-    await user.type(within(form).getByLabelText(/^Quantity you want/), '500')
-    await user.click(within(form).getByRole('button', { name: 'Send inquiry' }))
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/market/inquiries/9'))
-    expect(calls.find((c) => c.method === 'POST')!.body).toEqual({
-      message: 'Can you deliver 500 kg?',
-      quantity_wanted: '500',
-    })
-    expect(await screen.findByText(/An accepted offer becomes an order/)).toBeInTheDocument()
-    expect(screen.getByRole('list', { name: 'Messages' })).toHaveTextContent(
-      'Can you deliver 500 kg?',
-    )
-  })
-
-  it('points to an existing open inquiry instead of creating a second one', async () => {
-    const user = userEvent.setup()
+describe('contacting the seller', () => {
+  it('opens a chat about the product', async () => {
     mockApi({
       ...signedIn(),
       'GET /marketplace/listings/50/': [200, listing()],
       'GET /marketplace/me/profile/': [404, {}],
-      'POST /marketplace/listings/50/inquiries/': [
-        400,
-        { detail: ['You already have an open inquiry about this listing.'], inquiry: ['9'] },
-      ],
     })
     renderRoute('/market/listings/50')
-
-    const form = await screen.findByRole('region', { name: 'Ask the seller' })
-    await user.type(within(form).getByLabelText('Your message'), 'Hello again')
-    await user.click(within(form).getByRole('button', { name: 'Send inquiry' }))
-    expect(await screen.findByRole('link', { name: 'Open it' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Contact seller' })).toHaveAttribute(
       'href',
-      '/market/inquiries/9',
+      '/messages/new/50',
     )
   })
 
-  it('tells sellers they cannot inquire about their own listing', async () => {
+  it('tells sellers they cannot message themselves', async () => {
     mockApi({
       ...signedIn(),
       'GET /marketplace/listings/50/': [200, listing()],
@@ -199,44 +131,7 @@ describe('inquiries', () => {
     })
     renderRoute('/market/listings/50')
     expect(await screen.findByText(/This is your listing/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Send inquiry' })).not.toBeInTheDocument()
-  })
-
-  it('shows the seller inbox with unread conversations and the nav badge', async () => {
-    mockApi({
-      ...signedIn(),
-      'GET /marketplace/inquiries/?role=selling&page_size=100': [
-        200,
-        paginated([
-          {
-            id: 9,
-            listing: {
-              id: 50,
-              title: 'Irish potatoes (Kinigi)',
-              unit: 'kg',
-              price_rwf: '450.00',
-              status: 'published',
-            },
-            role: 'seller',
-            counterpart: 'Aline U.',
-            status: 'open',
-            quantity_wanted: null,
-            unread: true,
-            last_message_at: '2026-11-21T08:00:00Z',
-            created_at: '2026-11-21T08:00:00Z',
-            closed_at: null,
-          },
-        ]),
-      ],
-    })
-    renderRoute('/market/inquiries?role=selling')
-
-    const row = await screen.findByRole('link', { name: /Irish potatoes/ })
-    expect(within(row).getByText(/Aline U\./)).toBeInTheDocument()
-    expect(within(row).getByText('Needs your reply')).toBeInTheDocument()
-    const nav = screen.getByRole('navigation', { name: 'Main' })
-    // The unread count loads separately; wait for it.
-    expect(await within(nav).findByRole('link', { name: /Inquiries 1 unread/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Contact seller' })).not.toBeInTheDocument()
   })
 })
 

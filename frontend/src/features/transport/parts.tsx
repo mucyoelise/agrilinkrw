@@ -5,8 +5,8 @@ import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { Field } from '@/components/ui/field'
 import { Select } from '@/components/ui/input'
-import { isTransportCompany, useCurrentUser } from '@/features/auth/api'
 import { useAreas } from '@/features/farms/api'
+import { usePortal } from '@/features/portals/portal'
 
 import { formatCalendarDate, formatRWF } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -160,7 +160,7 @@ function ProvinceGroup({
 /** Back to the company dashboard for transport companies, to the directory for everyone else. */
 export function TransportBackLink() {
   const { t } = useTranslation()
-  const isCompany = isTransportCompany(useCurrentUser().data)
+  const isCompany = usePortal().portal === 'transport'
   return (
     <Link
       to={isCompany ? '/transport/dashboard' : '/transport'}

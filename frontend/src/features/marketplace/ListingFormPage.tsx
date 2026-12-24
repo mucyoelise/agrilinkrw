@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { Input, Select, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
+import { InlineProgress } from '@/components/ui/spinner'
 import { LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { isPositiveDecimal } from '@/features/crops/api'
@@ -46,7 +47,7 @@ export function ListingFormPage() {
   const listing = useMyListing(id)
 
   if (profile.isPending || (editing && listing.isPending))
-    return <LoadingState label={t('common.loading')} />
+    return <LoadingState shape="form" label={t('common.loading')} />
   if (profile.isError) {
     return isApiError(profile.error, 404) ? (
       <Alert variant="info">
@@ -444,7 +445,7 @@ function Photos({ listing }: { listing: MyListing }) {
             className="file:bg-secondary file:text-secondary-foreground mt-1 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:px-3 file:py-2"
           />
         </label>
-        {upload.isPending && <LoadingState label={t('market.photosCard.uploading')} />}
+        {upload.isPending && <InlineProgress label={t('market.photosCard.uploading')} />}
       </CardContent>
     </Card>
   )

@@ -100,6 +100,23 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 1px);
 
+  /* Loading: appear only when it takes longer than a moment. */
+  --animate-appear: appear 0.25s ease-out 0.2s both;
+  --animate-progress: progress 1.2s ease-in-out infinite;
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes progress {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

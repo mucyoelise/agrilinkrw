@@ -1,17 +1,20 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError, Pager } from '@/components/ui/states'
 import { PLATFORM_ROLES } from '@/features/auth/api'
 import { toFormErrors } from '@/lib/errors'
 import { formatKigaliDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-import { useAdminAccounts, useDecideRegistration, type AdminAccount } from './api'
+import { useAdminAccounts, useDecideRegistration, useMonitoring, type AdminAccount } from './api'
+import { CooperativeApplications } from './CooperativeApplications'
+import { RoleRequests } from './RoleRequests'
 import { DataTable } from './DataTable'
 import { FilterSelect, SearchForm } from './SearchForm'
 
@@ -26,8 +29,50 @@ function EmailBadge({ account }: { account: AdminAccount }) {
   )
 }
 
-/** Approve or reject people who want an account. */
+const KINDS = ['people', 'roles', 'cooperatives'] as const
+
+/** Everything waiting for a decision: new people, role requests and cooperatives. */
 export function RegistrationsPage() {
+  const { t } = useTranslation()
+  const [params, setParams] = useSearchParams()
+  const kind = KINDS.find((value) => value === params.get('kind')) ?? 'people'
+  const totals = useMonitoring(true).data
+  const waiting = {
+    people: totals?.users.pending ?? 0,
+    roles: totals?.users.role_requests ?? 0,
+    cooperatives: totals?.cooperatives?.pending ?? 0,
+  }
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold">{t('system.registrations.title')}</h1>
+      <div className="flex flex-wrap gap-2 border-b">
+        {KINDS.map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={kind === value}
+            className={cn(
+              'min-h-10 border-b-2 px-3 text-sm font-medium',
+              kind === value
+                ? 'border-primary text-primary font-bold'
+                : 'text-muted-foreground border-transparent',
+            )}
+            onClick={() => setParams(value === 'people' ? {} : { kind: value }, { replace: true })}
+          >
+            {t(`system.registrations.kinds.${value}`)}
+            {waiting[value] > 0 && ` (${waiting[value]})`}
+          </button>
+        ))}
+      </div>
+      {kind === 'people' && <PeopleRegistrations />}
+      {kind === 'roles' && <RoleRequests />}
+      {kind === 'cooperatives' && <CooperativeApplications />}
+    </div>
+  )
+}
+
+/** Approve or reject people who want an account. */
+function PeopleRegistrations() {
   const { t, i18n } = useTranslation()
   const [status, setStatus] = useState<(typeof TABS)[number]>('pending')
   const [page, setPage] = useState(1)
@@ -55,12 +100,7 @@ export function RegistrationsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">{t('system.registrations.title')}</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          {t('system.registrations.description')}
-        </p>
-      </div>
+      <p className="text-muted-foreground text-sm">{t('system.registrations.description')}</p>
       <div className="bg-muted flex w-fit rounded-md p-1">
         {TABS.map((tab) => (
           <button

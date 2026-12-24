@@ -3,7 +3,7 @@ from django.core.cache import cache
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.accounts.models import User
+from apps.accounts.models import User, UserRole
 from apps.farms.models import Farm, FarmMembership, FarmRole
 from apps.locations.models import AdministrativeArea
 
@@ -33,16 +33,18 @@ def api() -> APIClient:
 def make_user(db):
     counter = {"n": 0}
 
-    def _make(email: str | None = None, verified: bool = True, **extra) -> User:
+    def _make(email: str | None = None, verified: bool = True, roles=(), **extra) -> User:
         counter["n"] += 1
         email = email or f"user{counter['n']}@example.com"
-        return User.objects.create_user(
+        user = User.objects.create_user(
             email=email,
             password=PASSWORD,
             first_name=extra.pop("first_name", f"User{counter['n']}"),
             email_verified_at=timezone.now() if verified else None,
             **extra,
         )
+        UserRole.objects.bulk_create(UserRole(user=user, role=role) for role in roles)
+        return user
 
     return _make
 

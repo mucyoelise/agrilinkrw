@@ -1,28 +1,23 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Field } from '@/components/ui/field'
-import { Input, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
-import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
-import { ApiError, isApiError } from '@/lib/api'
-import { toFormErrors } from '@/lib/errors'
+import { isApiError } from '@/lib/api'
 import { formatCalendarDate } from '@/lib/format'
 
-import { useListing, useMyProfile, useStartInquiry, type PublicListing, placeLabel } from './api'
+import { useListing, useMyProfile, type PublicListing, placeLabel } from './api'
 import { PhotoBox, Price, Quantity, ReviewedBadge } from './parts'
 
 export function ListingPage() {
   const { t } = useTranslation()
   const id = Number(useParams().listingId)
   const listing = useListing(id)
-  if (listing.isPending) return <LoadingState label={t('common.loading')} />
+  if (listing.isPending) return <LoadingState shape="detail" label={t('common.loading')} />
   if (listing.isError) {
     return isApiError(listing.error, 404) ? (
       <div className="space-y-4">
@@ -102,7 +97,7 @@ function ListingView({ listing }: { listing: PublicListing }) {
             <span className="font-medium">{listing.seller.shop_name}</span>
             <ReviewedBadge reviewed={listing.seller.reviewed} />
           </Link>
-          <InquiryBox listing={listing} />
+          <ContactSeller listing={listing} />
         </div>
       </div>
       <p className="text-muted-foreground text-xs">{t('market.disclaimer')}</p>
@@ -110,111 +105,40 @@ function ListingView({ listing }: { listing: PublicListing }) {
   )
 }
 
-function InquiryBox({ listing }: { listing: PublicListing }) {
+/** Opens the chat about this product; the chat box shows it as the thing being asked about. */
+function ContactSeller({ listing }: { listing: PublicListing }) {
   const { t } = useTranslation()
   const { data: user } = useCurrentUser()
-  const location = useLocation()
-  const navigate = useNavigate()
   const myProfile = useMyProfile(Boolean(user))
-  const start = useStartInquiry(listing.id)
-  const [message, setMessage] = useState('')
-  const [quantity, setQuantity] = useState('')
-  const [local, setLocal] = useState('')
-  const errors = toFormErrors(start.error, t)
-  const existingId =
-    start.error instanceof ApiError && start.error.status === 400
-      ? Number((start.error.body as { inquiry?: string[] })?.inquiry?.[0]) || null
-      : null
 
-  if (!user) {
-    const next = encodeURIComponent(location.pathname)
+  if (user && myProfile.data?.id === listing.seller.id) {
     return (
-      <Card>
-        <CardContent className="space-y-3 pt-5 text-sm">
-          <p>{t('market.inquiry.signIn')}</p>
-          <div className="flex flex-wrap gap-2">
-            <Link to={`/login?next=${next}`} className={buttonVariants({ size: 'sm' })}>
-              {t('nav.signIn')}
-            </Link>
-            <Link to="/register" className={buttonVariants({ size: 'sm', variant: 'outline' })}>
-              {t('home.ctaRegister')}
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
+      <Alert variant="info">
+        {t('market.contact.ownListing')}{' '}
+        <Link
+          to="/messages?show=selling"
+          className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
+        >
+          {t('messages.title')}
+        </Link>
+      </Alert>
     )
   }
-  if (myProfile.data && myProfile.data.id === listing.seller.id) {
-    return <Alert variant="info">{t('market.inquiry.ownListing')}</Alert>
+  if (user && !user.email_verified) {
+    return <Alert variant="info">{t('market.contact.confirmEmail')}</Alert>
   }
-  if (!user.email_verified) {
-    return <Alert variant="info">{t('market.inquiry.confirmEmail')}</Alert>
-  }
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    if (!message.trim()) {
-      setLocal(t('errors.required'))
-      return
-    }
-    setLocal('')
-    start.mutate(
-      { message: message.trim(), quantity_wanted: quantity.trim() || null },
-      { onSuccess: (inquiry) => navigate(`/market/inquiries/${inquiry.id}`) },
-    )
-  }
-
   return (
-    <Card aria-labelledby="inquiry-title">
-      <CardHeader>
-        <CardTitle id="inquiry-title" className="text-base">
-          {t('market.inquiry.title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={submit} noValidate className="space-y-3">
-          {existingId ? (
-            <Alert variant="info">
-              {t('market.inquiry.alreadyOpen')}{' '}
-              <Link
-                to={`/market/inquiries/${existingId}`}
-                className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
-              >
-                {t('market.inquiry.openIt')}
-              </Link>
-            </Alert>
-          ) : (
-            errors.form && <Alert variant="error">{errors.form}</Alert>
-          )}
-          <Field
-            label={t('market.inquiry.message')}
-            hint={t('market.inquiry.messageHint')}
-            error={local || errors.fields.message}
-          >
-            <Textarea
-              maxLength={2000}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-            />
-          </Field>
-          <Field
-            label={t('market.inquiry.quantity', { unit: t(`listingUnits.${listing.unit}`) })}
-            optional={t('common.optional')}
-            error={errors.fields.quantity_wanted}
-          >
-            <Input
-              inputMode="decimal"
-              className="max-w-40"
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value.replace(',', '.'))}
-            />
-          </Field>
-          <SubmitButton pending={start.isPending} pendingLabel={t('common.sending')}>
-            {t('market.inquiry.send')}
-          </SubmitButton>
-          <p className="text-muted-foreground text-xs">{t('market.inquiry.privacy')}</p>
-        </form>
-      </CardContent>
-    </Card>
+    <div className="space-y-2">
+      {/* Signed-out visitors sign in first and then land in the same chat. */}
+      <Link
+        to={`/messages/new/${listing.id}`}
+        className={buttonVariants({ className: 'w-full sm:w-auto' })}
+      >
+        {t('market.contact.button')}
+      </Link>
+      <p className="text-muted-foreground text-xs">
+        {t(user ? 'messages.privacy' : 'market.contact.signIn')}
+      </p>
+    </div>
   )
 }

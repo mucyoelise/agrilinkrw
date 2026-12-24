@@ -1,0 +1,11 @@
+{% autoescape off %}Hello{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+{% if approved %}An administrator approved {{ cooperative.name }} on {{ app_name }}. You are its manager and can now accept members.{% else %}An administrator did not approve {{ cooperative.name }} on {{ app_name }}. You can correct the details and apply again.{% endif %}
+{% if cooperative.decision_note %}
+Note from the administrator: {{ cooperative.decision_note }}
+{% endif %}
+{{ link }}
+
+--
+This is an automatic message from {{ app_name }}. Please do not reply.
+{% endautoescape %}
