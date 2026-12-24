@@ -1,6 +1,6 @@
 # Agriculture & Livestock Management System — Rwanda
 
-A unified web platform for crop farmers, livestock farmers, agricultural buyers, and suppliers in Rwanda. Expansion modules include transport/logistics and agricultural community/knowledge, with cooperatives and agricultural experts as future audiences.
+A unified web platform for crop farmers, livestock farmers, agricultural buyers, and suppliers in Rwanda. Expansion modules include transport/logistics and agricultural community/knowledge, with agricultural experts as a future audience. Cooperatives can register, accept members and post announcements.
 
 ## Status
 **Phase 7 (production readiness) is implemented, pending review.** Phase 7 adds a security review with fixes (including a rate-limit bypass), automated authorization and performance checks across every API route, Docker images and a single-server production setup (Caddy + Gunicorn + PostgreSQL), backup and restore scripts, CI for deployment files, an operations runbook and a privacy checklist for legal review. **Nothing is deployed**, and launch still needs the blocking items in `docs/production-readiness.md`.
@@ -153,11 +153,11 @@ Frontend (run from `frontend/`):
 | Everything above | `npm run check` |
 
 ### Marketplace
-- Browse at http://localhost:5173/market (no account needed). To sell, confirm your email, then open **Marketplace → Sell on AgriLink** to create your shop and listings. Conversations are under **Inquiries**.
+- Browse at http://localhost:5173/market (no account needed). To sell, confirm your email, then open **Marketplace → Sell on AgriLink** to create your shop and listings. To buy, open a product and choose **Contact seller**. Chats are under **Messages**.
 - Listing photos are stored in `backend/media/` in development (git-ignored) and served by Django only while `DJANGO_DEBUG=true`. The Vite dev server proxies `/media` like `/api`. `DJANGO_MEDIA_ROOT` changes the folder.
-- **"Reviewed by AgriLink" badge:** an admin selects shops in Django admin (**Marketplace → Seller profiles**) and runs "Mark as reviewed by AgriLink". The same page can suspend a shop, which hides its listings. Inquiries are private and deliberately not shown in the admin.
+- **"Reviewed by AgriLink" badge:** a system admin gives or removes it at `/system/reviews`. As a fallback, select shops in Django admin (**Marketplace → Seller profiles**) and run "Mark as reviewed by AgriLink". That Django admin page can also suspend a shop, which hides its listings. Inquiries are private and deliberately not shown in the admin.
 - Inquiry notification emails print in the runserver terminal, like account emails.
-- **Offers and orders** (Phase 5): open an inquiry and use **Make an offer**. Accepted offers appear under **Orders**, with the next step for each side. A listing's stock history is on its edit page (**Selling → listing**), where sellers record restocks and adjustments.
+- **Offers and orders** (Phase 5): open a chat in **Messages** and use **Make an offer**. Accepted offers appear under **Orders**, with the next step for each side. A listing's stock history is on its edit page (**Selling → listing**), where sellers record restocks and adjustments.
 - **Stock check:** `cd backend && .venv/bin/python manage.py reconcile_listing_stock` compares each listing's quantity with its stock ledger. It only reads data, and exits with code 1 if anything differs.
 
 ### Production deployment (not done yet)
@@ -167,7 +167,7 @@ Frontend (run from `frontend/`):
 
 ### Transport
 - Browse providers at http://localhost:5173/transport (no account needed). To offer transport, confirm your email and open **Transport → Offer transport**. Requests and jobs are under **Transport → Transport requests**.
-- **Review badge and suspension:** Django admin → **Transport → Transport providers**, same actions as shops. Requests are read-only in the admin.
+- **Review badge and suspension:** the badge is given at `/system/reviews`. Suspension, and the badge as a fallback: Django admin → **Transport → Transport providers**, same actions as shops. Requests are read-only in the admin.
 - Notification emails (new request, quote, accepted, picked up, delivered, declined/cancelled) print in the runserver terminal and contain no prices, addresses or load details.
 
 ### Community

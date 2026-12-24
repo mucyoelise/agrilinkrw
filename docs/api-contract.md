@@ -32,7 +32,7 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | Authentication | `SessionAuthentication` (HttpOnly session cookie). Unsafe methods require `X-CSRFToken` (the frontend `apiFetch` sends it automatically) |
 | Default permission | `IsAuthenticated`. Public endpoints must opt out explicitly and be listed here |
 | Pagination | `PageNumberPagination`, 20 per page: `{count, next, previous, results}` |
-| Throttling | anon 60/min, user 600/min; scopes `auth` 10/min, `inquiries` 30/h, `listing_writes` 120/h, `uploads` 60/h (DEC-36) |
+| Throttling | anon 60/min, user 600/min; scopes `auth` 10/min, `inquiries` 30/h, `messages` 300/h (DEC-67), `listing_writes` 120/h, `uploads` 60/h (DEC-36) |
 | Time | ISO 8601 with offset. Stored in UTC, rendered in `Africa/Kigali` |
 | Money | Decimal strings in RWF (e.g. `"150000.00"`), never floats |
 
@@ -46,19 +46,28 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | GET | `/monitoring/accounts/` | System admin | Paginated; filters `status`, `role`, `email_verified`, `q` |
 | POST | `/monitoring/accounts/{id}/decision/` | System admin | `{decision: approve\|reject}`; emails the person. 409 if already decided |
 | GET | `/monitoring/farms/` | System admin | Paginated; filters `farm_type`, `q`. No finance or notes |
+| GET | `/monitoring/reviews/` | System admin | Shops and transport companies together, paginated. `status` (`waiting`, default, longest waiting first; or `reviewed`, newest first), `kind` (`shop`\|`transport`), `q` (name, place, owner). Items: `{kind, id, name, description, seller_type, vehicle_types, district, province, owner{full_name, email, email_verified, phone_number}, reviewed, reviewed_at, reviewed_by, suspended, created_at, history[{approved, note, decided_by, decided_at}]}`. `id` is unique per `kind` (DEC-64) |
+| POST | `/monitoring/reviews/{shop\|transport}/{id}/decision/` | System admin | `{decision: approve\|remove, note?}` (note ≤ 500). 409 if it already is in that state |
+| GET | `/monitoring/cooperatives/` | System admin | Paginated; filters `status` (`pending`\|`approved`\|`rejected`), `suspended`, `q`. Application, applicant's contact details, the decision and totals (`members`, `managers`, `join_requests`, `centres`, `announcements`); never who the members are (DEC-65) |
+| POST | `/monitoring/cooperatives/{id}/decision/` | System admin | `{decision: approve\|reject, note?}` (note ≤ 500, sent to the applicant by email). Approving makes the applicant manager. 409 if already decided |
+| POST | `/monitoring/cooperatives/{id}/suspension/` | System admin | `{suspended: true\|false}`. Approved cooperatives only (else 404); 409 if already in that state |
+| GET | `/monitoring/role-requests/` | System admin | Paginated; filter `status`. The person's contact details, current roles, wanted role, reason and decision (DEC-66) |
+| POST | `/monitoring/role-requests/{id}/decision/` | System admin | `{decision: approve\|reject, note?}`; emails the person. Approval adds the role. 409 if already decided |
 | GET | `/api/v1/schema/`, `/api/v1/docs/` | Public | OpenAPI 3 schema / Swagger UI |
 | GET | `/auth/csrf/` | Public | Sets the `csrftoken` cookie |
 | POST | `/auth/register/` | Public, CSRF, `auth` throttle | Email, password, first/last name, optional phone, language, roles. Creates a **pending** user (DEC-61) and sends the verification email; no session. 201 + profile |
 | POST | `/auth/login/` | Public, CSRF, `auth` throttle | 200 + profile. Generic `{"detail": "Invalid email or password."}` on failure; 403 with the reason when the registration is pending or rejected |
 | POST | `/auth/logout/` | Session | 204 |
-| GET / PATCH | `/auth/me/` | Session | Own profile. Email and `is_system_admin` are read-only; `roles` replaces the set; changing `phone_number` clears its verification |
+| GET / PATCH | `/auth/me/` | Session | Own profile. Email, `is_system_admin` and `portals` (`system`, `user`, `transport`, `coop`; DEC-63/65) are read-only; `roles` is read-only too (DEC-66); changing `phone_number` clears its verification |
+| GET | `/auth/me/role-requests/` | Session | My requests, newest first: `{id, role, reason, status, decision_note, created_at, decided_at}` (DEC-66) |
+| POST | `/auth/me/role-requests/` | Session | `{role, reason?}`. 400 if I have the role or a request for it is waiting; 403 for system admins |
 | POST | `/auth/password/change/` | Session, `auth` throttle | `current_password`, `new_password`. Keeps the current session; other sessions are invalidated |
 | POST | `/auth/password/reset/` | Public, CSRF, `auth` throttle | Always 200 with the same message (no account enumeration) |
 | POST | `/auth/password/reset/confirm/` | Public, CSRF, `auth` throttle | `uid`, `token`, `new_password`. Single use, 2-hour expiry; also confirms the email |
 | POST | `/auth/email/verify/` | Public, `auth` throttle | `token` (3-day expiry, bound to the address). Idempotent |
 | POST | `/auth/email/verify/resend/` | Session, `auth` throttle | Re-sends the verification email |
 | GET | `/locations/?level=province` or `?parent=<id>` | Public (since Phase 4, DEC-38) | `[{id, name, level, parent, has_children}]`; one of the filters is required |
-| GET / POST | `/farms/` | Session | My farms (paginated; `page_size` ≤ 100), each with `my_role` and `member_count`. POST creates a farm and makes the creator its owner |
+| GET / POST | `/farms/` | Session | My farms (paginated; `page_size` ≤ 100), each with `my_role` and `member_count`. Filter: `farm_type`, comma-separated (`crop,mixed`). POST creates a farm and makes the creator its owner |
 | GET / PATCH / DELETE | `/farms/{id}/` | Member / owner+manager / owner | DELETE archives (204). Non-members get 404 |
 | GET / POST | `/farms/{id}/members/` | Member / owner+manager | POST `{email, role}` adds an existing user with a confirmed email |
 | PATCH / DELETE | `/farms/{id}/members/{membership_id}/` | Owner / per DEC-15 | Change role / remove or leave. Last-owner safeguard returns 400 |
@@ -70,6 +79,8 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | GET / POST | `/farms/{id}/transactions/` | Owner+manager | Active (non-voided) entries, newest first. Filters: `kind`, `category`, `plot`, `planting_cycle`, `date_from`, `date_to`. Body: `kind`, `category` (must match the kind), `amount_rwf` (decimal string > 0, 2 decimals), `date`, `description`, `plot`, `planting_cycle` (same farm; fills `plot` from the cycle, and a different plot → 400). Response adds `source` (`manual`\|`crop_input`\|`livestock`) and `origin` (`{kind: planting_cycle\|animal\|batch, id, label}` or null; health and feeding costs link to their animal or batch) |
 | GET / PATCH / DELETE | `/farms/{id}/transactions/{transaction_id}/` | Owner+manager | PATCH corrects (audit-logged); DELETE **voids** (204): kept, excluded from lists and totals. Entries with `source` other than `manual` return 400: change them through their source record |
 | GET | `/farms/{id}/financial-summary/` | Owner+manager | `date_from`/`date_to` (inclusive, ≤ 5 years; default last 30 days). `{currency, date_from, date_to, income, expense, net, transaction_count, by_category[{kind, category, total, count}]}`; money as decimal strings |
+| GET | `/finance/transactions/` | Session | Entries of all farms I own or manage, each with `farm {id, name}`. Filters: `farm`, `kind`, `date_from`, `date_to`. Worker on that farm 403, not a member 404 (DEC-63) |
+| GET | `/finance/summary/` | Session | Same shape and default dates as `financial-summary`, for the same farms. Filters: `farm`, `date_from`, `date_to` |
 | GET / POST | `/farms/{id}/crop-types/` | Member / owner+manager | Unpaginated list: catalog (`custom: false`) plus the farm's own types. POST `{name, category}` adds a farm crop; names are unique across catalog and farm (case-insensitive) |
 | PATCH / DELETE | `/farms/{id}/crop-types/{crop_type_id}/` | Owner+manager | Farm's own types only (catalog → 403). DELETE of a used type → 400 |
 | GET / POST | `/farms/{id}/planting-cycles/` | Member / owner+manager | Filters: `status`, `plot`, `crop_type`, `season_year`, `season`. Body: `crop_type`, `plot`, `variety`, `season_year` + `season` (both or neither), `planting_date`, `expected_harvest_date`, `ended_on`, `status` (`planned`\|`growing`\|`harvested`\|`failed`), `notes`. Response adds `season_label`, `input_count`, `harvest_count`, `harvest_totals` (per unit, never summed across units) and `finance` (`recorded_cost`, `recorded_income`, `profit`, `entry_count`; null for workers) |
@@ -107,7 +118,7 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | POST / DELETE | `/marketplace/me/listings/{id}/photos/` (+ `/{photo_id}/`) | Owner | multipart `image`; JPEG/PNG/WebP, ≤ 5 MB, ≤ 5 photos; re-encoded without metadata (DEC-35) |
 | GET | `/marketplace/me/listing-sources/` | Session | Own farms' planting cycles, batches and active animals (owner/manager farms) |
 | POST | `/marketplace/listings/{id}/inquiries/` | Session + confirmed email | `{message, quantity_wanted?}`; 400 on own listing or if an open inquiry exists (returns its id in `inquiry`) |
-| GET | `/marketplace/inquiries/?role=buying\|selling&status=` | Session | Participant's inquiries: `{id, listing{id, title, unit, price_rwf, status}, role, counterpart, status, quantity_wanted, unread, last_message_at, …}` |
+| GET | `/marketplace/inquiries/?role=buying\|selling&status=&listing=` | Session | Participant's inquiries: `{id, listing{id, title, photo, unit, price_rwf, status}, role, counterpart, status, quantity_wanted, unread, last_message_at, preview{kind: message\|offer, from_me, text}, …}`. `preview` is in the list only (DEC-67) |
 | GET | `/marketplace/inquiries/{id}/` | Participants | Adds `messages[{id, from_me, sender, body, created_at}]`; marks it read. Others: 404 |
 | POST | `/marketplace/inquiries/{id}/messages/`, `/close/` | Participants | Reply (`{message}` ≤ 2,000 characters) / close. Closing records no sale |
 | GET | `/marketplace/notifications/` | Session | `{buying, selling, total}` unread inquiries, plus `orders{buying, selling, total}`: orders waiting for the user (seller: confirmed, to hand over; buyer: handed over, to confirm) |
@@ -155,6 +166,21 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | GET | `/community/moderation/queue/` | Staff (else 403) | Items with open reports: `{kind, id, question_id, title, excerpt, author, language, hidden, hidden_reason, open_reports, reports[{reason, note, created_at}]}` |
 | POST | `/community/moderation/{article\|question\|answer}/{id}/` | Staff | `{action: hide\|restore\|dismiss\|language_reviewed, reason}`; hide needs a reason |
 | GET | `/community/moderation/log/` | Staff | `{id, action, kind, item_id, moderator, reason, created_at}`, newest first |
+| GET | `/cooperatives/?district=&q=` | Signed in | Approved cooperatives, paginated: `{id, name, description, district{id, name, province}, my_status}` (`pending`, `active` or null) |
+| POST | `/cooperatives/` | Confirmed email | Apply: `{name, district, description?, address?, registration_number?}`. One pending application per person |
+| GET | `/cooperatives/mine/` | Signed in | `{memberships[{cooperative_id, name, district, role, status, suspended, pending_requests}], applications[{id, name, status, decision_note, created_at}]}`; `pending_requests` only for managers |
+| POST | `/cooperatives/{id}/join/` | Confirmed email | `{district}`; 400 if already asked or a member |
+| POST | `/cooperatives/{id}/leave/` | Member or asked to join | 204; 400 for the last manager |
+| GET | `/cooperatives/{id}/` | Member (else 404) | Details, `centres[]`, `my_role` |
+| GET | `/cooperatives/{id}/announcements/` | Member | Newest first, paginated: `{id, title, body, created_at, updated_at}` |
+| GET / PATCH | `/cooperatives/{id}/manage/` | Manager (members 403, others 404) | Counts and details. PATCH `{description, district, address}`; the approved name and registration number are fixed |
+| GET | `/cooperatives/{id}/manage/members/?status=&q=` | Manager | `status` `active` (default) or `pending`. Exactly `{id, name, phone_number, district, role, status, requested_at, is_me}` |
+| POST | `/cooperatives/{id}/manage/members/{id}/decision/` | Manager | `{decision: approve\|reject}`; 409 if already a member |
+| PATCH / DELETE | `/cooperatives/{id}/manage/members/{id}/` | Manager | `{role: manager\|member}`; DELETE removes. 400 for the last manager |
+| GET / POST | `/cooperatives/{id}/manage/centres/` | Manager | `{name, district, address}` |
+| PATCH / DELETE | `/cooperatives/{id}/manage/centres/{id}/` | Manager | DELETE archives |
+| POST | `/cooperatives/{id}/manage/announcements/` | Manager | `{title, body}` (≤ 120, ≤ 3000) |
+| PATCH / DELETE | `/cooperatives/{id}/manage/announcements/{id}/` | Manager | DELETE archives |
 
 Paths above are relative to `/api/v1`. The authoritative contract is the generated schema at `/api/v1/schema/`.
 

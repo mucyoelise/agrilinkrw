@@ -1,26 +1,38 @@
 import { Suspense, useEffect, type ComponentType, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { Link, Outlet, useLocation, useMatch, useNavigate } from 'react-router'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   AccountIcon,
   ActivityIcon,
+  BellIcon,
   CheckIcon,
   CommunityIcon,
+  CooperativeIcon,
+  CropIcon,
+  FinanceIcon,
+  HelpIcon,
   InquiryIcon,
+  LivestockIcon,
   MarketIcon,
   MonitorIcon,
   OrderIcon,
+  OverviewIcon,
   PlotIcon,
   TransportIcon,
 } from '@/components/ui/icons'
 import { LoadingState } from '@/components/ui/spinner'
-import { isTransportCompany, useCurrentUser, useLogout } from '@/features/auth/api'
+import { useCurrentUser, useLogout } from '@/features/auth/api'
 import { EmailVerificationBanner } from '@/features/auth/EmailVerificationBanner'
+import { useFarms } from '@/features/farms/api'
 import { FarmSwitcher } from '@/features/farms/FarmSwitcher'
-import { useNotifications } from '@/features/marketplace/api'
+import { managedBy, useMyCooperatives } from '@/features/cooperatives/api'
+import { currentArea, inSection, type FarmSection } from '@/features/farms/section'
+import { useWaitingItems } from '@/features/portals/notifications'
+import { usePortal } from '@/features/portals/portal'
+import { PortalSwitcher } from '@/features/portals/PortalSwitcher'
 import { useCommunityMe } from '@/features/community/api'
 import { useMonitoring } from '@/features/monitoring/api'
 import { useTransportNotifications } from '@/features/transport/api'
@@ -35,6 +47,8 @@ import { RouteFocus } from './RouteFocus'
 type ShellLinkProps = {
   to: string
   end?: boolean
+  /** Overrides URL matching when a link covers pages under other addresses. */
+  active?: boolean
   icon: ComponentType
   count?: number
   countLabel?: string
@@ -42,17 +56,25 @@ type ShellLinkProps = {
 }
 
 /** Sidebar link with an optional count of items waiting for the user. */
-function ShellLink({ to, end, icon: Icon, count = 0, countLabel, children }: ShellLinkProps) {
+function ShellLink({
+  to,
+  end,
+  active,
+  icon: Icon,
+  count = 0,
+  countLabel,
+  children,
+}: ShellLinkProps) {
+  const match = useMatch({ path: to, end: end ?? false })
+  const current = active ?? Boolean(match)
   return (
-    <NavLink
+    <Link
       to={to}
-      end={end}
-      className={({ isActive }) =>
-        cn(
-          'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex min-h-10 shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap',
-          isActive && 'bg-sidebar-accent text-sidebar-accent-foreground',
-        )
-      }
+      aria-current={current ? 'page' : undefined}
+      className={cn(
+        'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex min-h-10 shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap',
+        current && 'bg-sidebar-accent text-sidebar-accent-foreground',
+      )}
     >
       <Icon />
       <span>
@@ -64,7 +86,7 @@ function ShellLink({ to, end, icon: Icon, count = 0, countLabel, children }: She
           </span>
         )}
       </span>
-    </NavLink>
+    </Link>
   )
 }
 
@@ -74,17 +96,33 @@ export function AppShell() {
   const { data: user } = useCurrentUser()
   const logout = useLogout()
   const isAdmin = Boolean(user?.is_system_admin)
-  const isMember = Boolean(user) && !isAdmin
-  const isCompany = isTransportCompany(user)
-  const hasTransportRole = Boolean(user?.roles.includes('transporter'))
-  const notifications = useNotifications(isMember && !isCompany).data
-  const unread = notifications?.total ?? 0
-  const ordersWaiting = notifications?.orders?.total ?? 0
-  const transport = useTransportNotifications(isMember).data
-  const transportWaiting = (hasTransportRole ? transport?.requester : transport?.total) ?? 0
-  const jobsWaiting = transport?.provider ?? 0
+  const { portal, portals } = usePortal()
+  const isCompany = portal === 'transport'
+  const isCoop = portal === 'coop'
+  const isUser = Boolean(user) && !isAdmin && !isCompany && !isCoop
+  const managed = managedBy(useMyCooperatives(isCoop).data)
+  const waiting = useWaitingItems(isUser, portals)
+  const jobsWaiting = useTransportNotifications(isCompany).data?.provider ?? 0
+  const farms = useFarms(undefined, isUser).data?.results ?? []
+  const { pathname, search } = useLocation()
+  // Keep the chosen cooperative while moving through the portal; its requests feed the counter.
+  const coopParam = new URLSearchParams(search).get('coop')
+  const coopQuery = coopParam ? `?coop=${coopParam}` : ''
+  const coop = coopParam ? managed.find((m) => String(m.cooperative_id) === coopParam) : managed[0]
+  const area = currentArea(pathname, search, farms)
+  const showsSection = (section: FarmSection) =>
+    Boolean(user?.roles.includes('farmer')) || farms.some((farm) => inSection(section, farm))
+  const onOrders = /^\/market\/orders(\/|$)/.test(pathname)
+  const onMarket = /^\/market(\/|$)/.test(pathname) && !onOrders
   const openReports = useCommunityMe(Boolean(user)).data?.open_reports ?? 0
-  const pendingAccounts = useMonitoring(isAdmin).data?.users.pending ?? 0
+  const totals = useMonitoring(isAdmin).data
+  const pendingAccounts =
+    (totals?.users.pending ?? 0) +
+    (totals?.users.role_requests ?? 0) +
+    (totals?.cooperatives?.pending ?? 0)
+  const pendingReviews = totals
+    ? totals.marketplace.shops.not_reviewed + totals.transport.providers.not_reviewed
+    : 0
   const navigate = useNavigate()
   const preferred = user?.preferred_language
   const initials = user
@@ -118,7 +156,9 @@ export function AppShell() {
             ? t('system.portal')
             : isCompany
               ? t('transport.company.portal')
-              : t('app.tagline')}
+              : isCoop
+                ? t('coop.portal.title')
+                : t('app.tagline')}
         </span>
       </span>
     </Link>
@@ -151,8 +191,19 @@ export function AppShell() {
                   >
                     {t('system.nav.registrations')}
                   </ShellLink>
+                  <ShellLink
+                    to="/system/reviews"
+                    icon={MarketIcon}
+                    count={pendingReviews}
+                    countLabel={t('system.nav.waitingReview')}
+                  >
+                    {t('system.nav.reviews')}
+                  </ShellLink>
                   <ShellLink to="/system/people" icon={CommunityIcon}>
                     {t('system.nav.people')}
+                  </ShellLink>
+                  <ShellLink to="/system/cooperatives" icon={CooperativeIcon}>
+                    {t('system.nav.cooperatives')}
                   </ShellLink>
                   <ShellLink to="/system/farms" icon={PlotIcon}>
                     {t('system.nav.farms')}
@@ -178,8 +229,9 @@ export function AppShell() {
                     {t('transport.company.nav.dashboard')}
                   </ShellLink>
                   <ShellLink
-                    to="/transport/requests"
+                    to="/transport/requests?role=provider"
                     icon={TransportIcon}
+                    active={/^\/transport\/requests(\/|$)/.test(pathname)}
                     count={jobsWaiting}
                     countLabel={t('market.orders.needsAction')}
                   >
@@ -195,49 +247,92 @@ export function AppShell() {
                     {t('nav.account')}
                   </ShellLink>
                 </>
+              ) : isCoop ? (
+                <>
+                  <ShellLink
+                    to={`/coop${coopQuery}`}
+                    icon={OverviewIcon}
+                    active={/^\/coop\/?$/.test(pathname)}
+                  >
+                    {t('coop.portal.overview')}
+                  </ShellLink>
+                  <ShellLink
+                    to={`/coop/members${coopQuery}`}
+                    icon={AccountIcon}
+                    active={/^\/coop\/members/.test(pathname)}
+                    count={coop?.pending_requests ?? 0}
+                    countLabel={t('coop.members.waiting')}
+                  >
+                    {t('coop.members.title')}
+                  </ShellLink>
+                  <ShellLink
+                    to={`/coop/centres${coopQuery}`}
+                    icon={PlotIcon}
+                    active={/^\/coop\/centres/.test(pathname)}
+                  >
+                    {t('coop.centres.title')}
+                  </ShellLink>
+                  <ShellLink
+                    to={`/coop/announcements${coopQuery}`}
+                    icon={InquiryIcon}
+                    active={/^\/coop\/announcements/.test(pathname)}
+                  >
+                    {t('coop.announcements.title')}
+                  </ShellLink>
+                  <ShellLink to="/community" icon={CommunityIcon}>
+                    {t('nav.community')}
+                  </ShellLink>
+                  <ShellLink to="/account" icon={AccountIcon}>
+                    {t('nav.account')}
+                  </ShellLink>
+                </>
               ) : (
                 <>
-                  <ShellLink to="/farms" icon={PlotIcon}>
-                    {t('nav.farms')}
+                  <ShellLink to="/overview" icon={OverviewIcon}>
+                    {t('nav.overview')}
                   </ShellLink>
-                  <ShellLink to="/market" end icon={MarketIcon}>
+                  {showsSection('crop') && (
+                    <ShellLink to="/farm-management" icon={CropIcon} active={area === 'crop'}>
+                      {t('sections.crop.title')}
+                    </ShellLink>
+                  )}
+                  {showsSection('livestock') && (
+                    <ShellLink to="/livestock" icon={LivestockIcon} active={area === 'livestock'}>
+                      {t('sections.livestock.title')}
+                    </ShellLink>
+                  )}
+                  <ShellLink to="/finance" icon={FinanceIcon} active={area === 'finance'}>
+                    {t('finance.all.title')}
+                  </ShellLink>
+                  <ShellLink to="/market" icon={MarketIcon} active={onMarket}>
                     {t('nav.market')}
                   </ShellLink>
                   <ShellLink
-                    to="/market/inquiries"
+                    to="/messages"
                     icon={InquiryIcon}
-                    count={unread}
-                    countLabel={t('market.inquiries.unread')}
+                    count={waiting.messages}
+                    countLabel={t('messages.unread')}
                   >
-                    {t('nav.inquiries')}
+                    {t('messages.title')}
                   </ShellLink>
                   <ShellLink
                     to="/market/orders"
                     icon={OrderIcon}
-                    count={ordersWaiting}
+                    active={onOrders}
+                    count={waiting.orders}
                     countLabel={t('market.orders.needsAction')}
                   >
                     {t('nav.orders')}
                   </ShellLink>
                   <ShellLink
-                    to="/transport"
-                    end={hasTransportRole}
+                    to="/transport/requests"
                     icon={TransportIcon}
-                    count={transportWaiting}
+                    active={/^\/transport(\/|$)/.test(pathname)}
+                    count={waiting.quotes}
                     countLabel={t('market.orders.needsAction')}
                   >
                     {t('nav.transport')}
                   </ShellLink>
-                  {hasTransportRole && (
-                    <ShellLink
-                      to="/transport/dashboard"
-                      icon={MonitorIcon}
-                      count={jobsWaiting}
-                      countLabel={t('market.orders.needsAction')}
-                    >
-                      {t('transport.company.nav.business')}
-                    </ShellLink>
-                  )}
                   <ShellLink
                     to="/community"
                     icon={CommunityIcon}
@@ -246,8 +341,22 @@ export function AppShell() {
                   >
                     {t('nav.community')}
                   </ShellLink>
+                  <ShellLink to="/cooperatives" icon={CooperativeIcon}>
+                    {t('coop.mine.title')}
+                  </ShellLink>
                   <ShellLink to="/account" icon={AccountIcon}>
                     {t('nav.account')}
+                  </ShellLink>
+                  <ShellLink to="/help" icon={HelpIcon}>
+                    {t('nav.help')}
+                  </ShellLink>
+                  <ShellLink
+                    to="/notifications"
+                    icon={BellIcon}
+                    count={waiting.total}
+                    countLabel={t('nav.waiting')}
+                  >
+                    {t('nav.notifications')}
                   </ShellLink>
                 </>
               )}
@@ -265,8 +374,14 @@ export function AppShell() {
         >
           <div className="flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6 lg:px-[30px]">
             {!user && brand}
-            {isMember && !isCompany && <FarmSwitcher />}
-            {isCompany && <Badge variant="success">{t('transport.company.portal')}</Badge>}
+            <PortalSwitcher />
+            {isUser && <FarmSwitcher />}
+            {isCompany && portals.length === 1 && (
+              <Badge variant="success">{t('transport.company.portal')}</Badge>
+            )}
+            {isCoop && portals.length === 1 && (
+              <Badge variant="success">{t('coop.portal.title')}</Badge>
+            )}
             {isAdmin && <Badge variant="warning">{t('system.portal')}</Badge>}
             <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-2">
               <LanguageSwitcher />

@@ -111,7 +111,7 @@ def make_offer(inquiry: Inquiry, user, quantity: Decimal, unit_price: Decimal, n
             recipient,
             "New offer",
             f"You received an offer about “{title}”.",
-            f"/market/inquiries/{inquiry.pk}",
+            f"/messages/{inquiry.pk}",
         )
     )
     return offer
@@ -207,7 +207,7 @@ def decline_offer(offer: Offer, user) -> Offer:
             recipient,
             "Offer declined",
             f"Your offer about “{title}” was declined.",
-            f"/market/inquiries/{offer.inquiry_id}",
+            f"/messages/{offer.inquiry_id}",
         )
     )
     return offer

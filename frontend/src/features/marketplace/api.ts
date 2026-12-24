@@ -128,6 +128,7 @@ export type Inquiry = {
   listing: {
     id: number
     title: string
+    photo: Photo | null
     unit: ListingUnit
     price_rwf: string
     status: ListingStatus
@@ -155,6 +156,10 @@ export type Offer = {
   order: number | null
   created_at: string
   responded_at: string | null
+}
+export type InquiryListItem = Inquiry & {
+  /** The newest thing in the chat; offers carry no text. */
+  preview: { kind: 'message' | 'offer'; from_me: boolean; text: string }
 }
 export type InquiryDetail = Inquiry & {
   available_quantity: string
@@ -248,6 +253,7 @@ export const marketKeys = {
   myListings: (query: string) => ['market', 'me', 'listings', query] as const,
   myListing: (id: number) => ['market', 'me', 'listing', id] as const,
   sources: ['market', 'me', 'sources'] as const,
+  allInquiries: ['market', 'inquiries'] as const,
   inquiries: (query: string) => ['market', 'inquiries', query] as const,
   inquiry: (id: number) => ['market', 'inquiry', id] as const,
   notifications: ['market', 'notifications'] as const,
@@ -372,36 +378,67 @@ export function useListingSources() {
   })
 }
 
-export function useInquiries(role: 'buying' | 'selling') {
-  const query = toQuery({ role, page_size: 100 })
+/** Every chat of the user, as buyer and as seller. Refreshes while the page is open. */
+export function useInquiries() {
+  const query = toQuery({ page_size: 100 })
   return useQuery({
     queryKey: marketKeys.inquiries(query),
-    queryFn: () => api.get<Paginated<Inquiry>>(`/marketplace/inquiries/${query}`),
+    queryFn: () => api.get<Paginated<InquiryListItem>>(`/marketplace/inquiries/${query}`),
+    refetchInterval: 15_000,
   })
 }
 
+/** The user's own chats, as buyer, about one listing. */
+export function useListingChats(listingId: number) {
+  const query = toQuery({ role: 'buying', listing: listingId })
+  return useQuery({
+    queryKey: marketKeys.inquiries(query),
+    queryFn: () => api.get<Paginated<InquiryListItem>>(`/marketplace/inquiries/${query}`),
+  })
+}
+
+/** An open chat; it looks for new messages every few seconds while the tab is visible. */
 export function useInquiry(id: number) {
   const queryClient = useQueryClient()
   return useQuery({
     queryKey: marketKeys.inquiry(id),
     queryFn: async () => {
+      const before = queryClient.getQueryData<InquiryDetail>(marketKeys.inquiry(id))
       const data = await api.get<InquiryDetail>(`/marketplace/inquiries/${id}/`)
-      // Opening a conversation marks it read on the server.
-      void queryClient.invalidateQueries({ queryKey: marketKeys.notifications })
+      // Opening a conversation marks it read on the server; refresh the counters if that changed.
+      if (before?.last_message_at !== data.last_message_at) {
+        void queryClient.invalidateQueries({ queryKey: marketKeys.notifications })
+        void queryClient.invalidateQueries({ queryKey: marketKeys.allInquiries })
+      }
       return data
     },
     enabled: Number.isInteger(id) && id > 0,
+    refetchInterval: 5_000,
+  })
+}
+
+/** Shows the returned chat at once and refreshes the list behind it. */
+function useChatMutation<TInput>(fn: (input: TInput) => Promise<InquiryDetail>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: async (chat) => {
+      // A refresh that started earlier would put the old messages back.
+      await queryClient.cancelQueries({ queryKey: marketKeys.inquiry(chat.id) })
+      queryClient.setQueryData(marketKeys.inquiry(chat.id), chat)
+      void queryClient.invalidateQueries({ queryKey: marketKeys.allInquiries })
+    },
   })
 }
 
 export function useStartInquiry(listingId: number) {
-  return useMarketMutation((input: { message: string; quantity_wanted?: string | null }) =>
+  return useChatMutation((input: { message: string; quantity_wanted?: string | null }) =>
     api.post<InquiryDetail>(`/marketplace/listings/${listingId}/inquiries/`, input),
   )
 }
 
 export function useSendMessage(inquiryId: number) {
-  return useMarketMutation((message: string) =>
+  return useChatMutation((message: string) =>
     api.post<InquiryDetail>(`/marketplace/inquiries/${inquiryId}/messages/`, { message }),
   )
 }
@@ -417,7 +454,7 @@ export function useNotifications(enabled: boolean) {
     queryKey: marketKeys.notifications,
     queryFn: () => api.get<MarketNotifications>('/marketplace/notifications/'),
     enabled,
-    refetchInterval: 60_000,
+    refetchInterval: 30_000,
   })
 }
 

@@ -4,7 +4,8 @@ and seller (permissions.md: support access must be audited, which is not built y
 from django.contrib import admin, messages
 from django.utils import timezone
 
-from apps.marketplace.models import Listing, ListingPhoto, ReviewStatus, SellerProfile
+from apps.marketplace.models import Listing, ListingPhoto, SellerProfile
+from apps.monitoring import reviews
 
 
 @admin.register(SellerProfile)
@@ -18,16 +19,16 @@ class SellerProfileAdmin(admin.ModelAdmin):
 
     @admin.action(description="Mark as reviewed by AgriLink (not a government verification)")
     def mark_reviewed(self, request, queryset):
-        count = queryset.update(
-            review_status=ReviewStatus.REVIEWED,
-            reviewed_at=timezone.now(),
-            reviewed_by=request.user,
+        count = sum(
+            reviews.decide(reviews.SHOP, pk, True, request.user)
+            for pk in queryset.values_list("pk", flat=True)
         )
         self.message_user(request, f"{count} shop(s) marked as reviewed.", messages.SUCCESS)
 
     @admin.action(description="Remove the review badge")
     def clear_review(self, request, queryset):
-        queryset.update(review_status=ReviewStatus.NOT_REVIEWED, reviewed_at=None, reviewed_by=None)
+        for pk in queryset.values_list("pk", flat=True):
+            reviews.decide(reviews.SHOP, pk, False, request.user)
 
     @admin.action(description="Suspend (hide the shop and its listings)")
     def suspend(self, request, queryset):

@@ -8,6 +8,7 @@ from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts.models import UserRole
 from apps.farms.models import FarmRole, FinancialTransaction
 from apps.locations.models import AdministrativeArea
 from apps.transport.models import TransportEvent, TransportProvider, TransportRequest
@@ -26,7 +27,12 @@ def u(name, *args):
 
 @pytest.fixture
 def driver(make_user):
-    return make_user(first_name="Claude", last_name="Nshimiyimana", email="driver@example.com")
+    return make_user(
+        roles=["transporter"],
+        first_name="Claude",
+        last_name="Nshimiyimana",
+        email="driver@example.com",
+    )
 
 
 @pytest.fixture
@@ -36,7 +42,7 @@ def farmer(make_user):
 
 @pytest.fixture
 def stranger(make_user):
-    return make_user()
+    return make_user(roles=["transporter"])
 
 
 @pytest.fixture
@@ -101,7 +107,7 @@ def advance_to_delivered(client_for, driver, farmer, rid, price="25000") -> None
 # --- Providers --------------------------------------------------------------------------------
 def test_provider_profile_rules(client_for, make_user, provider, district) -> None:
     assert provider["vehicle_types"] == ["car", "small_truck"]  # de-duplicated, sorted
-    unverified = make_user(verified=False)
+    unverified = make_user(verified=False, roles=["transporter"])
     payload = {
         "business_name": "Other",
         "base_district": district.pk,
@@ -109,7 +115,7 @@ def test_provider_profile_rules(client_for, make_user, provider, district) -> No
         "vehicle_types": ["car"],
     }
     assert client_for(unverified).post(u("transport-my-provider"), payload).status_code == 403
-    other = client_for(make_user())
+    other = client_for(make_user(roles=["transporter"]))
     bad = [
         {**payload, "business_name": "musanze movers"},  # name taken
         {**payload, "vehicle_types": []},
@@ -398,6 +404,7 @@ def test_dashboard_shows_only_my_jobs(client_for, driver, farmer, job, district)
     assert "aline@example.com" not in str(body)
 
     # Another company sees none of it.
+    UserRole.objects.create(user=farmer, role="transporter")
     rival = client_for(farmer)
     created = rival.post(
         u("transport-my-provider"),

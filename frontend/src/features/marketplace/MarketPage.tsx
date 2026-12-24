@@ -61,8 +61,8 @@ export function MarketPage() {
             <Link to="/market/selling" className={buttonVariants()}>
               {t('market.sell')}
             </Link>
-            <Link to="/market/inquiries" className={buttonVariants({ variant: 'outline' })}>
-              {t('market.inquiries.title')}
+            <Link to="/messages" className={buttonVariants({ variant: 'outline' })}>
+              {t('messages.title')}
             </Link>
           </div>
         )}

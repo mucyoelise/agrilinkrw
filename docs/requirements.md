@@ -32,7 +32,7 @@
 | Agricultural supplier | Supplier profile and product listings | Yes (basic) |
 | Transport provider | Logistics services and requests | Later |
 | Agricultural expert | Advice and service listings | Later |
-| Cooperative manager | Member management and shared operations | Later |
+| Cooperative manager | Member management and shared operations | Members, collection centres and announcements built (DEC-65); shared operations later |
 | Platform administrator | User support, category management, moderation | Minimal operational support in MVP |
 
 **Proposed:** A single account can hold multiple platform roles and farm memberships. Role selection controls navigation, not private data authorization.

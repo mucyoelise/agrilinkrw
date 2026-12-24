@@ -1,14 +1,16 @@
 import { Suspense, useEffect, type ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet, useParams } from 'react-router'
+import { Link, Outlet, useLocation, useParams } from 'react-router'
 
 import { HillsArt } from '@/components/layout/HillsArt'
 import { Badge } from '@/components/ui/badge'
 import {
   ActivityIcon,
+  CheckIcon,
   CropIcon,
   FinanceIcon,
   LivestockIcon,
+  OrderIcon,
   OverviewIcon,
   PlotIcon,
   SettingsIcon,
@@ -22,13 +24,15 @@ import type { FarmContext } from './farmContext'
 import { FarmLoadError } from './FarmFormPages'
 import { farmLocationLabel } from './labels'
 import { setLastFarmId } from './lastFarm'
+import { farmSection, sectionParam, sectionQuery } from './section'
 
-type NavItem = { to: string; label: string; icon: ComponentType; end?: boolean }
+type NavItem = { to: string; label: string; icon: ComponentType; active: boolean }
 
 /** Workspace for one farm: header, section navigation and the active section. */
 export function FarmLayout() {
   const { t } = useTranslation()
   const farmId = Number(useParams().farmId)
+  const { pathname, search } = useLocation()
   const farm = useFarm(farmId)
   const loadedId = farm.data?.id
 
@@ -41,23 +45,71 @@ export function FarmLayout() {
 
   const data = farm.data
   const canEdit = data.my_role === 'owner' || data.my_role === 'manager'
-  const context: FarmContext = { farm: data, canEdit, canSeeFinance: canEdit }
+  const section = farmSection(data.farm_type, pathname, search)
+  const context: FarmContext = {
+    farm: data,
+    canEdit,
+    canSeeFinance: canEdit,
+    view: data.farm_type === 'mixed' ? sectionParam(search) : null,
+  }
   const base = `/farms/${data.id}`
-  const items: NavItem[] = [
-    { to: base, label: t('farmNav.overview'), icon: OverviewIcon, end: true },
-    { to: `${base}/plots`, label: t('farmNav.plots'), icon: PlotIcon },
-    ...(data.farm_type !== 'livestock'
-      ? [{ to: `${base}/crops`, label: t('farmNav.crops'), icon: CropIcon }]
-      : []),
-    ...(data.farm_type !== 'crop'
-      ? [{ to: `${base}/livestock`, label: t('farmNav.livestock'), icon: LivestockIcon }]
-      : []),
-    { to: `${base}/activities`, label: t('farmNav.activities'), icon: ActivityIcon },
-    ...(context.canSeeFinance
-      ? [{ to: `${base}/finance`, label: t('farmNav.finance'), icon: FinanceIcon }]
-      : []),
-    { to: `${base}/settings`, label: t('farmNav.settings'), icon: SettingsIcon },
-  ]
+  const query = sectionQuery(data, section)
+  const path = pathname.replace(/\/$/, '')
+  const under = (to: string) => path === to || path.startsWith(`${to}/`)
+  const onBatches =
+    under(`${base}/livestock/batches`) || new URLSearchParams(search).get('tab') === 'batches'
+  const onCare = under(`${base}/livestock/care`)
+  const link = (to: string, label: string, icon: ComponentType): NavItem => ({
+    to,
+    label,
+    icon,
+    active: under(to),
+  })
+
+  const items: NavItem[] = under(`${base}/finance`)
+    ? [
+        {
+          to: `/finance?farm=${data.id}`,
+          label: t('finance.all.title'),
+          icon: FinanceIcon,
+          active: false,
+        },
+      ]
+    : [
+        {
+          to: `${base}${query}`,
+          label: t('farmNav.overview'),
+          icon: OverviewIcon,
+          active: path === base,
+        },
+        ...(section === 'crop'
+          ? [
+              link(`${base}/plots`, t('farmNav.plots'), PlotIcon),
+              link(`${base}/crops`, t('farmNav.crops'), CropIcon),
+              link(`${base}/activities`, t('farmNav.activities'), ActivityIcon),
+            ]
+          : [
+              {
+                to: `${base}/livestock`,
+                label: t('farmNav.animals'),
+                icon: LivestockIcon,
+                active: under(`${base}/livestock`) && !onBatches && !onCare,
+              },
+              {
+                to: `${base}/livestock?tab=batches`,
+                label: t('farmNav.batches'),
+                icon: OrderIcon,
+                active: onBatches,
+              },
+              link(`${base}/livestock/care`, t('farmNav.care'), CheckIcon),
+            ]),
+        {
+          to: `${base}/settings${query}`,
+          label: t('farmNav.settings'),
+          icon: SettingsIcon,
+          active: under(`${base}/settings`) || under(`${base}/edit`),
+        },
+      ]
 
   return (
     <div className="space-y-6">
@@ -78,23 +130,21 @@ export function FarmLayout() {
       <div className="space-y-6">
         <nav aria-label={t('farmNav.label', { name: data.name })} className="min-w-0">
           <ul className="bg-card flex gap-1 overflow-x-auto rounded-lg border p-1.5 shadow-sm">
-            {items.map(({ to, label, icon: Icon, end }) => (
+            {items.map(({ to, label, icon: Icon, active }) => (
               <li key={to} className="shrink-0">
-                <NavLink
+                <Link
                   to={to}
-                  end={end}
-                  className={({ isActive }) =>
-                    cn(
-                      'hover:bg-accent flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap sm:min-h-10',
-                      isActive
-                        ? 'bg-accent text-primary font-bold'
-                        : 'text-muted-foreground hover:text-foreground',
-                    )
-                  }
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'hover:bg-accent flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap sm:min-h-10',
+                    active
+                      ? 'bg-accent text-primary font-bold'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
                 >
                   <Icon />
                   {label}
-                </NavLink>
+                </Link>
               </li>
             ))}
           </ul>

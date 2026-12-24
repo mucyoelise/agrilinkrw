@@ -53,10 +53,11 @@ describe('farm dashboard', () => {
     expect(screen.getByText('Net, last 30 days')).toBeInTheDocument()
     expect(screen.getByText('0 ha in total · 0 crops growing')).toBeInTheDocument()
 
-    const nav = screen.getByRole('navigation', { name: 'Ubumwe Farm sections' })
-    expect(within(nav).getByRole('link', { name: 'Finance' })).toHaveAttribute(
+    // Finance covers all farms, so it is in the main menu and not in each farm's sections.
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    expect(within(nav).getByRole('link', { name: 'Farm finance' })).toHaveAttribute(
       'href',
-      '/farms/10/finance',
+      '/finance',
     )
     const quick = screen.getByRole('region', { name: 'Record something' })
     expect(within(quick).getByRole('link', { name: 'Record an expense' })).toBeInTheDocument()

@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { HealthStatusCard } from '@/features/system/HealthStatusCard'
 import { CURRENCY, DISPLAY_TIME_ZONE, formatRWF } from '@/lib/format'
 
-const PLANNED_MODULES = ['commerce', 'logistics', 'community', 'cooperatives'] as const
+const PLANNED_MODULES = ['commerce', 'logistics', 'community'] as const
 
 export function HomePage() {
   const { t, i18n } = useTranslation()
@@ -61,7 +61,7 @@ export function HomePage() {
         <h2 id="planned-title" className="text-lg font-bold">
           {t('home.plannedTitle')}
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {PLANNED_MODULES.map((key) => (
             <li
               key={key}

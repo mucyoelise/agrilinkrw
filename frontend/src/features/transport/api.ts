@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { meKey } from '@/features/auth/api'
 import { toQuery } from '@/features/farms/records'
 import { api, apiFetch, type Paginated } from '@/lib/api'
 
@@ -135,6 +136,8 @@ function useTransportMutation<TInput, TResult>(fn: (input: TInput) => Promise<TR
   return useMutation({
     mutationFn: fn,
     onSuccess: () => {
+      // A first profile opens the transport company portal.
+      void queryClient.invalidateQueries({ queryKey: meKey })
       void queryClient.invalidateQueries({ queryKey: transportKeys.all })
       void queryClient.invalidateQueries({ queryKey: ['farms'] })
     },

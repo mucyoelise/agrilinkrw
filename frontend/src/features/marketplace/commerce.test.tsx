@@ -23,6 +23,7 @@ const signedIn = (): Routes => ({
       makeFarm({ id: 11, name: 'Neighbour Farm', my_role: 'worker' }),
     ]),
   ],
+  'GET /marketplace/inquiries/?page_size=100': [200, paginated([])],
   'GET /marketplace/notifications/': [
     200,
     { buying: 0, selling: 0, total: 0, orders: { buying: 1, selling: 0, total: 1 } },
@@ -53,6 +54,7 @@ function inquiry(offers: Offer[] = []): InquiryDetail {
     listing: {
       id: 50,
       title: 'Irish potatoes',
+      photo: null,
       unit: 'kg',
       price_rwf: '450.00',
       status: 'published',
@@ -115,7 +117,7 @@ function order(overrides: Partial<OrderDetail> = {}): OrderDetail {
 
 afterEach(() => vi.restoreAllMocks())
 
-describe('offers in an inquiry', () => {
+describe('offers in a chat', () => {
   it('accepts the seller offer and opens the new order', async () => {
     const user = userEvent.setup()
     vi.spyOn(window, 'confirm').mockReturnValue(true)
@@ -125,13 +127,12 @@ describe('offers in an inquiry', () => {
       'POST /marketplace/offers/31/accept/': [201, order()],
       'GET /marketplace/orders/5/': [200, order()],
     })
-    const { router } = renderRoute('/market/inquiries/9')
+    const { router } = renderRoute('/messages/9')
 
-    const offers = await screen.findByRole('list', { name: 'Offers' })
+    const offers = await screen.findByRole('log', { name: 'Conversation' })
     expect(offers).toHaveTextContent("Seller's offer")
     expect(offers).toHaveTextContent(/40 kg at RWF\s?430 each · total RWF\s?17,200/)
     expect(offers).toHaveTextContent('Pickup at Kinigi market')
-    expect(screen.getByText('Available now: 100 kg')).toBeInTheDocument()
     await user.click(within(offers).getByRole('button', { name: 'Accept and create order' }))
 
     expect(window.confirm).toHaveBeenCalledWith(expect.stringMatching(/17,200/))
@@ -147,9 +148,10 @@ describe('offers in an inquiry', () => {
       'GET /marketplace/inquiries/9/': [200, inquiry([offer()])],
       'POST /marketplace/inquiries/9/offers/': [201, inquiry([offer({ status: 'countered' })])],
     })
-    renderRoute('/market/inquiries/9')
+    renderRoute('/messages/9')
 
     await user.click(await screen.findByRole('button', { name: 'Make a counter-offer' }))
+    expect(screen.getByText('Available now: 100 kg')).toBeInTheDocument()
     expect(screen.getByText('Sending a new offer replaces the open one.')).toBeInTheDocument()
     const quantity = screen.getByLabelText('Quantity (kg)')
     expect(quantity).toHaveValue('40')
@@ -184,8 +186,8 @@ describe('offers in an inquiry', () => {
         inquiry([offer({ from_me: true, proposed_by: 'buyer', can_respond: false })]),
       ],
     })
-    renderRoute('/market/inquiries/9')
-    const offers = await screen.findByRole('list', { name: 'Offers' })
+    renderRoute('/messages/9')
+    const offers = await screen.findByRole('log', { name: 'Conversation' })
     expect(within(offers).getByRole('button', { name: 'Withdraw' })).toBeInTheDocument()
     expect(
       within(offers).queryByRole('button', { name: 'Accept and create order' }),

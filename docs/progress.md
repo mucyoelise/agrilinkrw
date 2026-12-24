@@ -825,3 +825,66 @@ Requested by the product owner (DEC-62). One migration (`accounts.0004_transport
 **Caveats**: no GPS, payments or ratings. New text is English only. New companies need account approval and a confirmed email before creating a profile. The "Reviewed" badge is still set in the Django admin.
 
 **Checks executed (actual results)**: ruff, migrations check and OpenAPI validation clean; backend 430 passed; frontend format, lint, types and build pass, 182 tests passed. Screens checked in a browser against the local API.
+
+## One portal per kind of user (2026-12-24)
+Requested by the product owner (DEC-63). No migration, no new dependencies.
+
+- Backend: `farm_type` filter on `/farms/`; `/finance/transactions/` and `/finance/summary/` across the farms a user owns or manages; read-only `portals` in `/auth/me/`.
+- Frontend: user portal with Overview, Farm management, Livestock, Farm finance, Marketplace, Orders and inquiries, Transport, Community, Account, Help and Notifications. New animal care page per farm. Portal switcher in the top bar replaces "My transport business". Admin portal menu unchanged.
+- Changed behaviour: sign-in opens the overview (or the last chosen portal) instead of the last farm. Finance moved from each farm's tabs to the main menu. A livestock farm's plots and activities are linked from its overview, not its tabs.
+- `/farms/{id}/...` addresses still work. An old link to a mixed farm's overview shows both sides, with the crop sections in its menu.
+
+**Caveats**: new text is English only. The chosen portal is remembered per device. Notifications lists current counters; it keeps no history. Weather/AI, inputs and inventory, and cooperatives are left out.
+
+**Checks executed (actual results)**: ruff, format, migrations check and OpenAPI validation clean; backend 447 passed; frontend format, lint, types and build pass, 223 tests passed. Overview, both farm sections, animal care, finance and the transport portal checked in a browser against the local API with sample data, since removed.
+
+## Shop and transport reviews in the admin portal (2026-12-24)
+Requested by the product owner (DEC-64). One additive migration (`monitoring.0001_review_decision`, a new table); no new dependencies.
+
+- Backend: `/monitoring/reviews/` and its decision endpoint, superusers only. One service gives and removes the badge for both the portal and the Django admin, and records note, person and time.
+- Frontend: `/system/reviews` with Waiting and Reviewed, search, type filter, note and history; counter in the admin menu; the Overview links to it.
+
+**Caveats**: badges given before this have no note or history. There is no "rejected" state: a profile without a badge stays in Waiting until it is approved or suspended. Owners are not notified. Suspending is still in the Django admin. New text is English only.
+
+**Before deploying**: run the migration.
+
+**Checks executed (actual results)**: ruff, format, migrations check and OpenAPI validation clean; backend 460 passed; frontend format, lint, types and build pass, 229 tests passed. Waiting, Reviewed, Overview and a narrow screen checked in a browser against the local API with sample data, since removed.
+
+## Cooperatives (2026-12-24)
+Requested by the product owner (DEC-65), who approved the database design first. One additive migration (`cooperatives.0001_cooperatives`, four new tables); no new dependencies.
+
+- Backend: app `apps.cooperatives` (search, apply, join, leave, member pages and `manage/` for managers); `/monitoring/cooperatives/` for system admins; `coop` in `portals`; email with the decision.
+- Admin portal: Registrations has People and Cooperatives; both feed its counter, and the Overview links to waiting cooperatives. A Cooperatives page (`/system/cooperatives`) shows platform totals and every approved cooperative with search, an active/suspended filter and counts of members, managers, join requests, centres and announcements, never who the members are. Suspend and Lift suspension are there too, confirmed first and written to the audit log.
+- Cooperative portal (`/coop`): Overview with editable details, Members (join requests, roles, removal), Collection centres and Announcements. In the portal switcher; a selector appears for people who manage several cooperatives.
+- User portal: My cooperatives (search by district or name, ask to join, leave, announcements) and "Register a cooperative".
+- Privacy: managers get name, phone number and district only. Tests check the exact fields and that a member's farm, finance and dashboard answer 404 to a manager.
+
+**Caveats**: new text is English only. Announcements and join decisions are shown in the app, not emailed. Suspending a cooperative keeps no reason and sends no email; managers and members see "Suspended" in My cooperatives. The approved name can't be changed in the app. Accounts that only have the transport portal can't open My cooperatives. Deleting the account of a cooperative's only manager would leave it without one. The registration number is not checked with any official register.
+
+**Before deploying**: run the migration.
+
+**Next steps (out of scope for now)**: group sales on the marketplace, warehouse stock, cooperative accounting.
+
+**Checks executed (actual results)**: ruff, format, migrations check and OpenAPI validation clean; backend 491 passed; frontend format, lint, types and build pass, 249 tests passed. The portal's overview and members pages, join requests on a narrow screen, My cooperatives, and the admin's Registrations, Cooperatives and Overview checked in a browser against the local API with sample data, since removed.
+
+## New roles need admin approval (2026-12-24)
+Requested by the product owner (DEC-66). One additive migration (`accounts.0005_role_requests`, one new table); no new dependencies.
+
+- Backend: `roles` is read-only in `/auth/me/`; `/auth/me/role-requests/` to ask; `/monitoring/role-requests/` to decide; email with the decision. New farms, shops and transport profiles need the matching role.
+- Frontend: Account shows "Your roles" with a request form instead of checkboxes; Registrations has a Role requests tab, included in its counter and on the Overview; the farm, shop and transport forms explain how to ask when the role is missing.
+
+**Caveats**: people who registered without a role, or had a farm, shop or transport profile without one, keep what they have but must ask before starting something new. A request can't be withdrawn. New text is English only.
+
+**Before deploying**: run the migration.
+
+**Checks executed (actual results)**: ruff, format, migrations check and OpenAPI validation clean; backend 499 passed; frontend format, lint, types and build pass, 256 tests passed. Account, the farm form without the role, and Role requests checked in a browser against the local API with sample data, since removed.
+
+## Messages inbox (2026-12-24)
+Requested by the product owner (DEC-67). No migration and no new dependencies.
+
+- Backend: the inquiry list has a `listing` filter, a product photo and a preview of the newest message; chat messages have their own rate limit; one email per unread stretch instead of one per message; email links open the chat.
+- Frontend: `/messages` (list and open chat side by side, one at a time on phones), "Contact seller" on listings, the product quoted in the first message, offers inside the conversation, new messages without reloading. Orders has its own menu link. Old `/market/inquiries` links redirect.
+
+**Caveats**: one chat per product, so a buyer asking one seller about two products has two chats. New messages appear within about 5 seconds, not instantly. The list shows the 100 newest chats. No photos or files in messages. New text is English only.
+
+**Checks executed (actual results)**: ruff, format, migrations check and OpenAPI validation clean; backend 501 passed; frontend format, lint, types and build pass, 262 tests passed. The product page, a new chat, and an open chat with an offer (buyer, seller and a narrow screen) checked in a browser against the local API with sample data, since removed. Live arrival of a reply is covered by an automated test.

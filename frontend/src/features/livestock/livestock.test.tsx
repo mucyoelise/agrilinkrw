@@ -48,10 +48,10 @@ describe('livestock overview', () => {
 
     expect(await screen.findByText('No animals registered')).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: 'Ubumwe Farm sections' })
-    expect(within(nav).getByRole('link', { name: 'Livestock' })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'Animals' })).toBeInTheDocument()
     expect(within(nav).queryByRole('link', { name: 'Crops' })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('tab', { name: 'Batches and flocks' }))
+    await user.click(within(nav).getByRole('link', { name: 'Batches' }))
     expect(await screen.findByText('No batches yet')).toBeInTheDocument()
   })
 
@@ -87,7 +87,7 @@ describe('livestock overview', () => {
     })
     renderRoute('/farms/10/plots')
     const nav = await screen.findByRole('navigation', { name: 'Ubumwe Farm sections' })
-    expect(within(nav).queryByRole('link', { name: 'Livestock' })).not.toBeInTheDocument()
+    expect(within(nav).queryByRole('link', { name: 'Animals' })).not.toBeInTheDocument()
   })
 })
 

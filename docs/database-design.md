@@ -56,7 +56,7 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 |---|---|
 | Logistics | TransportProvider, TransportService, TransportRequest, DeliveryEvent |
 | Community | KnowledgeArticle, Discussion, Comment, ModerationReport |
-| Cooperative | Cooperative, CooperativeMembership, SharedResource |
+| Cooperative | Cooperative, CooperativeMembership, CollectionCentre, Announcement (implemented, §7i); SharedResource later |
 | Notifications | Notification, Task, ReminderRule |
 | Platform | AuditLog, Attachment, Category, LocaleTranslation |
 
@@ -110,6 +110,7 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 
 ## 7g. Implemented in Phase 6a (transport)
 - New app `transport`: `TransportProvider` (1:1 user; business name unique case-insensitively; base district; M2M service districts; `vehicle_types` as a PostgreSQL array, non-empty; optional max load; accepting switch; review status/at/by; suspended_at), `TransportRequest` (requester, provider, optional `commerce.Order`, pickup/drop-off districts and private details, preferred date, load and weight, status, quote and note, timestamps for each step, close reason/by, one-to-one `requester_transaction`/`provider_transaction`) and `TransportEvent` (append-only audit).
+- `monitoring.ReviewDecision` (DEC-64): one row per badge given or removed, for exactly one shop **or** transport company (check constraint), with note, `decided_by` and `decided_at`. Deleted with its shop or company.
 - Constraints: positive quote and weight; quoted and later states need a quote; delivered needs all step dates; declined/cancelled only before pickup; finance links only when delivered; valid enums. PROTECT towards users, providers, orders and Finance.
 - `farms.TransactionSource` gained `transport`. There's no location or GPS column anywhere (task 06 §2).
 - §6's `TransportProvider`/`TransportRequest` match; `Vehicle` is a list of types on the provider (no per-vehicle register), and `TransportStatusUpdate` is `TransportEvent`.
@@ -120,6 +121,20 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 - Constraints: valid enums; published ⇒ `published_at`; at least one topic; a language review only on Kinyarwanda articles; one target per report/action; resolved ⇔ not open; **one open report per user and item** (partial unique indexes). `Answer.question` and moderation targets use PROTECT, so nothing moderated can be deleted by cascade.
 - §6's `KnowledgeArticle`, `CommunityQuestion`/`Answer` and `ModerationFlag` map to `Article`, `Question`/`Answer` and `Report` + `ModerationAction`. `ExpertProfile` is new.
 - Migration: `community.0001`, checked forward → zero → forward on a scratch database.
+
+## 7i. Implemented for cooperatives (DEC-65)
+- New app `cooperatives`; no existing table changes and nothing in it points at a farm.
+- `Cooperative`: name, description, district, address, optional registration number, status (`pending`/`approved`/`rejected`), applicant, decided by/at, decision note, suspended at.
+- `CooperativeMembership`: cooperative, user, district, role (`manager`/`member`), status (`pending`/`active`/`rejected`/`left`/`removed`), requested at, decided by/at, ended at. Joining again adds a new row, so the history stays.
+- `CollectionCentre`: cooperative, name, district, address, archived at. `Announcement`: cooperative, title, body, author, archived at.
+- Constraints: name unique ignoring case (a rejected application frees its name); one pending application per person; decided ⇔ `decided_at`; one pending or active membership per person and cooperative; only an active member can be manager; ended ⇔ `ended_at`; centre name unique among a cooperative's active centres; announcements need a title and text.
+- Membership changes lock the cooperative row, so two managers leaving at the same moment can't leave it without one. PROTECT towards cooperatives and districts. Deleting an account removes its memberships.
+- Migration: `cooperatives.0001`, checked forward → zero → forward on a scratch database.
+
+## 7j. Role requests (DEC-66)
+- `accounts.RoleRequest`: user, role, reason, status (`pending`/`approved`/`rejected`), created at, decided by/at, decision note. Decided requests are kept.
+- Constraints: one pending request per person and role; valid role and status; decided ⇔ `decided_at`. Approval adds a `UserRole` in the same transaction.
+- Migration: `accounts.0005_role_requests` (additive), checked forward → back → forward on a scratch database.
 
 ## 8. Rules before migrations
 - Document entity ownership and permission matrix before implementing endpoints.

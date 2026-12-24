@@ -23,6 +23,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
+from apps.accounts.roles import require_seller_role
 from apps.commerce import services as commerce
 from apps.commerce import stock
 from apps.crops.models import CycleStatus, PlantingCycle
@@ -46,7 +47,7 @@ from apps.marketplace.serializers import (
     INPUTS_GROUP,
     PRODUCE_GROUP,
     InquiryDetailSerializer,
-    InquirySerializer,
+    InquiryListSerializer,
     InquiryStartSerializer,
     MessageInputSerializer,
     MyListingSerializer,
@@ -199,11 +200,12 @@ class MyProfileView(MarketView):
     def get(self, request: Request) -> Response:
         return Response(self.get_serializer(self._profile()).data)
 
-    @extend_schema(summary="Create my seller profile (confirmed email required)")
+    @extend_schema(summary="Create my seller profile (Farmer or Supplier role, confirmed email)")
     def post(self, request: Request) -> Response:
         services.require_confirmed_email(request.user)
         if SellerProfile.objects.filter(user=request.user).exists():
             raise ValidationError({"detail": "You already have a seller profile."})
+        require_seller_role(request.user)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         profile = serializer.save(user=request.user)
@@ -491,15 +493,16 @@ class InquiryQuerysetMixin:
 
 class InquiryListView(InquiryQuerysetMixin, MarketView):
     permission_classes = [IsAuthenticated]
-    serializer_class = InquirySerializer
+    serializer_class = InquiryListSerializer
 
     @extend_schema(
         summary="My inquiries, as buyer or seller",
         parameters=[
             OpenApiParameter("role", OpenApiTypes.STR, enum=["buying", "selling"]),
             OpenApiParameter("status", OpenApiTypes.STR, enum=InquiryStatus.values),
+            OpenApiParameter("listing", OpenApiTypes.INT),
         ],
-        responses=InquirySerializer(many=True),
+        responses=InquiryListSerializer(many=True),
     )
     def get(self, request: Request) -> Response:
         qs = self.get_queryset()
@@ -510,7 +513,10 @@ class InquiryListView(InquiryQuerysetMixin, MarketView):
             qs = qs.filter(seller__user=request.user)
         if value := choice_param(request, "status", InquiryStatus.values):
             qs = qs.filter(status=value)
-        return self.paginated(qs.order_by("-last_message_at", "-id"), InquirySerializer)
+        if (listing := int_param(request, "listing")) is not None:
+            qs = qs.filter(listing_id=listing)
+        qs = services.with_preview(qs).order_by("-last_message_at", "-id")
+        return self.paginated(qs, InquiryListSerializer)
 
 
 class InquiryDetailView(InquiryQuerysetMixin, MarketView):
@@ -527,7 +533,7 @@ class InquiryDetailView(InquiryQuerysetMixin, MarketView):
 class InquiryMessageView(InquiryQuerysetMixin, MarketView):
     permission_classes = [IsAuthenticated]
     serializer_class = MessageInputSerializer
-    throttle_scope = "inquiries"
+    throttle_scope = "messages"
 
     @extend_schema(summary="Reply in an inquiry", responses=InquiryDetailSerializer)
     def post(self, request: Request, inquiry_id: int) -> Response:

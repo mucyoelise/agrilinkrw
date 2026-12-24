@@ -101,7 +101,7 @@ Record ids are looked up inside the farm. An animal or batch from another farm i
 | See a listing's private farm-record link | No | No | Own only | Never | Admin only |
 | Send an inquiry | No | Confirmed email, not on own listing | — | — | — |
 | Read / reply / close an inquiry | No | Participants only | Participant (seller side) | 404 | **Not registered in the admin** (no audited support access yet) |
-| Mark a shop reviewed, suspend a shop | No | No | No | No | Yes (Django admin actions) |
+| Mark a shop reviewed, suspend a shop | No | No | No | No | Yes (badge: admin portal, Django admin as fallback; suspend: Django admin) |
 
 A listing may only link to cycles, batches or animals of farms where the seller is an owner or manager. Workers' farm records can't be linked.
 
@@ -126,7 +126,7 @@ Offers, orders, events and stock movements can't be added, changed or deleted in
 | Operation | Visitor | Requester | Provider (own profile) | Other users | Platform admin |
 |---|---|---|---|---|---|
 | Browse providers, view a provider page | Yes | Yes | Yes | Yes | Yes |
-| Create / edit a transport profile | No | Confirmed email | Own only (not while suspended) | — | Review badge, suspend (Django admin) |
+| Create / edit a transport profile | No | Confirmed email | Own only (not while suspended) | — | Review badge (admin portal, Django admin as fallback), suspend (Django admin) |
 | Send a request | No | Confirmed email, not to own profile, provider taking requests | — | — | — |
 | Read a request (with pickup/drop-off details) | No | Own requests | Requests sent to them | 404 | Read-only in Django admin |
 | Quote, decline, record pickup and delivery | No | No (403) | Yes | 404 | No |
@@ -153,6 +153,8 @@ Offers, orders, events and stock movements can't be added, changed or deleted in
 | List people (contact details, roles, farm names) | No | No | No | Yes |
 | List registered farms (no finance or notes) | No | No | No | Yes, read-only |
 | Approve / reject a registration | No | No | No | Yes (logged) |
+| List shops and transport companies for review, with owner contact details and notes | No | No | No | Yes |
+| Give / remove the review badge | No | No | No | Yes (recorded with who and when; DEC-64) |
 | Sign in while pending or rejected | No (403 with the reason) | — | — | — |
 
 ### Transport company portal (DEC-62)
@@ -162,3 +164,41 @@ Offers, orders, events and stock movements can't be added, changed or deleted in
 | Transport requests for an order | No | Only the ones they sent | Not shown which order a job is for |
 
 The `transporter` role only changes navigation; access depends on owning the profile or being a party to the request.
+
+### Portals and finance across farms (DEC-63)
+| Operation | Visitor | Farm worker | Farm owner / manager |
+|---|---|---|---|
+| Farm list with `farm_type` filter | No | Own memberships only | Own memberships only |
+| `/finance/transactions/`, `/finance/summary/` | No | That farm is left out; 403 when asked for by id | Farms they own or manage |
+
+Asking for the finance of a farm the user is not a member of answers 404. `portals` in `/auth/me/` is read-only and only decides which menu is shown; it grants no access. Administrators get only `system`.
+
+### Cooperatives (DEC-65)
+| Operation | Visitor | Signed-in user | Asked to join | Member | Manager | System admin |
+|---|---|---|---|---|---|---|
+| Search approved cooperatives (name, description, district) | No (403) | Yes | Yes | Yes | Yes | Yes |
+| Apply to register one, ask to join | No | Confirmed email | — | — | — | — |
+| Read address, collection centres and announcements | No | 404 | 404 | Yes | Yes | 404 |
+| See members and join requests: name, phone number, district, role | No | 404 | 404 | 403 | Own cooperative | 404 |
+| Accept or refuse requests, change roles, remove members | No | 404 | 404 | 403 | Own cooperative | 404 |
+| Change details, collection centres and announcements | No | 404 | 404 | 403 | Own cooperative | 404 |
+| List all cooperatives with totals (members, managers, centres), never names of members | No (403) | No (403) | No (403) | No (403) | No (403) | Yes |
+| Suspend a cooperative or lift the suspension | No (403) | No (403) | No (403) | No (403) | No (403) | Yes (logged) |
+| See applications with the applicant's contact details; approve or reject | No (403) | No (403) | No (403) | No (403) | No (403) | Yes (logged) |
+
+- Managing a cooperative gives **no** access to a member's farms or finance (404, tested). Email addresses are never in a manager's response.
+- When someone leaves, is refused or is removed, managers no longer see their details.
+- A pending, rejected or suspended cooperative answers 404 to everyone, including its managers.
+- The last manager can't leave, be removed or become an ordinary member.
+
+### Platform roles (DEC-66)
+| Operation | Visitor | Signed-in user | System admin |
+|---|---|---|---|
+| Choose roles | At registration, then approved (DEC-61) | No | — |
+| Ask for one more role, see own requests | No | Yes | No (403) |
+| Approve or reject a request | No | No (403) | Yes (logged) |
+| Register a farm | No | Farmer role, or already owns a farm (else 403) | — |
+| Open a shop | No | Farmer or Supplier role and confirmed email (else 403) | — |
+| Create a transport profile | No | Transport company role and confirmed email (else 403) | — |
+
+Existing farms, shops and transport profiles don't need the role to keep working. Roles never give access to another person's data.

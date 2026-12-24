@@ -14,7 +14,7 @@ def detail(farm_id):
 # --- Create -----------------------------------------------------------------------------------
 @pytest.mark.django_db
 def test_create_farm_makes_creator_owner(make_user, client_for, district) -> None:
-    user = make_user()
+    user = make_user(roles=["farmer"])
     response = client_for(user).post(
         LIST,
         {
@@ -42,7 +42,7 @@ def test_create_farm_makes_creator_owner(make_user, client_for, district) -> Non
 @pytest.mark.django_db
 @pytest.mark.parametrize("farm_type", ["crop", "livestock", "mixed"])
 def test_supported_farm_types(make_user, client_for, district, farm_type) -> None:
-    response = client_for(make_user()).post(
+    response = client_for(make_user(roles=["farmer"])).post(
         LIST, {"name": "F", "farm_type": farm_type, "district": district.pk}, format="json"
     )
     assert response.status_code == 201
@@ -69,7 +69,7 @@ def test_create_requires_authentication(api, district) -> None:
 )
 def test_create_validation(make_user, client_for, district, payload, field) -> None:
     data = {"name": "F", "farm_type": "crop", "district": district.pk, **payload}
-    response = client_for(make_user()).post(LIST, data, format="json")
+    response = client_for(make_user(roles=["farmer"])).post(LIST, data, format="json")
     assert response.status_code == 400
     assert field in response.json()
 
@@ -77,7 +77,7 @@ def test_create_validation(make_user, client_for, district, payload, field) -> N
 @pytest.mark.django_db
 def test_district_field_rejects_a_province(make_user, client_for) -> None:
     province = AdministrativeArea.objects.get(level="province", name="Kigali City")
-    response = client_for(make_user()).post(
+    response = client_for(make_user(roles=["farmer"])).post(
         LIST, {"name": "F", "farm_type": "crop", "district": province.pk}, format="json"
     )
     assert response.status_code == 400 and "district" in response.json()
@@ -87,7 +87,7 @@ def test_district_field_rejects_a_province(make_user, client_for) -> None:
 def test_location_chain_must_be_consistent(make_user, client_for, district, other_district):
     sector = AdministrativeArea.objects.create(level="sector", name="Muhoza", parent=district)
     cell = AdministrativeArea.objects.create(level="cell", name="Cell A", parent=sector)
-    client = client_for(make_user())
+    client = client_for(make_user(roles=["farmer"]))
     base = {"name": "F", "farm_type": "crop"}
 
     wrong = client.post(LIST, {**base, "district": other_district.pk, "sector": sector.pk})

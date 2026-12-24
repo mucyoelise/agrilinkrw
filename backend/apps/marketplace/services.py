@@ -1,9 +1,10 @@
 """Marketplace rules: who may sell, private source links, inquiry state changes, notifications."""
 
 import logging
+from datetime import timedelta
 
 from django.db import IntegrityError, transaction
-from django.db.models import F, Q
+from django.db.models import F, OuterRef, Q, Subquery
 from django.utils import timezone
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
@@ -56,7 +57,7 @@ def editable_farm_ids(user) -> list[int]:
 
 
 # --- Notifications ----------------------------------------------------------------------------
-def notify(user, subject: str, line: str, path: str = "/market/inquiries") -> None:
+def notify(user, subject: str, line: str, path: str = "/messages") -> None:
     """Short email without message text or terms; the details stay in the app (DEC-37)."""
     send_to_user(
         user,
@@ -101,6 +102,7 @@ def start_inquiry(listing: Listing, buyer, body: str, quantity) -> Inquiry:
             listing.seller.user,
             "New inquiry",
             f"A buyer sent an inquiry about your listing “{listing.title}”.",
+            f"/messages/{inquiry.pk}",
         )
     )
     return inquiry
@@ -114,13 +116,41 @@ def role_in(inquiry: Inquiry, user) -> str:
     return "buyer" if inquiry.buyer_id == user.pk else "seller"
 
 
+def with_preview(inquiries):
+    """Adds the newest message and the listing photos, for the chat list."""
+    newest = InquiryMessage.objects.filter(inquiry=OuterRef("pk")).order_by("-created_at", "-id")
+    return inquiries.annotate(
+        newest_body=Subquery(newest.values("body")[:1]),
+        newest_at=Subquery(newest.values("created_at")[:1]),
+    ).prefetch_related("listing__photos")
+
+
+# An open chat refreshes every few seconds and each refresh marks it read, so someone who read
+# it this recently is looking at it.
+READING_NOW = timedelta(seconds=30)
+
+
+def _should_email(inquiry: Inquiry, sender, recipient_role: str) -> bool:
+    """One email per unread stretch: none while the recipient reads along, none for follow-ups."""
+    read_at = getattr(inquiry, f"{recipient_role}_read_at")
+    if read_at is None:
+        return False  # never opened: the first message already sent an email
+    if timezone.now() - read_at < READING_NOW:
+        return False
+    already_emailed = inquiry.messages.filter(
+        sender=sender, created_at__gte=read_at + READING_NOW
+    ).exists()
+    return not already_emailed
+
+
 @transaction.atomic
 def add_message(inquiry: Inquiry, user, body: str) -> InquiryMessage:
     inquiry = Inquiry.objects.select_for_update().get(pk=inquiry.pk)
     if inquiry.status == InquiryStatus.CLOSED:
         raise ValidationError({"detail": "This inquiry is closed."})
-    message = InquiryMessage.objects.create(inquiry=inquiry, sender=user, body=body)
     role = role_in(inquiry, user)
+    send_email = _should_email(inquiry, user, "seller" if role == "buyer" else "buyer")
+    message = InquiryMessage.objects.create(inquiry=inquiry, sender=user, body=body)
     inquiry.status = InquiryStatus.ANSWERED if role == "seller" else InquiryStatus.OPEN
     inquiry.last_sender = user
     inquiry.last_message_at = message.created_at
@@ -128,9 +158,15 @@ def add_message(inquiry: Inquiry, user, body: str) -> InquiryMessage:
     inquiry.save(update_fields=["status", "last_sender", "last_message_at", f"{role}_read_at"])
     recipient = inquiry.seller.user if role == "buyer" else inquiry.buyer
     title = inquiry.listing.title
-    transaction.on_commit(
-        lambda: notify(recipient, "New reply", f"There is a new message about “{title}”.")
-    )
+    if send_email:
+        transaction.on_commit(
+            lambda: notify(
+                recipient,
+                "New reply",
+                f"There is a new message about “{title}”.",
+                f"/messages/{inquiry.pk}",
+            )
+        )
     return message
 
 

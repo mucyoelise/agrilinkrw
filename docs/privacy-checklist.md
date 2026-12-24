@@ -24,6 +24,7 @@
 | Inquiries and messages | `marketplace_inquiry*` | Buyer and seller only; **not** in the admin | Private communication | Kept indefinitely |
 | Orders, offers, stock | `commerce_*` | Buyer and seller | Business | Kept (audit) |
 | Transport requests incl. pickup/drop-off details | `transport_*` | Requester and provider | Personal + location | Kept |
+| Cooperative memberships: name, phone, district | `cooperatives_*` | The person; managers of that cooperative while they are a member or asking to join | Personal | Kept after leaving (not shown to managers); removed with the account |
 | Community posts, reports, moderation log | `community_*` | Public posts; reports and log: staff | Public / internal | Kept; hidden, not deleted |
 | Server logs | Docker logs | Operators | IP addresses, user ids | Rotated by size (runbook §5) |
 | Backups | `/var/backups/agrilink` + off-site | Operators | Everything above | 14 days on server |

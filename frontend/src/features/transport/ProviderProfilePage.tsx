@@ -10,6 +10,7 @@ import { LoadingState } from '@/components/ui/spinner'
 import { LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
+import { RoleNeeded } from '@/features/auth/RoleNeeded'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 
@@ -61,7 +62,9 @@ export function ProviderProfilePage() {
           </Link>
         </p>
       )}
-      {missing && !user?.email_verified ? (
+      {missing && !user?.roles.includes('transporter') ? (
+        <RoleNeeded to="transport" />
+      ) : missing && !user?.email_verified ? (
         <Alert variant="info">{t('transport.profile.confirmEmail')}</Alert>
       ) : (
         <ProviderForm key={mine.data?.id ?? 'new'} provider={mine.data} />

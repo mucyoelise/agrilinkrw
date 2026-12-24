@@ -5,7 +5,14 @@ import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { AccountIcon, MarketIcon, OrderIcon, PlotIcon, TransportIcon } from '@/components/ui/icons'
+import {
+  AccountIcon,
+  CooperativeIcon,
+  MarketIcon,
+  OrderIcon,
+  PlotIcon,
+  TransportIcon,
+} from '@/components/ui/icons'
 import { LoadingState } from '@/components/ui/spinner'
 import { LoadError } from '@/components/ui/states'
 import { PLATFORM_ROLES } from '@/features/auth/api'
@@ -61,29 +68,39 @@ function Overview({ data, failed }: { data: MonitoringOverview; failed: boolean 
     {
       key: 'registrations',
       count: users.pending,
-      action: (
-        <Link
-          to="/system/registrations"
-          className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
-        >
-          {t('monitor.attention.registrationsAction')}
-        </Link>
-      ),
+      to: '/system/registrations',
+      action: t('monitor.attention.registrationsAction'),
+    },
+    {
+      key: 'roles',
+      count: users.role_requests ?? 0,
+      to: '/system/registrations?kind=roles',
+      action: t('monitor.attention.rolesAction'),
+    },
+    {
+      key: 'cooperatives',
+      count: data.cooperatives?.pending ?? 0,
+      to: '/system/registrations?kind=cooperatives',
+      action: t('monitor.attention.cooperativesAction'),
     },
     {
       key: 'reports',
       count: community.open_reports,
-      action: (
-        <Link
-          to="/community/moderation"
-          className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
-        >
-          {t('monitor.attention.reportsAction')}
-        </Link>
-      ),
+      to: '/community/moderation',
+      action: t('monitor.attention.reportsAction'),
     },
-    { key: 'shops', count: marketplace.shops.not_reviewed },
-    { key: 'providers', count: transport.providers.not_reviewed },
+    {
+      key: 'shops',
+      count: marketplace.shops.not_reviewed,
+      to: '/system/reviews?kind=shop',
+      action: t('monitor.attention.shopsAction'),
+    },
+    {
+      key: 'providers',
+      count: transport.providers.not_reviewed,
+      to: '/system/reviews?kind=transport',
+      action: t('monitor.attention.providersAction'),
+    },
     { key: 'unconfirmed', count: users.unconfirmed_email },
   ].filter((item) => item.count > 0)
 
@@ -105,6 +122,16 @@ function Overview({ data, failed }: { data: MonitoringOverview; failed: boolean 
           value={number(farms.total)}
           detail={t('monitor.stats.farmsDetail', { recent: number(farms.new_last_7_days) })}
         />
+        {data.cooperatives && (
+          <Stat
+            icon={CooperativeIcon}
+            label={t('monitor.stats.cooperatives')}
+            value={number(data.cooperatives.approved)}
+            detail={t('monitor.stats.cooperativesDetail', {
+              members: number(data.cooperatives.members),
+            })}
+          />
+        )}
         <Stat
           icon={MarketIcon}
           label={t('monitor.stats.listings')}
@@ -141,13 +168,17 @@ function Overview({ data, failed }: { data: MonitoringOverview; failed: boolean 
                   <li key={item.key} className="flex flex-wrap items-center gap-3 py-2.5">
                     <Badge variant="warning">{number(item.count)}</Badge>
                     <span className="flex-1">{t(`monitor.attention.${item.key}`)}</span>
-                    {item.action}
+                    {item.to && (
+                      <Link
+                        to={item.to}
+                        className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
+                      >
+                        {item.action}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
-              <p className="text-muted-foreground mt-2 text-xs">
-                {t('monitor.attention.adminHint')}
-              </p>
             </>
           )}
         </Panel>

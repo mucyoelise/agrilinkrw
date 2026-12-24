@@ -93,6 +93,16 @@ export const CommunityIcon = (p: ComponentProps<'svg'>) => (
   </Svg>
 )
 
+/** Three linked people-dots around a shared centre. */
+export const CooperativeIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <circle cx="12" cy="5.5" r="2.5" />
+    <circle cx="5.5" cy="17" r="2.5" />
+    <circle cx="18.5" cy="17" r="2.5" />
+    <path d="M10.7 7.8 6.8 14.8M13.3 7.8l3.9 7M8 17h8" />
+  </Svg>
+)
+
 export const AccountIcon = (p: ComponentProps<'svg'>) => (
   <Svg {...p}>
     <circle cx="12" cy="8.5" r="3.5" />
@@ -129,5 +139,18 @@ export const CheckIcon = (p: ComponentProps<'svg'>) => (
 export const PlusIcon = (p: ComponentProps<'svg'>) => (
   <Svg {...p}>
     <path d="M12 5v14M5 12h14" />
+  </Svg>
+)
+
+export const BellIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4" />
+  </Svg>
+)
+
+export const HelpIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.9-1.1 1.7M12 16.4h.01" />
   </Svg>
 )

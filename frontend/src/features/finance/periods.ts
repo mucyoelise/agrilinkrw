@@ -22,3 +22,6 @@ export function periodRange(period: Period, today: string): Required<DateRange> 
       return { date_from: addDays(today, -29), date_to: today }
   }
 }
+
+/** Filter for the list of entries. */
+export const KINDS = ['all', 'income', 'expense'] as const

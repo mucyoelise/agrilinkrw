@@ -6,15 +6,17 @@ import { Input, Select } from '@/components/ui/input'
 
 export function SearchForm({
   label,
+  initial = '',
   onSearch,
   children,
 }: {
   label: string
+  initial?: string
   onSearch: (q: string) => void
   children?: ReactNode
 }) {
   const { t } = useTranslation()
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(initial)
   return (
     <form
       role="search"

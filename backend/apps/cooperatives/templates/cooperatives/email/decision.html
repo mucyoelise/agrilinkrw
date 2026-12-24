@@ -1,0 +1,9 @@
+{% extends "emails/base.html" %}
+{% block preheader %}<div style="display:none;max-height:0;overflow:hidden;">{% if approved %}Your cooperative is approved.{% else %}Your cooperative was not approved.{% endif %}</div>{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 16px;font-size:20px;line-height:28px;color:#1f2a24;">{% if approved %}Your cooperative is approved{% else %}Your cooperative was not approved{% endif %}</h1>
+<p style="margin:0 0 16px;">Hello{% if user.first_name %} {{ user.first_name }}{% endif %},</p>
+{% if approved %}<p style="margin:0;">An administrator approved {{ cooperative.name }} on {{ app_name }}. You are its manager and can now accept members.</p>{% else %}<p style="margin:0;">An administrator did not approve {{ cooperative.name }} on {{ app_name }}. You can correct the details and apply again.</p>{% endif %}
+{% if cooperative.decision_note %}<p style="margin:16px 0 0;">Note from the administrator: {{ cooperative.decision_note }}</p>{% endif %}
+{% if approved %}{% include "emails/_button.html" with label="Open the cooperative portal" %}{% else %}{% include "emails/_button.html" with label="Open my cooperatives" %}{% endif %}
+{% endblock %}

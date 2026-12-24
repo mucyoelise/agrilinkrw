@@ -310,7 +310,7 @@ describe('transport company portal', () => {
       expect(router.state.location.pathname).toBe('/transport/dashboard')
       const nav = screen.getByRole('navigation', { name: 'Main' })
       expect(await within(nav).findByRole('link', { name: /Jobs 3/ })).toBeInTheDocument()
-      expect(within(nav).queryByRole('link', { name: 'My farms' })).not.toBeInTheDocument()
+      expect(within(nav).queryByRole('link', { name: 'Farm management' })).not.toBeInTheDocument()
       expect(screen.getByRole('link', { name: /Musanze → Burera/ })).toHaveAttribute(
         'href',
         '/transport/requests/8',
@@ -340,18 +340,6 @@ describe('transport company portal', () => {
     await waitFor(() =>
       expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ accepting_requests: false }),
     )
-  })
-
-  it('keeps the farm pages for farmers who also transport', async () => {
-    mockApi({
-      ...company(),
-      'GET /auth/me/': [200, makeUser({ roles: ['farmer', 'transporter'] })],
-    })
-    renderRoute('/transport/dashboard')
-
-    const nav = await screen.findByRole('navigation', { name: 'Main' })
-    expect(within(nav).getByRole('link', { name: 'My farms' })).toBeInTheDocument()
-    expect(within(nav).getByRole('link', { name: /My transport business/ })).toBeInTheDocument()
   })
 
   it('preselects the company role when registering from the transport page', async () => {

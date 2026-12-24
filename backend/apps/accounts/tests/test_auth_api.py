@@ -207,7 +207,7 @@ def test_profile_update(make_user, client_for) -> None:
             "first_name": " Jean ",
             "phone_number": "0722 111 222",
             "preferred_language": "rw",
-            "roles": ["transporter", "transporter"],
+            "roles": ["transporter"],  # read-only, ignored (DEC-66)
             "email": "attacker@example.com",  # read-only, ignored
         },
         format="json",
@@ -219,7 +219,7 @@ def test_profile_update(make_user, client_for) -> None:
     assert body["phone_number"] == "+250722111222"
     assert body["phone_verified"] is False  # changed number must be re-verified
     assert body["preferred_language"] == "rw"
-    assert body["roles"] == ["transporter"]
+    assert body["roles"] == []
     assert body["email"] == "jean@example.com"
 
 
@@ -231,14 +231,6 @@ def test_profile_phone_can_be_cleared_and_is_validated(make_user, client_for) ->
     response = client.patch(ME, {"phone_number": ""}, format="json")
     assert response.status_code == 200
     assert response.json()["phone_number"] == ""
-
-
-@pytest.mark.django_db
-def test_roles_can_be_removed(make_user, client_for) -> None:
-    client = client_for(make_user())
-    client.patch(ME, {"roles": ["farmer", "buyer"]}, format="json")
-    response = client.patch(ME, {"roles": []}, format="json")
-    assert response.json()["roles"] == []
 
 
 # --- Password change --------------------------------------------------------------------------

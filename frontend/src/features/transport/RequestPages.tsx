@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -9,17 +9,15 @@ import { Input, Select, Textarea } from '@/components/ui/input'
 import { LoadingState } from '@/components/ui/spinner'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
-import { isTransportCompany, useCurrentUser } from '@/features/auth/api'
 import { useFarms } from '@/features/farms/api'
 import { isValidAmount } from '@/features/finance/api'
+import { usePortal } from '@/features/portals/portal'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 import { formatCalendarDate, formatKigaliDateTime, formatRWF } from '@/lib/format'
-import { cn } from '@/lib/utils'
 
 import {
   useRequestChange,
-  useTransportNotifications,
   useTransportRequest,
   useTransportRequests,
   type TransportRequestDetail,
@@ -29,12 +27,10 @@ import { RequestList, StatusBadge, TransportBackLink } from './parts'
 
 export function TransportRequestsPage() {
   const { t } = useTranslation()
-  const { data: user } = useCurrentUser()
-  const isCompany = isTransportCompany(user)
-  const [params, setParams] = useSearchParams()
-  const role = isCompany || params.get('role') === 'provider' ? 'provider' : 'requester'
+  // Jobs live in the transport company portal, my own requests in the user portal.
+  const isCompany = usePortal().portal === 'transport'
+  const role = isCompany ? 'provider' : 'requester'
   const requests = useTransportRequests(role)
-  const counts = useTransportNotifications(true).data
 
   return (
     <div className="space-y-5">
@@ -44,39 +40,6 @@ export function TransportRequestsPage() {
           {t(isCompany ? 'transport.company.nav.jobs' : 'transport.requests.title')}
         </h1>
       </div>
-      {!isCompany && (
-        <div
-          role="tablist"
-          aria-label={t('transport.requests.title')}
-          className="bg-muted flex w-fit rounded-md p-1"
-        >
-          {(['requester', 'provider'] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={role === value}
-              onClick={() =>
-                setParams(value === 'requester' ? {} : { role: value }, { replace: true })
-              }
-              className={cn(
-                'min-h-9 rounded px-3 text-sm font-medium',
-                role === value
-                  ? 'bg-card shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {t(value === 'requester' ? 'transport.requests.mine' : 'transport.requests.jobs')}
-              {(counts?.[value] ?? 0) > 0 && (
-                <span className="bg-primary text-primary-foreground ml-2 rounded-full px-1.5 text-xs">
-                  {counts?.[value]}{' '}
-                  <span className="sr-only">{t('market.orders.needsAction')}</span>
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
       {requests.isPending && <LoadingState label={t('common.loading')} />}
       {requests.isError && <LoadError onRetry={() => void requests.refetch()} />}
       {requests.data?.count === 0 && (

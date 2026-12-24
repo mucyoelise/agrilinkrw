@@ -15,6 +15,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from apps.accounts.roles import require_transport_role
 from apps.farms.scoped import choice_param, int_param
 from apps.marketplace.services import require_confirmed_email
 from apps.marketplace.views import MarketView
@@ -101,11 +102,12 @@ class MyProviderView(MarketView):
     def get(self, request: Request) -> Response:
         return Response(self.get_serializer(self._provider()).data)
 
-    @extend_schema(summary="Create my transport provider profile (confirmed email required)")
+    @extend_schema(summary="Create my transport profile (Transport company role, confirmed email)")
     def post(self, request: Request) -> Response:
         require_confirmed_email(request.user)
         if services.provider_of(request.user) is not None:
             raise ValidationError({"detail": "You already have a transport profile."})
+        require_transport_role(request.user)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         provider = serializer.save(user=request.user)

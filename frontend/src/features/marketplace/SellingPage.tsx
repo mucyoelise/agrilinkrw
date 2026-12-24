@@ -12,6 +12,7 @@ import { LoadingState } from '@/components/ui/spinner'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
+import { RoleNeeded } from '@/features/auth/RoleNeeded'
 import { useAreas } from '@/features/farms/api'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
@@ -42,6 +43,7 @@ export function SellingPage() {
     return <LoadError onRetry={() => void profile.refetch()} />
   }
   const existing = profile.data
+  const maySell = user?.roles.some((role) => role === 'farmer' || role === 'supplier')
 
   return (
     <div className="space-y-6">
@@ -55,17 +57,21 @@ export function SellingPage() {
         <h1 className="mt-1 text-2xl font-bold">{t('market.selling.title')}</h1>
       </div>
       {existing?.suspended && <Alert variant="error">{t('market.selling.suspended')}</Alert>}
-      <div className="grid gap-6 xl:grid-cols-[1fr_1.4fr]">
-        <ProfileCard profile={existing} />
-        {existing ? (
-          <MyListings />
-        ) : (
-          <EmptyState
-            title={t('market.selling.profileFirst.title')}
-            body={t('market.selling.profileFirst.body')}
-          />
-        )}
-      </div>
+      {!existing && !maySell ? (
+        <RoleNeeded to="shop" />
+      ) : (
+        <div className="grid gap-6 xl:grid-cols-[1fr_1.4fr]">
+          <ProfileCard profile={existing} />
+          {existing ? (
+            <MyListings />
+          ) : (
+            <EmptyState
+              title={t('market.selling.profileFirst.title')}
+              body={t('market.selling.profileFirst.body')}
+            />
+          )}
+        </div>
+      )}
     </div>
   )
 }

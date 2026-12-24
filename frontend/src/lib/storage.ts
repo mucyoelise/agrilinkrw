@@ -15,3 +15,20 @@ export function setStored(key: string, value: string | null): void {
     // Not remembered; harmless.
   }
 }
+
+/** Same, for the current tab only. */
+export function getSessionStored(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+export function setSessionStored(key: string, value: string): void {
+  try {
+    window.sessionStorage.setItem(key, value)
+  } catch {
+    // Not remembered; harmless.
+  }
+}

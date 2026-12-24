@@ -175,7 +175,7 @@ export function OrderPage() {
           })}{' '}
           ·{' '}
           <Link
-            to={`/market/inquiries/${data.inquiry}`}
+            to={`/messages/${data.inquiry}`}
             className="text-primary underline underline-offset-4 hover:decoration-2"
           >
             {t('market.orders.conversation')}

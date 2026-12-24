@@ -126,7 +126,11 @@ class User(AbstractUser):
 
 
 class PlatformRole(models.TextChoices):
-    """Self-selected platform capabilities. They drive navigation, never private-data access."""
+    """How someone uses the platform: chosen at registration, later added by request (DEC-66).
+
+    They drive navigation and who may start a farm, shop or transport profile, never access to
+    private data.
+    """
 
     FARMER = "farmer", "Farmer"
     BUYER = "buyer", "Buyer"
@@ -147,3 +151,44 @@ class UserRole(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} — {self.role}"
+
+
+class RoleRequest(models.Model):
+    """Someone asking for one more role (DEC-66). Decided requests are kept as history."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="role_requests")
+    role = models.CharField(max_length=20, choices=PlatformRole.choices)
+    reason = models.CharField(max_length=500, blank=True, default="")
+    status = models.CharField(
+        max_length=10, choices=ApprovalStatus.choices, default=ApprovalStatus.PENDING
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decided_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    decision_note = models.CharField(
+        max_length=500, blank=True, default="", help_text="Shown to the person."
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "role"],
+                condition=Q(status="pending"),
+                name="accounts_one_pending_role_request",
+            ),
+            models.CheckConstraint(
+                condition=Q(role__in=PlatformRole.values) & Q(status__in=ApprovalStatus.values),
+                name="accounts_role_request_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(status="pending", decided_at__isnull=True)
+                | (~Q(status="pending") & Q(decided_at__isnull=False)),
+                name="accounts_role_request_decided_has_date",
+            ),
+        ]
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return f"{self.user} asks for {self.role} ({self.status})"

@@ -14,7 +14,7 @@ from PIL import Image
 from apps.crops.models import CropType, PlantingCycle
 from apps.farms.models import Plot
 from apps.locations.models import AdministrativeArea
-from apps.marketplace.models import Inquiry, Listing, ListingPhoto, SellerProfile
+from apps.marketplace.models import Inquiry, InquiryMessage, Listing, ListingPhoto, SellerProfile
 from apps.marketplace.views import WriteThrottle
 
 pytestmark = pytest.mark.django_db
@@ -93,10 +93,10 @@ def photo_file(fmt="JPEG", size=(2400, 1800), name="IMG_2026_GPS.jpg", with_gps=
 
 # --- Seller profiles --------------------------------------------------------------------------
 def test_confirmed_email_required_for_seller_profile(client_for, make_user, district) -> None:
-    unverified = make_user(verified=False)
+    unverified = make_user(verified=False, roles=["farmer"])
     payload = {"shop_name": "Shop", "seller_type": "producer", "district": district.pk}
     assert client_for(unverified).post(u("market-my-profile"), payload).status_code == 403
-    verified = make_user()
+    verified = make_user(roles=["farmer"])
     response = client_for(verified).post(u("market-my-profile"), payload)
     assert response.status_code == 201
     assert response.json()["review_status"] == "not_reviewed"
@@ -104,7 +104,7 @@ def test_confirmed_email_required_for_seller_profile(client_for, make_user, dist
 
 
 def test_shop_names_unique(client_for, shop, make_user, district) -> None:
-    response = client_for(make_user()).post(
+    response = client_for(make_user(roles=["supplier"])).post(
         u("market-my-profile"),
         {"shop_name": "  JEAN'S FRESH FARM ", "seller_type": "supplier", "district": district.pk},
     )
@@ -521,7 +521,7 @@ def test_inquiry_rules(client_for, make_user, seller_user, shop, buyer, district
 
 def test_inquiry_rate_limit(client_for, seller_user, shop, buyer, district, monkeypatch) -> None:
     monkeypatch.setattr(
-        WriteThrottle, "THROTTLE_RATES", {**WriteThrottle.THROTTLE_RATES, "inquiries": "2/hour"}
+        WriteThrottle, "THROTTLE_RATES", {**WriteThrottle.THROTTLE_RATES, "messages": "1/hour"}
     )
     listing = publish(client_for(seller_user), district)
     buyer_client = client_for(buyer)
@@ -570,3 +570,77 @@ def test_listing_district_must_be_a_district(client_for, seller_user, shop, dist
     payload = {**listing_payload(district), "district": province.pk}
     response = client_for(seller_user).post(u("market-my-listings"), payload, format="json")
     assert response.status_code == 400 and "district" in response.json()
+
+
+# --- Messages inbox (DEC-67) --------------------------------------------------------------------
+def test_chat_list_shows_photo_and_newest_message(
+    client_for, seller_user, shop, buyer, stranger, district
+) -> None:
+    seller_client, buyer_client = client_for(seller_user), client_for(buyer)
+    listing = publish(seller_client, district)
+    other = publish(seller_client, district, title="Carrots")
+    seller_client.post(
+        u("market-my-photos", listing["id"]), {"image": photo_file()}, format="multipart"
+    )
+    chat = buyer_client.post(
+        u("market-start-inquiry", listing["id"]), {"message": "Still available?"}, format="json"
+    ).json()
+    assert chat["listing"]["photo"]["url"]
+    buyer_client.post(u("market-start-inquiry", other["id"]), {"message": "Hi"}, format="json")
+
+    # The product page uses this filter to reopen an existing chat.
+    [row] = buyer_client.get(u("market-inquiries") + f"?listing={listing['id']}").json()["results"]
+    assert row["id"] == chat["id"] and row["listing"]["photo"]["url"]
+    assert row["preview"] == {"kind": "message", "from_me": True, "text": "Still available?"}
+
+    seller_client.post(
+        u("market-inquiry-messages", chat["id"]), {"message": "Yes. " + "x" * 300}, format="json"
+    )
+    rows = buyer_client.get(u("market-inquiries")).json()["results"]
+    assert rows[0]["id"] == chat["id"] and rows[0]["preview"]["from_me"] is False
+    assert rows[0]["preview"]["text"].startswith("Yes.") and len(rows[0]["preview"]["text"]) == 140
+    assert rows[1]["listing"]["photo"] is None
+
+    offer = {"quantity": "10", "unit_price_rwf": "400"}
+    made = buyer_client.post(u("market-make-offer", chat["id"]), offer, format="json")
+    assert made.status_code == 201
+    [row] = seller_client.get(u("market-inquiries") + f"?listing={listing['id']}").json()["results"]
+    assert row["preview"] == {"kind": "offer", "from_me": False, "text": ""}
+
+    outsider = client_for(stranger).get(u("market-inquiries") + f"?listing={listing['id']}")
+    assert outsider.json()["count"] == 0
+    assert buyer_client.get(u("market-inquiries") + "?listing=x").status_code == 400
+
+
+def test_chat_emails_once_per_unread_stretch(
+    client_for, seller_user, shop, buyer, district, django_capture_on_commit_callbacks
+) -> None:
+    listing = publish(client_for(seller_user), district)
+    seller_client, buyer_client = client_for(seller_user), client_for(buyer)
+
+    def send(client, pk) -> int:
+        """Sends a message and returns how many emails it caused."""
+        before = len(mail.outbox)
+        with django_capture_on_commit_callbacks(execute=True):
+            sent = client.post(u("market-inquiry-messages", pk), {"message": "x"}, format="json")
+        assert sent.status_code == 201
+        return len(mail.outbox) - before
+
+    with django_capture_on_commit_callbacks(execute=True):
+        chat = buyer_client.post(
+            u("market-start-inquiry", listing["id"]), {"message": "Hi"}, format="json"
+        ).json()
+    assert len(mail.outbox) == 1 and f"/messages/{chat['id']}" in mail.outbox[0].body
+    assert send(buyer_client, chat["id"]) == 0  # the seller has not opened the first one yet
+
+    seller_client.get(u("market-inquiry", chat["id"]))
+    assert send(buyer_client, chat["id"]) == 0  # the seller has the chat open
+
+    # The seller left an hour ago with everything read: one email, then no more until they return.
+    past = timezone.now() - timedelta(hours=1)
+    InquiryMessage.objects.filter(inquiry=chat["id"]).update(created_at=past)
+    Inquiry.objects.filter(pk=chat["id"]).update(seller_read_at=past)
+    assert send(buyer_client, chat["id"]) == 1
+    assert send(buyer_client, chat["id"]) == 0
+    seller_client.get(u("market-inquiry", chat["id"]))
+    assert send(buyer_client, chat["id"]) == 0

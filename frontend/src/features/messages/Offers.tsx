@@ -22,7 +22,7 @@ import {
   type Offer,
   type OfferStatus,
   type OrderDetail,
-} from './api'
+} from '@/features/marketplace/api'
 
 const OFFER_VARIANT: Record<OfferStatus, 'warning' | 'success' | 'outline' | 'destructive'> = {
   pending: 'warning',
@@ -32,45 +32,16 @@ const OFFER_VARIANT: Record<OfferStatus, 'warning' | 'success' | 'outline' | 'de
   withdrawn: 'outline',
 }
 
-/** Offers inside an inquiry: history, answer the open one, or propose new terms. */
-export function OfferPanel({ inquiry }: { inquiry: InquiryDetail }) {
-  const { t, i18n } = useTranslation()
-  const unit = inquiry.listing.unit
-  const closed = inquiry.status === 'closed'
-  const listingOpen = inquiry.listing.status === 'published'
-  const pending = inquiry.offers.find((o) => o.status === 'pending')
-
-  return (
-    <section
-      aria-labelledby="offers-title"
-      className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
-    >
-      <div>
-        <h2 id="offers-title" className="font-bold">
-          {t('market.offers.title')}
-        </h2>
-        <p className="text-muted-foreground text-sm">{t('market.offers.description')}</p>
-        {listingOpen && (
-          <p className="text-sm">
-            {t('market.offers.available', {
-              amount: unitAmount(inquiry.available_quantity, unit, t, i18n.language),
-            })}
-          </p>
-        )}
-      </div>
-      {inquiry.offers.length > 0 && (
-        <ol className="space-y-2" aria-label={t('market.offers.title')}>
-          {inquiry.offers.map((offer) => (
-            <OfferItem key={offer.id} offer={offer} inquiry={inquiry} />
-          ))}
-        </ol>
-      )}
-      {!closed && listingOpen && <OfferForm inquiry={inquiry} counter={Boolean(pending)} />}
-    </section>
-  )
-}
-
-function OfferItem({ offer, inquiry }: { offer: Offer; inquiry: InquiryDetail }) {
+/** One offer in the conversation; the open one can be answered right there. */
+export function OfferItem({
+  offer,
+  inquiry,
+  onCounter,
+}: {
+  offer: Offer
+  inquiry: InquiryDetail
+  onCounter?: () => void
+}) {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const act = useOfferAction()
@@ -82,9 +53,9 @@ function OfferItem({ offer, inquiry }: { offer: Offer; inquiry: InquiryDetail })
   const total = formatRWF(offer.total_rwf, i18n.language)
 
   return (
-    <li
+    <div
       className={cn(
-        'space-y-1 rounded-md border p-3 text-sm',
+        'bg-card w-full max-w-md space-y-1 rounded-lg border-2 p-3 text-sm',
         offer.status === 'pending' && 'border-warning',
       )}
     >
@@ -141,6 +112,11 @@ function OfferItem({ offer, inquiry }: { offer: Offer; inquiry: InquiryDetail })
               >
                 {t('market.offers.decline')}
               </Button>
+              {onCounter && (
+                <Button size="sm" variant="outline" onClick={onCounter}>
+                  {t('market.offers.counterShort')}
+                </Button>
+              )}
             </>
           )}
           {offer.from_me && (
@@ -155,15 +131,23 @@ function OfferItem({ offer, inquiry }: { offer: Offer; inquiry: InquiryDetail })
           )}
         </div>
       )}
-    </li>
+    </div>
   )
 }
 
-function OfferForm({ inquiry, counter }: { inquiry: InquiryDetail; counter: boolean }) {
+/** Propose a quantity and price. Replaces the text box while it is open. */
+export function OfferForm({
+  inquiry,
+  counter,
+  onDone,
+}: {
+  inquiry: InquiryDetail
+  counter: boolean
+  onDone: () => void
+}) {
   const { t, i18n } = useTranslation()
   const make = useMakeOffer(inquiry.id)
   const unitLabel = t(`listingUnits.${inquiry.listing.unit}`)
-  const [open, setOpen] = useState(false)
   const [quantity, setQuantity] = useState(
     inquiry.quantity_wanted ? String(Number(inquiry.quantity_wanted)) : '',
   )
@@ -175,14 +159,6 @@ function OfferForm({ inquiry, counter }: { inquiry: InquiryDetail; counter: bool
   const available = Number(inquiry.available_quantity)
   const total =
     isPositiveDecimal(quantity) && isValidAmount(price) ? Number(quantity) * Number(price) : null
-
-  if (!open) {
-    return (
-      <Button variant={counter ? 'outline' : 'default'} onClick={() => setOpen(true)}>
-        {t(counter ? 'market.offers.counter' : 'market.offers.make')}
-      </Button>
-    )
-  }
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -197,17 +173,18 @@ function OfferForm({ inquiry, counter }: { inquiry: InquiryDetail; counter: bool
     if (Object.keys(missing).length > 0) return
     make.mutate(
       { quantity: quantity.trim(), unit_price_rwf: price.trim(), note: note.trim() },
-      {
-        onSuccess: () => {
-          setOpen(false)
-          setNote('')
-        },
-      },
+      { onSuccess: onDone },
     )
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-3 border-t pt-3">
+    <form onSubmit={submit} noValidate className="space-y-3">
+      <h3 className="font-bold">{t(counter ? 'market.offers.counter' : 'market.offers.make')}</h3>
+      <p className="text-sm">
+        {t('market.offers.available', {
+          amount: unitAmount(inquiry.available_quantity, inquiry.listing.unit, t, i18n.language),
+        })}
+      </p>
       {errors.form && <Alert variant="error">{errors.form}</Alert>}
       {counter && (
         <p className="text-muted-foreground text-sm">{t('market.offers.replacesNote')}</p>
@@ -248,7 +225,7 @@ function OfferForm({ inquiry, counter }: { inquiry: InquiryDetail; counter: bool
         <SubmitButton pending={make.isPending} pendingLabel={t('common.sending')}>
           {t('market.offers.send')}
         </SubmitButton>
-        <Button variant="outline" onClick={() => setOpen(false)}>
+        <Button variant="outline" onClick={onDone}>
           {t('common.cancel')}
         </Button>
       </div>

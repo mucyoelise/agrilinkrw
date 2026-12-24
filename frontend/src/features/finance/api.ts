@@ -1,6 +1,7 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import {
+  myFinanceKey,
   recordKeys,
   toQuery,
   useRecordMutation,
@@ -144,4 +145,40 @@ export function originPath(farmId: number, txn: Transaction): string {
   if (origin.kind === 'marketplace_order') return `/market/orders/${origin.id}`
   if (origin.kind === 'transport_request') return `/transport/requests/${origin.id}`
   return `/farms/${farmId}/livestock/${origin.kind === 'animal' ? 'animals' : 'batches'}/${origin.id}`
+}
+
+// --- All my farms (DEC-63): only farms I own or manage, enforced by the API --------------------
+export type MyTransaction = Transaction & { farm: { id: number; name: string } }
+
+export function useMyTransactions(
+  filters: DateRange & { farm?: number; kind?: TransactionKind; page?: number },
+) {
+  const query = toQuery({ ...filters })
+  return useQuery({
+    queryKey: [...myFinanceKey, 'transactions', query],
+    queryFn: () => api.get<Paginated<MyTransaction>>(`/finance/transactions/${query}`),
+    placeholderData: (previous) => previous,
+  })
+}
+
+export function useMyFinancialSummary(filters: DateRange & { farm?: number }, enabled = true) {
+  const query = toQuery({ ...filters })
+  return useQuery({
+    queryKey: [...myFinanceKey, 'summary', query],
+    queryFn: () => api.get<FinancialSummary>(`/finance/summary/${query}`),
+    placeholderData: (previous) => previous,
+    enabled,
+  })
+}
+
+/** Void an entry of any of my farms from the all-farms list. */
+export function useVoidMyTransaction() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (txn: MyTransaction) => api.delete(`/farms/${txn.farm.id}/transactions/${txn.id}/`),
+    onSuccess: (_, txn) => {
+      void queryClient.invalidateQueries({ queryKey: recordKeys.farm(txn.farm.id) })
+      void queryClient.invalidateQueries({ queryKey: myFinanceKey })
+    },
+  })
 }

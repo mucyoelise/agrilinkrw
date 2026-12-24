@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -13,10 +13,10 @@ const anonymousMe: Routes = { 'GET /auth/me/': [403, { detail: 'Not authenticate
 describe('safeNext', () => {
   it.each([
     ['/farms/3', '/farms/3'],
-    [null, '/farms'],
-    ['https://evil.example', '/farms'],
-    ['//evil.example', '/farms'],
-    ['/\\evil.example', '/farms'],
+    [null, '/'],
+    ['https://evil.example', '/'],
+    ['//evil.example', '/'],
+    ['/\\evil.example', '/'],
   ])('%s -> %s', (input, expected) => {
     expect(safeNext(input)).toBe(expected)
   })
@@ -225,13 +225,13 @@ describe('email verification and password reset', () => {
 })
 
 describe('signed-in session', () => {
-  it('reopens the last farm after sign-in and signs out', async () => {
+  it('opens the overview after sign-in, with the last farm first, and signs out', async () => {
     const user = userEvent.setup()
     window.localStorage.setItem('agrilink.lastFarmId', '10')
     let signedIn = true
     const { calls } = mockApi({
       'GET /auth/me/': () => (signedIn ? [200, makeUser()] : [403, {}]),
-      'GET /farms/?page_size=100': [200, paginated([makeFarm(), makeFarm({ id: 11, name: 'B' })])],
+      'GET /farms/?page_size=100': [200, paginated([makeFarm({ id: 11, name: 'B' }), makeFarm()])],
       'GET /farms/10/': [200, makeFarm()],
       'GET /farms/10/members/?page_size=100': [200, paginated([])],
       'POST /auth/logout/': () => {
@@ -241,8 +241,9 @@ describe('signed-in session', () => {
     })
     const { router } = renderRoute('/')
 
-    expect(await screen.findByRole('heading', { name: 'Ubumwe Farm' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/farms/10')
+    const farms = await screen.findByRole('region', { name: 'My farms' })
+    expect(within(farms).getAllByRole('link')[0]).toHaveAccessibleName(/Ubumwe Farm/)
+    expect(router.state.location.pathname).toBe('/overview')
 
     await user.click(screen.getByRole('button', { name: 'Sign out' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))

@@ -8,7 +8,6 @@ import { LoadingState } from '@/components/ui/spinner'
 import { EmptyState, LoadError, Pager, SectionHeader } from '@/components/ui/states'
 import { useFarmContext } from '@/features/farms/farmContext'
 import { formatCalendarDate } from '@/lib/format'
-import { cn } from '@/lib/utils'
 
 import { UpcomingCare } from './UpcomingCare'
 
@@ -21,25 +20,18 @@ import {
   type AnimalStatus,
 } from './api'
 
-const TABS = ['animals', 'batches'] as const
-type Tab = (typeof TABS)[number]
-
 export function LivestockPage() {
   const { t } = useTranslation()
   const { farm, canEdit } = useFarmContext()
-  const [params, setParams] = useSearchParams()
-  const tab: Tab = params.get('tab') === 'batches' ? 'batches' : 'animals'
+  const [params] = useSearchParams()
+  const tab = params.get('tab') === 'batches' ? 'batches' : 'animals'
   const summary = useLivestockSummary(farm.id)
   const base = `/farms/${farm.id}/livestock`
-
-  function setTab(next: Tab) {
-    setParams(next === 'animals' ? {} : { tab: next }, { replace: true })
-  }
 
   return (
     <div className="space-y-5">
       <SectionHeader
-        title={t('livestock.title')}
+        title={t(`livestock.tabs.${tab}`)}
         description={t('livestock.description')}
         actions={
           canEdit && (
@@ -86,28 +78,6 @@ export function LivestockPage() {
       )}
 
       <UpcomingCare />
-
-      <div
-        role="tablist"
-        aria-label={t('livestock.title')}
-        className="bg-muted flex w-fit rounded-md p-1"
-      >
-        {TABS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={tab === value}
-            onClick={() => setTab(value)}
-            className={cn(
-              'min-h-9 rounded px-3 text-sm font-medium',
-              tab === value ? 'bg-card shadow-sm' : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {t(`livestock.tabs.${value}`)}
-          </button>
-        ))}
-      </div>
 
       {tab === 'animals' ? <AnimalsTab /> : <BatchesTab />}
     </div>
