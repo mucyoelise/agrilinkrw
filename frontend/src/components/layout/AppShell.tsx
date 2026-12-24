@@ -23,7 +23,7 @@ import {
   PlotIcon,
   TransportIcon,
 } from '@/components/ui/icons'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { useCurrentUser, useLogout } from '@/features/auth/api'
 import { EmailVerificationBanner } from '@/features/auth/EmailVerificationBanner'
 import { useFarms } from '@/features/farms/api'
@@ -34,15 +34,19 @@ import { useWaitingItems } from '@/features/portals/notifications'
 import { usePortal } from '@/features/portals/portal'
 import { PortalSwitcher } from '@/features/portals/PortalSwitcher'
 import { useCommunityMe } from '@/features/community/api'
+import { useNotifications as useMarketNotifications } from '@/features/marketplace/api'
 import { useMonitoring } from '@/features/monitoring/api'
 import { useTransportNotifications } from '@/features/transport/api'
 import { setLastFarmId } from '@/features/farms/lastFarm'
 import { rememberLanguage } from '@/i18n'
+import { isReturningUser, rememberReturningUser } from '@/lib/returningUser'
 import { cn } from '@/lib/utils'
 
 import { BrandMark } from './BrandMark'
 import { LanguageSwitcher } from './LanguageSwitcher'
+import { PageProgress } from './PageProgress'
 import { RouteFocus } from './RouteFocus'
+import { Splash } from './Splash'
 
 type ShellLinkProps = {
   to: string
@@ -72,7 +76,7 @@ function ShellLink({
       to={to}
       aria-current={current ? 'page' : undefined}
       className={cn(
-        'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex min-h-10 shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap',
+        'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground relative flex min-h-10 shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap',
         current && 'bg-sidebar-accent text-sidebar-accent-foreground',
       )}
     >
@@ -93,7 +97,7 @@ function ShellLink({
 /** Application shell: brand, role-aware navigation (only for features that exist), farm switcher. */
 export function AppShell() {
   const { t, i18n } = useTranslation()
-  const { data: user } = useCurrentUser()
+  const { data: user, isPending: checkingUser } = useCurrentUser()
   const logout = useLogout()
   const isAdmin = Boolean(user?.is_system_admin)
   const { portal, portals } = usePortal()
@@ -102,7 +106,15 @@ export function AppShell() {
   const isUser = Boolean(user) && !isAdmin && !isCompany && !isCoop
   const managed = managedBy(useMyCooperatives(isCoop).data)
   const waiting = useWaitingItems(isUser, portals)
-  const jobsWaiting = useTransportNotifications(isCompany).data?.provider ?? 0
+  const companyCounts = useTransportNotifications(isCompany).data
+  const jobsWaiting = companyCounts?.provider ?? 0
+  // Companies without the user portal also find their own product and transport chats here.
+  const ownChats = useMarketNotifications(isCompany && !portals.includes('user')).data
+  const companyMessages =
+    (companyCounts?.messages?.provider ?? 0) +
+    (portals.includes('user')
+      ? 0
+      : (companyCounts?.messages?.requester ?? 0) + (ownChats?.total ?? 0))
   const farms = useFarms(undefined, isUser).data?.results ?? []
   const { pathname, search } = useLocation()
   // Keep the chosen cooperative while moving through the portal; its requests feed the counter.
@@ -137,6 +149,11 @@ export function AppShell() {
     }
   }, [preferred, i18n])
 
+  const signedIn = Boolean(user)
+  useEffect(() => {
+    if (!checkingUser) rememberReturningUser(signedIn)
+  }, [checkingUser, signedIn])
+
   function onLogout() {
     logout.mutate(undefined, {
       onSettled: () => {
@@ -145,6 +162,9 @@ export function AppShell() {
       },
     })
   }
+
+  // Returning users go straight to their own menu instead of seeing the visitors' one first.
+  if (checkingUser && isReturningUser()) return <Splash />
 
   const brand = (
     <Link to="/" className="flex items-center gap-3 rounded-md">
@@ -236,6 +256,15 @@ export function AppShell() {
                     countLabel={t('market.orders.needsAction')}
                   >
                     {t('transport.company.nav.jobs')}
+                  </ShellLink>
+                  <ShellLink
+                    to="/messages?role=provider"
+                    icon={InquiryIcon}
+                    active={/^\/messages(\/|$)/.test(pathname)}
+                    count={companyMessages}
+                    countLabel={t('messages.unread')}
+                  >
+                    {t('messages.title')}
                   </ShellLink>
                   <ShellLink to="/transport/provider" end icon={OrderIcon}>
                     {t('transport.company.nav.profile')}
@@ -427,6 +456,7 @@ export function AppShell() {
         </header>
         <EmailVerificationBanner />
 
+        <PageProgress />
         <RouteFocus />
         <main
           id="main"
@@ -436,7 +466,7 @@ export function AppShell() {
             user ? 'max-w-[1500px]' : 'max-w-6xl',
           )}
         >
-          <Suspense fallback={<LoadingState label={t('common.loading')} />}>
+          <Suspense fallback={<LoadingState shape="page" label={t('common.loading')} />}>
             <Outlet />
           </Suspense>
         </main>

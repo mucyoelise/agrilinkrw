@@ -265,7 +265,11 @@ describe('portal switcher', () => {
 
     await user.selectOptions(select, 'transport')
     await waitFor(() => expect(first.router.state.location.pathname).toBe('/transport/dashboard'))
-    expect(within(await mainNav()).queryByRole('link', { name: 'Livestock' })).toBeNull()
+    // The address changes first; the old menu stays until the new page has been downloaded.
+    await waitFor(() =>
+      expect(within(nav).queryByRole('link', { name: 'Livestock' })).not.toBeInTheDocument(),
+    )
+    expect(within(await mainNav()).getByRole('link', { name: /^Jobs/ })).toBeInTheDocument()
     expect(screen.queryByLabelText('Switch farm')).not.toBeInTheDocument()
     first.unmount()
 

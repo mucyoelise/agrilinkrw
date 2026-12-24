@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, Pager, SectionHeader } from '@/components/ui/states'
 import { useFarmContext } from '@/features/farms/farmContext'
 import { toFormErrors } from '@/lib/errors'
@@ -78,7 +78,7 @@ function FinanceOverview() {
 
       <PeriodSelect value={period} onChange={(value) => update({ period: value })} />
 
-      {summary.isPending && <LoadingState label={t('common.loading')} />}
+      {summary.isPending && <LoadingState shape="stats" label={t('common.loading')} />}
       {summary.isError && <LoadError onRetry={() => void summary.refetch()} />}
       {summary.data && <SummaryCards summary={summary.data} />}
 

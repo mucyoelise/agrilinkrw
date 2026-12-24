@@ -15,7 +15,7 @@ import {
   PlotIcon,
   SettingsIcon,
 } from '@/components/ui/icons'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { isApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
@@ -40,7 +40,7 @@ export function FarmLayout() {
     if (loadedId) setLastFarmId(loadedId)
   }, [loadedId])
 
-  if (farm.isPending) return <LoadingState label={t('common.loading')} />
+  if (farm.isPending) return <LoadingState shape="page" label={t('common.loading')} />
   if (farm.isError) return <FarmLoadError notFound={isApiError(farm.error, 404)} />
 
   const data = farm.data
@@ -151,7 +151,7 @@ export function FarmLayout() {
         </nav>
 
         <div className="min-w-0">
-          <Suspense fallback={<LoadingState label={t('common.loading')} />}>
+          <Suspense fallback={<LoadingState shape="page" label={t('common.loading')} />}>
             <Outlet context={context} />
           </Suspense>
         </div>

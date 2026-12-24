@@ -12,7 +12,7 @@ import {
   OrderIcon,
   TransportIcon,
 } from '@/components/ui/icons'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { StatCard } from '@/features/dashboard/StatCard'
 import { isApiError } from '@/lib/api'
@@ -28,7 +28,7 @@ export function TransportDashboardPage() {
   const { t } = useTranslation()
   const dashboard = useTransportDashboard()
 
-  if (dashboard.isPending) return <LoadingState label={t('common.loading')} />
+  if (dashboard.isPending) return <LoadingState shape="stats" label={t('common.loading')} />
   if (dashboard.isError && !isApiError(dashboard.error, 404)) {
     return <LoadError onRetry={() => void dashboard.refetch()} />
   }

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError, Pager } from '@/components/ui/states'
 import { isApiError } from '@/lib/api'
 import { formatKigaliDateTime } from '@/lib/format'
@@ -24,7 +24,7 @@ export function CooperativePage() {
       >
         ← {t('coop.mine.title')}
       </Link>
-      {cooperative.isPending && <LoadingState label={t('common.loading')} />}
+      {cooperative.isPending && <LoadingState shape="detail" label={t('common.loading')} />}
       {cooperative.isError &&
         (isApiError(cooperative.error, 404) ? (
           <Alert variant="error">{t('coop.notFound')}</Alert>

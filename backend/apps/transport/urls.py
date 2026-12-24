@@ -14,6 +14,18 @@ urlpatterns = [
         views.CreateRequestView.as_view(),
         name="transport-create-request",
     ),
+    path(
+        "providers/<int:provider_id>/messages/",
+        views.StartChatView.as_view(),
+        name="transport-start-chat",
+    ),
+    path("chats/", views.ChatListView.as_view(), name="transport-chats"),
+    path("chats/<int:chat_id>/", views.ChatDetailView.as_view(), name="transport-chat"),
+    path(
+        "chats/<int:chat_id>/messages/",
+        views.ChatMessageView.as_view(),
+        name="transport-chat-messages",
+    ),
     path("me/provider/", views.MyProviderView.as_view(), name="transport-my-provider"),
     path("me/dashboard/", views.MyDashboardView.as_view(), name="transport-my-dashboard"),
     path("requests/", views.RequestListView.as_view(), name="transport-requests"),

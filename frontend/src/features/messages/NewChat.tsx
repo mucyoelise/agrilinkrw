@@ -3,10 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { useCurrentUser } from '@/features/auth/api'
 import {
@@ -19,7 +18,7 @@ import {
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 
-import { ChatFrame, Composer, ProductQuote } from './ChatParts'
+import { ChatFrame, Composer, ProductQuote, Starters } from './ChatParts'
 
 /** Opened by "Contact seller": reopens the running chat about this product, or prepares one. */
 export function NewChat({ listingId }: { listingId: number }) {
@@ -29,7 +28,8 @@ export function NewChat({ listingId }: { listingId: number }) {
   const listing = useListing(listingId)
   const myProfile = useMyProfile(Boolean(user))
 
-  if (chats.isPending || listing.isPending) return <LoadingState label={t('common.loading')} />
+  if (chats.isPending || listing.isPending)
+    return <LoadingState shape="chat" label={t('common.loading')} />
   if (chats.isError) return <LoadError onRetry={() => void chats.refetch()} />
   const running = chats.data.results.find((c) => c.status !== 'closed')
   if (running) return <Navigate to={`/messages/${running.id}`} replace />
@@ -75,21 +75,11 @@ function Draft({ listing }: { listing: PublicListing }) {
         <h2 className="min-w-0 flex-1 truncate text-lg font-bold">{listing.seller.shop_name}</h2>
       }
     >
-      <div className="bg-background flex-1 space-y-4 overflow-y-auto p-4">
-        <p className="text-muted-foreground text-center text-sm">{t('messages.newHint')}</p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {STARTERS.map((key) => (
-            <Button
-              key={key}
-              size="sm"
-              variant="outline"
-              onClick={() => setMessage(t(`messages.starters.${key}`))}
-            >
-              {t(`messages.starters.${key}`)}
-            </Button>
-          ))}
-        </div>
-      </div>
+      <Starters
+        hint={t('messages.newHint')}
+        options={STARTERS.map((key) => t(`messages.starters.${key}`))}
+        onPick={setMessage}
+      />
       <div className="space-y-3 border-t p-3">
         <ProductQuote product={{ ...listing, photo: listing.photos[0] ?? null, isPublic: true }} />
         {problem && <Alert variant="error">{problem}</Alert>}

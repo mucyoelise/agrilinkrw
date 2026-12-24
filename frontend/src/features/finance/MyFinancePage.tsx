@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { Alert } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Select } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, Pager } from '@/components/ui/states'
 import { useFarms } from '@/features/farms/api'
 import { toFormErrors } from '@/lib/errors'
@@ -35,7 +35,7 @@ export function MyFinancePage() {
         <h1 className="text-2xl font-bold">{t('finance.all.title')}</h1>
         <p className="text-muted-foreground mt-1 text-sm">{t('finance.all.description')}</p>
       </div>
-      {farms.isPending && <LoadingState label={t('common.loading')} />}
+      {farms.isPending && <LoadingState shape="stats" label={t('common.loading')} />}
       {farms.isError && <LoadError onRetry={() => void farms.refetch()} />}
       {farms.data && mine.length === 0 && (
         <EmptyState title={t('finance.all.emptyTitle')} body={t('finance.all.emptyBody')} />
@@ -124,7 +124,7 @@ function Overview({ farms, farmId }: { farms: { id: number; name: string }[]; fa
         <p className="text-muted-foreground text-sm">{t('finance.all.chooseFarm')}</p>
       )}
 
-      {summary.isPending && <LoadingState label={t('common.loading')} />}
+      {summary.isPending && <LoadingState shape="lines" label={t('common.loading')} />}
       {summary.isError && <LoadError onRetry={() => void summary.refetch()} />}
       {summary.data && <SummaryCards summary={summary.data} />}
 

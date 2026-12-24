@@ -5,7 +5,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
 import { Input, Select } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError, SectionHeader } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarmContext } from '@/features/farms/farmContext'
@@ -35,7 +35,7 @@ export function TransactionFormPage() {
   const txn = useTransaction(farm.id, canSeeFinance ? txnId : 0)
 
   if (!canSeeFinance) return <Alert variant="error">{t('finance.forbidden')}</Alert>
-  if (editing && txn.isPending) return <LoadingState label={t('common.loading')} />
+  if (editing && txn.isPending) return <LoadingState shape="form" label={t('common.loading')} />
   if (editing && txn.isError) {
     return isApiError(txn.error, 404) ? (
       <Alert variant="error">{t('records.notFound')}</Alert>

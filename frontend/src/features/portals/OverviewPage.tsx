@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 
 import { buttonVariants } from '@/components/ui/button-variants'
 import { CropIcon, FinanceIcon, InquiryIcon, LivestockIcon } from '@/components/ui/icons'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { useCurrentUser } from '@/features/auth/api'
 import { StatCard } from '@/features/dashboard/StatCard'

@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
 import { Input, Select } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { toFormErrors } from '@/lib/errors'
@@ -97,7 +97,7 @@ export function StockPanel({ listing }: { listing: MyListing }) {
           {t('market.stock.record')}
         </SubmitButton>
       </form>
-      {history.isPending && <LoadingState label={t('common.loading')} />}
+      {history.isPending && <LoadingState shape="lines" label={t('common.loading')} />}
       {history.isError && <LoadError onRetry={() => void history.refetch()} />}
       {history.data?.count === 0 && (
         <p className="text-muted-foreground text-sm">{t('market.stock.empty')}</p>

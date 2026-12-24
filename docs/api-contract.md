@@ -145,7 +145,11 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | POST | `/transport/requests/{id}/quote/` (`{price_rwf, note?}`), `/decline/` (`{reason}`), `/pickup/`, `/deliver/` | Provider | 403 for the requester, 409 for invalid transitions |
 | POST | `/transport/requests/{id}/accept/`, `/cancel/` (`{reason}`) | Requester (provider may cancel once scheduled) | Same rules |
 | POST / DELETE | `/transport/requests/{id}/finance/` | Parties; farm owner/manager | As for orders: `{farm}`; same farm again 200, another farm 409, non-member 404, worker 403; DELETE voids |
-| GET | `/transport/notifications/` | Session | `{provider, requester, total}`: requests waiting for the user |
+| GET | `/transport/notifications/` | Session | `{provider, requester, total}`: requests waiting for the user, plus `messages{requester, provider}`: unread transport chats |
+| GET | `/transport/chats/?role=requester\|provider&provider=` | Session | My chats (DEC-68): `{id, role, counterpart, provider{id, business_name, accepting_requests, suspended}, unread, last_message_at, preview{kind: message\|request, from_me, text}, …}` |
+| GET | `/transport/chats/{id}/` | Customer and company | Adds `messages[]` and `requests[]` (the newest 50 between the two, as in the request detail); marks it read. Others: 404 |
+| POST | `/transport/providers/{id}/messages/` | Session + confirmed email | `{message}`: starts the chat or continues it. 400 for the own company, 404 if suspended |
+| POST | `/transport/chats/{id}/messages/` | Customer and company | `{message}` ≤ 2,000 characters. 403 while the company is suspended |
 | GET | `/transport/me/dashboard/` | Signed in | My transport business: profile, job counts, last 30 days, next jobs. 404 without a profile (DEC-62) |
 | GET | `/transport/requests/?order={id}` | Signed in | Only the requests I sent for that marketplace order |
 

@@ -1,16 +1,15 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { Select } from '@/components/ui/input'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarms } from '@/features/farms/api'
-import { isValidAmount } from '@/features/finance/api'
 import { usePortal } from '@/features/portals/portal'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
@@ -23,6 +22,7 @@ import {
   type TransportRequestDetail,
 } from './api'
 import { NoTrackingNote } from './DirectoryPages'
+import { RequestActions } from './RequestActions'
 import { RequestList, StatusBadge, TransportBackLink } from './parts'
 
 export function TransportRequestsPage() {
@@ -58,11 +58,8 @@ export function TransportRequestPage() {
   const { t, i18n } = useTranslation()
   const id = Number(useParams().requestId)
   const req = useTransportRequest(id)
-  const change = useRequestChange(id)
-  const [form, setForm] = useState<'quote' | 'decline' | 'cancel' | null>(null)
-  const errors = toFormErrors(change.error, t)
 
-  if (req.isPending) return <LoadingState label={t('common.loading')} />
+  if (req.isPending) return <LoadingState shape="detail" label={t('common.loading')} />
   if (req.isError) {
     return isApiError(req.error, 404) ? (
       <Alert variant="error">{t('transport.requests.notFound')}</Alert>
@@ -71,12 +68,7 @@ export function TransportRequestPage() {
     )
   }
   const data = req.data
-  const can = (a: string) => data.actions.includes(a as never)
   const provider = data.role === 'provider'
-
-  function confirmThen(message: string, run: () => void) {
-    if (window.confirm(message)) run()
-  }
 
   return (
     <div className="max-w-3xl space-y-5">
@@ -101,6 +93,21 @@ export function TransportRequestPage() {
           {provider
             ? t('transport.requests.from', { name: data.counterpart })
             : t('transport.requests.with', { name: data.counterpart })}
+          {(data.chat !== null || !provider) && (
+            <>
+              {' · '}
+              <Link
+                to={
+                  data.chat === null
+                    ? `/messages/transport/new/${data.provider.id}`
+                    : `/messages/transport/${data.chat}${provider ? '?role=provider' : ''}`
+                }
+                className="text-primary underline underline-offset-4 hover:decoration-2"
+              >
+                {t('messages.transport.open')}
+              </Link>
+            </>
+          )}
           {data.order && (
             <>
               {' · '}
@@ -145,70 +152,7 @@ export function TransportRequestPage() {
       </div>
 
       <NextStep request={data} />
-      {errors.form && <Alert variant="error">{errors.form}</Alert>}
-
-      {!form && (
-        <div className="flex flex-wrap gap-2">
-          {can('quote') && (
-            <Button onClick={() => setForm('quote')}>
-              {t(data.quote_rwf ? 'transport.actions.requote' : 'transport.actions.quote')}
-            </Button>
-          )}
-          {can('accept') && (
-            <Button
-              disabled={change.isPending}
-              onClick={() =>
-                confirmThen(
-                  t('transport.actions.acceptConfirm', {
-                    price: formatRWF(data.quote_rwf ?? '0', i18n.language),
-                  }),
-                  () => change.mutate({ action: 'accept' }),
-                )
-              }
-            >
-              {t('transport.actions.accept')}
-            </Button>
-          )}
-          {can('pickup') && (
-            <Button
-              disabled={change.isPending}
-              onClick={() =>
-                confirmThen(t('transport.actions.pickupConfirm'), () =>
-                  change.mutate({ action: 'pickup' }),
-                )
-              }
-            >
-              {t('transport.actions.pickup')}
-            </Button>
-          )}
-          {can('deliver') && (
-            <Button
-              disabled={change.isPending}
-              onClick={() =>
-                confirmThen(t('transport.actions.deliverConfirm'), () =>
-                  change.mutate({ action: 'deliver' }),
-                )
-              }
-            >
-              {t('transport.actions.deliver')}
-            </Button>
-          )}
-          {can('decline') && (
-            <Button variant="outline" onClick={() => setForm('decline')}>
-              {t('transport.actions.decline')}
-            </Button>
-          )}
-          {can('cancel') && (
-            <Button variant="outline" onClick={() => setForm('cancel')}>
-              {t('transport.actions.cancel')}
-            </Button>
-          )}
-        </div>
-      )}
-      {form === 'quote' && <QuoteForm request={data} onDone={() => setForm(null)} />}
-      {(form === 'decline' || form === 'cancel') && (
-        <ReasonForm requestId={data.id} action={form} onDone={() => setForm(null)} />
-      )}
+      <RequestActions request={data} />
 
       <FinanceBox request={data} />
 
@@ -266,109 +210,6 @@ function NextStep({ request }: { request: TransportRequestDetail }) {
   return <Alert variant={request.needs_action ? 'warning' : 'info'}>{t(key)}</Alert>
 }
 
-function QuoteForm({ request, onDone }: { request: TransportRequestDetail; onDone: () => void }) {
-  const { t } = useTranslation()
-  const change = useRequestChange(request.id)
-  const [price, setPrice] = useState(request.quote_rwf ? String(Number(request.quote_rwf)) : '')
-  const [note, setNote] = useState(request.quote_note)
-  const [local, setLocal] = useState<string | undefined>()
-  const errors = toFormErrors(change.error, t)
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    if (!isValidAmount(price)) {
-      setLocal(t('finance.form.amountInvalid'))
-      return
-    }
-    change.mutate(
-      { action: 'quote', price_rwf: price.trim(), note: note.trim() },
-      { onSuccess: onDone },
-    )
-  }
-
-  return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
-    >
-      {errors.form && <Alert variant="error">{errors.form}</Alert>}
-      <Field label={t('transport.actions.price')} error={local ?? errors.fields.price_rwf}>
-        <Input
-          inputMode="decimal"
-          value={price}
-          onChange={(e) => setPrice(e.target.value.replace(',', '.'))}
-        />
-      </Field>
-      <Field
-        label={t('transport.actions.quoteNote')}
-        hint={t('transport.actions.quoteNoteHint')}
-        optional={t('common.optional')}
-      >
-        <Textarea maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
-      </Field>
-      <div className="flex flex-wrap gap-2">
-        <SubmitButton pending={change.isPending} pendingLabel={t('common.sending')}>
-          {t('transport.actions.sendQuote')}
-        </SubmitButton>
-        <Button variant="outline" onClick={onDone}>
-          {t('common.cancel')}
-        </Button>
-      </div>
-    </form>
-  )
-}
-
-function ReasonForm({
-  requestId,
-  action,
-  onDone,
-}: {
-  requestId: number
-  action: 'decline' | 'cancel'
-  onDone: () => void
-}) {
-  const { t } = useTranslation()
-  const change = useRequestChange(requestId)
-  const [reason, setReason] = useState('')
-  const [local, setLocal] = useState<string | undefined>()
-  const errors = toFormErrors(change.error, t)
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    if (reason.trim().length < 3) {
-      setLocal(t('errors.required'))
-      return
-    }
-    change.mutate({ action, reason: reason.trim() }, { onSuccess: onDone })
-  }
-
-  return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
-    >
-      {errors.form && <Alert variant="error">{errors.form}</Alert>}
-      <Field
-        label={t('transport.actions.reason')}
-        hint={t('transport.actions.reasonHint')}
-        error={local ?? errors.fields.reason}
-      >
-        <Textarea maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
-      </Field>
-      <div className="flex flex-wrap gap-2">
-        <SubmitButton pending={change.isPending} pendingLabel={t('common.saving')}>
-          {t(action === 'decline' ? 'transport.actions.decline' : 'transport.actions.cancelSubmit')}
-        </SubmitButton>
-        <Button variant="outline" onClick={onDone}>
-          {t('transport.actions.keep')}
-        </Button>
-      </div>
-    </form>
-  )
-}
-
 function FinanceBox({ request }: { request: TransportRequestDetail }) {
   const { t, i18n } = useTranslation()
   const farms = useFarms()
@@ -419,7 +260,7 @@ function FinanceBox({ request }: { request: TransportRequestDetail }) {
           </div>
         </div>
       ) : farms.isPending ? (
-        <LoadingState label={t('common.loading')} />
+        <LoadingState shape="lines" label={t('common.loading')} />
       ) : editable.length === 0 ? (
         <p className="text-muted-foreground text-sm">{t('market.orders.finance.noFarms')}</p>
       ) : (

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Field } from '@/components/ui/field'
 import { Input, Select, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
@@ -227,7 +227,7 @@ export function ArticlePage() {
   const { t } = useTranslation()
   const id = Number(useParams().articleId)
   const article = useArticle(id)
-  if (article.isPending) return <LoadingState label={t('common.loading')} />
+  if (article.isPending) return <LoadingState shape="detail" label={t('common.loading')} />
   if (article.isError) {
     return isApiError(article.error, 404) ? (
       <Alert variant="error">{t('community.notFound')}</Alert>
@@ -288,7 +288,7 @@ export function QuestionPage() {
   const { t } = useTranslation()
   const id = Number(useParams().questionId)
   const question = useQuestion(id)
-  if (question.isPending) return <LoadingState label={t('common.loading')} />
+  if (question.isPending) return <LoadingState shape="detail" label={t('common.loading')} />
   if (question.isError) {
     return isApiError(question.error, 404) ? (
       <Alert variant="error">{t('community.notFound')}</Alert>

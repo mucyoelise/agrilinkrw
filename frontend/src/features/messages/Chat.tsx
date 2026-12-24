@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import {
   unitAmount,
@@ -16,10 +16,8 @@ import {
 } from '@/features/marketplace/api'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
-import { formatKigaliDateTime } from '@/lib/format'
-import { cn } from '@/lib/utils'
 
-import { ChatFrame, Composer, ProductQuote } from './ChatParts'
+import { ChatEntry, ChatFrame, ChatLog, Composer, MessageBubble, ProductQuote } from './ChatParts'
 import { OfferForm, OfferItem } from './Offers'
 
 const STATUS_VARIANT: Record<InquiryStatus, 'warning' | 'success' | 'outline'> = {
@@ -40,7 +38,7 @@ export function Chat({ id, listSearch }: { id: number; listSearch: string }) {
       <LoadError onRetry={() => void chat.refetch()} />
     )
   }
-  return <LoadingState label={t('common.loading')} />
+  return <LoadingState shape="chat" label={t('common.loading')} />
 }
 
 /** Messages and offers as one conversation, oldest first. */
@@ -65,14 +63,7 @@ function ChatView({ chat, back }: { chat: InquiryDetail; back: string }) {
   const items = timeline(chat)
   const firstMessageId = chat.messages[0]?.id
 
-  // Follow new messages, unless the reader scrolled up to earlier ones.
-  const scroller = useRef<HTMLDivElement>(null)
-  const atEnd = useRef(true)
-  const newest = items.at(-1)?.key
-  useEffect(() => {
-    const box = scroller.current
-    if (box && atEnd.current) box.scrollTop = box.scrollHeight
-  }, [newest, offering])
+  const newest = items.at(-1)
 
   const product = (
     <ProductQuote
@@ -117,61 +108,32 @@ function ChatView({ chat, back }: { chat: InquiryDetail; back: string }) {
         </>
       }
     >
-      <div
-        ref={scroller}
-        role="log"
-        aria-label={t('messages.conversation')}
-        tabIndex={0}
-        onScroll={(e) => {
-          const box = e.currentTarget
-          atEnd.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80
-        }}
-        className="bg-background flex-1 overflow-y-auto p-4"
+      <ChatLog
+        follow={`${newest?.key}-${offering}`}
+        newestFromMe={
+          newest !== undefined && ('offer' in newest ? newest.offer : newest.message).from_me
+        }
       >
-        <ol className="space-y-3">
-          {items.map((item) => {
-            if ('offer' in item) {
-              return (
-                <li
-                  key={item.key}
-                  className={cn('flex', item.offer.from_me ? 'justify-end' : 'justify-start')}
-                >
-                  <OfferItem
-                    offer={item.offer}
-                    inquiry={chat}
-                    onCounter={
-                      !closed && listingOpen && !offering ? () => setOffering(true) : undefined
-                    }
-                  />
-                </li>
-              )
-            }
-            const m = item.message
-            return (
-              <li
-                key={item.key}
-                className={cn('flex', m.from_me ? 'justify-end' : 'justify-start')}
-              >
-                <div
-                  className={cn(
-                    'max-w-[85%] space-y-2 rounded-2xl border px-3 py-2 text-sm sm:max-w-[70%]',
-                    m.from_me ? 'bg-accent rounded-br-sm' : 'bg-card rounded-bl-sm',
-                  )}
-                >
-                  {m.id === firstMessageId && product}
-                  <p className="break-words whitespace-pre-line">
-                    <span className="sr-only">{m.from_me ? t('messages.you') : m.sender}: </span>
-                    {m.body}
-                  </p>
-                  <p className="text-muted-foreground text-right text-xs">
-                    {formatKigaliDateTime(m.created_at, i18n.language)}
-                  </p>
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-      </div>
+        {items.map((item) =>
+          'offer' in item ? (
+            <ChatEntry key={item.key} fromMe={item.offer.from_me}>
+              <OfferItem
+                offer={item.offer}
+                inquiry={chat}
+                onCounter={
+                  !closed && listingOpen && !offering ? () => setOffering(true) : undefined
+                }
+              />
+            </ChatEntry>
+          ) : (
+            <ChatEntry key={item.key} fromMe={item.message.from_me}>
+              <MessageBubble message={item.message}>
+                {item.message.id === firstMessageId && product}
+              </MessageBubble>
+            </ChatEntry>
+          ),
+        )}
+      </ChatLog>
 
       <div className="max-h-[60%] space-y-3 overflow-y-auto border-t p-3">
         {problem && <Alert variant="error">{problem}</Alert>}
@@ -185,10 +147,7 @@ function ChatView({ chat, back }: { chat: InquiryDetail; back: string }) {
               value={message}
               onChange={setMessage}
               pending={send.isPending}
-              onSend={() => {
-                atEnd.current = true
-                send.mutate(message.trim(), { onSuccess: () => setMessage('') })
-              }}
+              onSend={() => send.mutate(message.trim(), { onSuccess: () => setMessage('') })}
             />
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               {listingOpen && (

@@ -17,10 +17,11 @@ import { IndexPage } from '@/pages/IndexPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { RouteErrorPage } from '@/pages/RouteErrorPage'
 import { WelcomePage } from '@/pages/WelcomePage'
+import { trackPageLoad } from '@/lib/pageLoading'
 
 /** Route-level code splitting: farm workspace sections load on first visit. */
 function lazyPage<M extends Record<string, ComponentType>>(load: () => Promise<M>, name: keyof M) {
-  return lazy(async () => ({ default: (await load())[name] }))
+  return lazy(async () => ({ default: (await trackPageLoad(load))[name] }))
 }
 
 const DashboardPage = lazyPage(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage')
@@ -200,6 +201,8 @@ export const routes: RouteObject[] = [
       { path: 'messages', element: auth(<MessagesPage />) },
       { path: 'messages/new/:listingId', element: auth(<MessagesPage />) },
       { path: 'messages/:inquiryId', element: auth(<MessagesPage />) },
+      { path: 'messages/transport/new/:providerId', element: auth(<MessagesPage />) },
+      { path: 'messages/transport/:chatId', element: auth(<MessagesPage />) },
       { path: 'market/orders', element: auth(<OrdersPage />) },
       { path: 'market/orders/:orderId', element: auth(<OrderPage />) },
       { path: 'transport', element: <TransportPage /> },

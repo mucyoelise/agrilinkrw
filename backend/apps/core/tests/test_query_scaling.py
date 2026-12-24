@@ -20,7 +20,7 @@ from apps.farms.models import FarmActivity, FinancialTransaction, Plot
 from apps.livestock.models import Animal, Species
 from apps.livestock.services import create_batch
 from apps.marketplace.models import Inquiry, Listing, SellerProfile
-from apps.transport.models import TransportProvider, TransportRequest
+from apps.transport.models import TransportChat, TransportProvider, TransportRequest
 
 pytestmark = pytest.mark.django_db
 
@@ -117,6 +117,13 @@ class World:
                 unit_price_rwf=300,
                 total_rwf=300,
             )
+            customer = make_user()
+            TransportChat.objects.create(
+                customer=customer,
+                provider=provider,
+                last_sender=customer,
+                last_message_at=timezone.now(),
+            )
             TransportRequest.objects.create(
                 requester=self.buyer,
                 provider=provider,
@@ -165,6 +172,7 @@ ENDPOINTS = [
     ("orders (buyer)", "buyer", lambda w: reverse("v1:market-orders")),
     ("providers", "anon", lambda w: reverse("v1:transport-providers")),
     ("transport requests", "buyer", lambda w: reverse("v1:transport-requests")),
+    ("transport chats", "owner", lambda w: reverse("v1:transport-chats")),
     ("articles", "anon", lambda w: reverse("v1:community-articles")),
     ("questions", "anon", lambda w: reverse("v1:community-questions")),
 ]

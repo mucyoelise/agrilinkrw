@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Outlet, useSearchParams } from 'react-router'
 
 import { Select } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
@@ -13,7 +13,7 @@ export function CoopLayout() {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
   const mine = useMyCooperatives()
-  if (mine.isPending) return <LoadingState label={t('common.loading')} />
+  if (mine.isPending) return <LoadingState shape="page" label={t('common.loading')} />
   if (mine.isError) return <LoadError onRetry={() => void mine.refetch()} />
   const managed = managedBy(mine.data)
   const asked = params.get('coop')

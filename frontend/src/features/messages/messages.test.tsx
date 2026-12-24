@@ -75,6 +75,7 @@ const signedIn = (rows: InquiryListItem[] = []): Routes => ({
   'GET /marketplace/notifications/': [200, { buying: 0, selling: 1, total: 1 }],
   'GET /marketplace/me/profile/': [404, {}],
   [LIST]: [200, paginated(rows)],
+  'GET /transport/chats/?role=requester&page_size=100': [200, paginated([])],
 })
 
 afterEach(() => vi.restoreAllMocks())

@@ -13,7 +13,7 @@ import {
   PlotIcon,
   AlertIcon,
 } from '@/components/ui/icons'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError, Pager } from '@/components/ui/states'
 import { StatCard } from '@/features/dashboard/StatCard'
 import { toFormErrors } from '@/lib/errors'

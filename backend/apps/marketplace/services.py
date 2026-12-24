@@ -130,14 +130,14 @@ def with_preview(inquiries):
 READING_NOW = timedelta(seconds=30)
 
 
-def _should_email(inquiry: Inquiry, sender, recipient_role: str) -> bool:
+def should_email(conversation, sender, recipient_role: str) -> bool:
     """One email per unread stretch: none while the recipient reads along, none for follow-ups."""
-    read_at = getattr(inquiry, f"{recipient_role}_read_at")
+    read_at = getattr(conversation, f"{recipient_role}_read_at")
     if read_at is None:
         return False  # never opened: the first message already sent an email
     if timezone.now() - read_at < READING_NOW:
         return False
-    already_emailed = inquiry.messages.filter(
+    already_emailed = conversation.messages.filter(
         sender=sender, created_at__gte=read_at + READING_NOW
     ).exists()
     return not already_emailed
@@ -149,7 +149,7 @@ def add_message(inquiry: Inquiry, user, body: str) -> InquiryMessage:
     if inquiry.status == InquiryStatus.CLOSED:
         raise ValidationError({"detail": "This inquiry is closed."})
     role = role_in(inquiry, user)
-    send_email = _should_email(inquiry, user, "seller" if role == "buyer" else "buyer")
+    send_email = should_email(inquiry, user, "seller" if role == "buyer" else "buyer")
     message = InquiryMessage.objects.create(inquiry=inquiry, sender=user, body=body)
     inquiry.status = InquiryStatus.ANSWERED if role == "seller" else InquiryStatus.OPEN
     inquiry.last_sender = user

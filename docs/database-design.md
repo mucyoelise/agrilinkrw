@@ -114,6 +114,7 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 - Constraints: positive quote and weight; quoted and later states need a quote; delivered needs all step dates; declined/cancelled only before pickup; finance links only when delivered; valid enums. PROTECT towards users, providers, orders and Finance.
 - `farms.TransactionSource` gained `transport`. There's no location or GPS column anywhere (task 06 §2).
 - §6's `TransportProvider`/`TransportRequest` match; `Vehicle` is a list of types on the provider (no per-vehicle register), and `TransportStatusUpdate` is `TransportEvent`.
+- `TransportChat` (DEC-68): customer and provider (unique pair), `last_sender`, `last_message_at`, one read time per side. `TransportMessage`: chat, sender, body ≤ 2,000. Migrations `transport.0002` (tables) and `transport.0003` (opens a read chat for each customer and company that already had requests).
 - Migrations: `farms.0007`, `transport.0001`, checked forward → back → forward on a scratch database.
 
 ## 7h. Implemented in Phase 6b (community)

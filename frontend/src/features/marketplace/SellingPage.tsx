@@ -8,7 +8,7 @@ import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { Input, Select, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
@@ -38,7 +38,7 @@ export function SellingPage() {
   if (user && !user.email_verified) {
     return <Alert variant="info">{t('market.selling.confirmEmail')}</Alert>
   }
-  if (profile.isPending) return <LoadingState label={t('common.loading')} />
+  if (profile.isPending) return <LoadingState shape="form" label={t('common.loading')} />
   if (profile.isError && !isApiError(profile.error, 404)) {
     return <LoadError onRetry={() => void profile.refetch()} />
   }

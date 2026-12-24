@@ -13,7 +13,7 @@ import {
   PlotIcon,
   TransportIcon,
 } from '@/components/ui/icons'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { PLATFORM_ROLES } from '@/features/auth/api'
 import { formatKigaliDateTime, intlLocale } from '@/lib/format'
@@ -48,7 +48,7 @@ export function MonitorPage() {
           {t('monitor.refresh')}
         </Button>
       </div>
-      {overview.isPending && <LoadingState label={t('common.loading')} />}
+      {overview.isPending && <LoadingState shape="stats" label={t('common.loading')} />}
       {overview.isError && <LoadError onRetry={() => void overview.refetch()} />}
       {overview.data && <Overview data={overview.data} failed={overview.isError} />}
     </div>

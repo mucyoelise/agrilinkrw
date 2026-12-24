@@ -107,6 +107,8 @@ export type TransportRequestDetail = TransportRequest & {
     amount_rwf: string
     date: string
   } | null
+  /** The chat between the two parties. */
+  chat: number | null
 }
 
 export type RequestInput = {
@@ -129,6 +131,9 @@ export const transportKeys = {
   requests: (query: string) => ['transport', 'requests', query] as const,
   request: (id: number) => ['transport', 'request', id] as const,
   notifications: ['transport', 'notifications'] as const,
+  allChats: ['transport', 'chats'] as const,
+  chats: (query: string) => ['transport', 'chats', query] as const,
+  chat: (id: number) => ['transport', 'chat', id] as const,
 }
 
 function useTransportMutation<TInput, TResult>(fn: (input: TInput) => Promise<TResult>) {
@@ -243,12 +248,19 @@ export function useRequestChange(id: number) {
   })
 }
 
+export type TransportNotifications = {
+  provider: number
+  requester: number
+  total: number
+  /** Unread chats: with companies (requester) and with customers (provider). */
+  messages?: { requester: number; provider: number }
+}
+
 export function useTransportNotifications(enabled: boolean) {
   return useQuery({
     queryKey: transportKeys.notifications,
-    queryFn: () =>
-      api.get<{ provider: number; requester: number; total: number }>('/transport/notifications/'),
+    queryFn: () => api.get<TransportNotifications>('/transport/notifications/'),
     enabled,
-    refetchInterval: 60_000,
+    refetchInterval: 30_000,
   })
 }

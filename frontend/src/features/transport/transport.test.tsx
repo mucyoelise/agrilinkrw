@@ -100,6 +100,7 @@ function detail(overrides: Partial<TransportRequestDetail> = {}): TransportReque
     ],
     actions: ['accept', 'cancel'],
     finance: null,
+    chat: 5,
     ...overrides,
   }
 }

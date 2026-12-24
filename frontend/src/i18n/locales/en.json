@@ -66,7 +66,8 @@
     "edit": "Edit",
     "delete": "Delete",
     "cancel": "Cancel",
-    "choose": "Choose…"
+    "choose": "Choose…",
+    "slowStart": "AgriLink is starting up. This can take up to a minute after a quiet period."
   },
   "nav": {
     "label": "Main",
@@ -1066,13 +1067,14 @@
   },
   "messages": {
     "title": "Messages",
-    "description": "Private chats with buyers and sellers about products.",
+    "description": "Private chats with buyers, sellers and transport companies.",
     "list": "Your chats",
     "filter": "Show chats",
     "filters": {
       "all": "All",
       "buying": "Buying",
-      "selling": "Selling"
+      "selling": "Selling",
+      "transport": "Transport"
     },
     "unread": "unread",
     "pick": "Choose a chat to read it here.",
@@ -1080,7 +1082,9 @@
       "title": "No chats yet",
       "all": "Find a product in the marketplace and choose Contact seller.",
       "buying": "Find a product in the marketplace and choose Contact seller.",
-      "selling": "Buyers' messages about your products appear here."
+      "selling": "Buyers' messages about your products appear here.",
+      "transport": "Choose a transport company and write to it.",
+      "company": "Messages from customers appear here."
     },
     "fromYou": "You: {{text}}",
     "offerPreview": "Price offer",
@@ -1107,7 +1111,27 @@
     "closeConfirm": "Close this chat? Neither of you can reply afterwards.",
     "closedNote": "This chat is closed.",
     "offerNote": "An accepted offer becomes an order. You arrange payment and delivery between you, outside AgriLink.",
-    "unlisted": "This product is no longer listed, so new offers can't be made."
+    "unlisted": "This product is no longer listed, so new offers can't be made.",
+    "transport": {
+      "contact": "Contact company",
+      "company": "Transport company",
+      "customer": "Customer",
+      "description": "Private chats with your customers.",
+      "request": "Request transport",
+      "requestPreview": "Transport request",
+      "details": "Open request",
+      "open": "Open chat",
+      "newHint": "Ask about price, dates or vehicles. When you are ready, send a transport request.",
+      "starters": {
+        "price": "How much would you charge?",
+        "available": "Are you available this week?",
+        "livestock": "Do you transport animals?"
+      },
+      "privacy": "Only you and the company can read this chat. Your email address is not shared.",
+      "note": "Transport requests and quotes between you appear in this chat. Payment is arranged between you, outside AgriLink.",
+      "own": "This is your own company. Messages from customers arrive in Messages.",
+      "suspended": "This transport company is suspended, so no new messages can be sent."
+    }
   },
   "market": {
     "title": "Marketplace",
@@ -2092,7 +2116,9 @@
       "ordersSelling": "Sales that need your action",
       "quotes": "Transport quotes to accept or cancel",
       "jobs": "Transport jobs that need your action",
-      "reports": "Community reports to review"
+      "reports": "Community reports to review",
+      "transportMessages": "Unread messages from transport companies",
+      "customerMessages": "Unread messages from transport customers"
     }
   },
   "help": {

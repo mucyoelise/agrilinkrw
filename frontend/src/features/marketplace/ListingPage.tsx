@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { useCurrentUser } from '@/features/auth/api'
 import { isApiError } from '@/lib/api'
@@ -17,7 +17,7 @@ export function ListingPage() {
   const { t } = useTranslation()
   const id = Number(useParams().listingId)
   const listing = useListing(id)
-  if (listing.isPending) return <LoadingState label={t('common.loading')} />
+  if (listing.isPending) return <LoadingState shape="detail" label={t('common.loading')} />
   if (listing.isError) {
     return isApiError(listing.error, 404) ? (
       <div className="space-y-4">

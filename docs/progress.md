@@ -888,3 +888,24 @@ Requested by the product owner (DEC-67). No migration and no new dependencies.
 **Caveats**: one chat per product, so a buyer asking one seller about two products has two chats. New messages appear within about 5 seconds, not instantly. The list shows the 100 newest chats. No photos or files in messages. New text is English only.
 
 **Checks executed (actual results)**: ruff, format, migrations check and OpenAPI validation clean; backend 501 passed; frontend format, lint, types and build pass, 262 tests passed. The product page, a new chat, and an open chat with an offer (buyer, seller and a narrow screen) checked in a browser against the local API with sample data, since removed. Live arrival of a reply is covered by an automated test.
+
+## Chats with transport companies (2026-12-24)
+Requested by the product owner (DEC-68). Two additive migrations (`transport.0002_transport_chats`, two new tables; `transport.0003_open_transport_chats`, chats for existing requests); no new dependencies.
+
+- Backend: `apps/transport/chats.py`, chat endpoints, unread counts in `/transport/notifications/`; steps of a request count as activity in the chat.
+- Frontend: "Contact company" on company pages, company chats in the shared inbox with a Transport filter, Messages in the transport portal, requests and quotes answered inside the chat, "Open chat" on the request page.
+
+**Caveats**: a company can't write first to someone who never contacted it. A transport chat can't be closed or blocked. A new quote counts in both the Messages and the Transport counters. New text is English only.
+
+**Before deploying**: nothing by hand; the API's start script runs the migrations.
+
+**Checks executed (actual results)**: ruff, format, migrations check and OpenAPI validation clean; migrations forward, back and forward on a scratch database; backend 506 passed; frontend format, lint, types and build pass, 268 tests passed. The company page and a chat with a request and quote (customer, company and a narrow screen) checked in a browser against the local API with sample data, since removed. That check also found and fixed a sideways scrollbar on narrow screens when a menu link showed a counter.
+
+## Loading screens (2026-12-24)
+Requested by the product owner. Frontend only; no new dependencies.
+
+- `components/ui/loading.tsx`: `LoadingState` shows the outline of the coming content (list, cards, numbers, details, form, chat) after a short delay instead of a spinner. The spinner stays for actions such as sending and uploading.
+- Opening screen in `index.html` and `Splash.tsx`, styled by `public/boot.css` (the Content-Security-Policy allows no inline styles). Returning users see it until their account is known, with a note after 5 seconds; visitors see the home page at once. The browser remembers only whether someone was signed in (`agrilink.returning`).
+- A progress line at the top while a page's code downloads.
+
+**Checks executed (actual results)**: frontend format, lint, types and build pass, 273 tests passed. The opening screen and the loading states of Marketplace, Messages, Farm finance and Orders (narrow) checked in a browser with a deliberately slow test server; the progress line is covered by an automated test only.

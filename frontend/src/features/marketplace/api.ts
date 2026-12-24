@@ -379,11 +379,12 @@ export function useListingSources() {
 }
 
 /** Every chat of the user, as buyer and as seller. Refreshes while the page is open. */
-export function useInquiries() {
+export function useInquiries(enabled = true) {
   const query = toQuery({ page_size: 100 })
   return useQuery({
     queryKey: marketKeys.inquiries(query),
     queryFn: () => api.get<Paginated<InquiryListItem>>(`/marketplace/inquiries/${query}`),
+    enabled,
     refetchInterval: 15_000,
   })
 }

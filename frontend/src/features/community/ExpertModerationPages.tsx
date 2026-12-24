@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Field } from '@/components/ui/field'
 import { Input, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
@@ -39,7 +39,7 @@ export function MyArticlesPage() {
   const expert = Boolean(me.data?.expert_field)
   const articles = useMyArticles(expert)
 
-  if (me.isPending) return <LoadingState label={t('common.loading')} />
+  if (me.isPending) return <LoadingState shape="page" label={t('common.loading')} />
   if (!expert) return <Alert variant="info">{t('community.expertsOnly')}</Alert>
   return (
     <div className="max-w-3xl space-y-5">
@@ -90,7 +90,7 @@ export function ArticleFormPage() {
   const id = Number(useParams().articleId)
   const editing = Number.isInteger(id) && id > 0
   const article = useMyArticle(id)
-  if (editing && article.isPending) return <LoadingState label={t('common.loading')} />
+  if (editing && article.isPending) return <LoadingState shape="form" label={t('common.loading')} />
   if (editing && article.isError) {
     return isApiError(article.error, 404) ? (
       <Alert variant="error">{t('community.notFound')}</Alert>
@@ -244,7 +244,7 @@ export function ModerationPage() {
   const queue = useModerationQueue(moderator)
   const log = useModerationLog(moderator)
 
-  if (me.isPending) return <LoadingState label={t('common.loading')} />
+  if (me.isPending) return <LoadingState shape="page" label={t('common.loading')} />
   if (!moderator) return <Alert variant="error">{t('community.moderation.staffOnly')}</Alert>
   return (
     <div className="max-w-4xl space-y-6">

@@ -32,9 +32,10 @@ export function portalOfPage(pathname: string, search = ''): Portal | null {
   if (/^\/system(\/|$)/.test(pathname)) return 'system'
   if (/^\/coop(\/|$)/.test(pathname)) return 'coop'
   if (/^\/transport\/(dashboard|provider)\/?$/.test(pathname)) return 'transport'
-  if (/^\/transport\/requests\/?$/.test(pathname)) {
-    return new URLSearchParams(search).get('role') === 'provider' ? 'transport' : null
-  }
+  const asProvider = new URLSearchParams(search).get('role') === 'provider'
+  if (/^\/transport\/requests\/?$/.test(pathname)) return asProvider ? 'transport' : null
+  // Companies and their customers share the messages page; companies' links carry the role.
+  if (asProvider && /^\/messages(\/|$)/.test(pathname)) return 'transport'
   const userPage =
     /^\/(overview|farm-management|livestock|farms|finance|market|messages|cooperatives|notifications|welcome)(\/|$)/
   return userPage.test(pathname) ? 'user' : null

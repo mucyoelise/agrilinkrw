@@ -18,6 +18,11 @@ export function useWaitingItems(enabled: boolean, portals: Portal[]) {
       count: market.data?.selling ?? 0,
       to: '/messages?show=selling',
     },
+    {
+      key: 'transportMessages',
+      count: transport.data?.messages?.requester ?? 0,
+      to: '/messages?show=transport',
+    },
     { key: 'ordersBuying', count: market.data?.orders?.buying ?? 0, to: '/market/orders' },
     {
       key: 'ordersSelling',
@@ -30,6 +35,11 @@ export function useWaitingItems(enabled: boolean, portals: Portal[]) {
       count: portals.includes('transport') ? (transport.data?.provider ?? 0) : 0,
       to: '/transport/requests?role=provider',
     },
+    {
+      key: 'customerMessages',
+      count: portals.includes('transport') ? (transport.data?.messages?.provider ?? 0) : 0,
+      to: '/messages?role=provider',
+    },
     { key: 'reports', count: community.data?.open_reports ?? 0, to: '/community/moderation' },
   ]
   const items = all.filter((item) => item.count > 0)
@@ -37,7 +47,7 @@ export function useWaitingItems(enabled: boolean, portals: Portal[]) {
   return {
     items,
     total: items.reduce((sum, item) => sum + item.count, 0),
-    messages: market.data?.total ?? 0,
+    messages: (market.data?.total ?? 0) + (transport.data?.messages?.requester ?? 0),
     orders: market.data?.orders?.total ?? 0,
     quotes: transport.data?.requester ?? 0,
     reports: community.data?.open_reports ?? 0,

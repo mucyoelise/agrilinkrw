@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field } from '@/components/ui/field'
 import { CheckIcon, CommunityIcon, InquiryIcon, PlotIcon } from '@/components/ui/icons'
 import { Input, Textarea } from '@/components/ui/input'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { StatCard } from '@/features/dashboard/StatCard'
@@ -29,7 +29,7 @@ export function CoopOverviewPage() {
         <h1 className="text-2xl font-bold">{t('coop.portal.overview')}</h1>
         <p className="text-muted-foreground mt-1 text-sm">{t('coop.portal.privacy')}</p>
       </div>
-      {overview.isPending && <LoadingState label={t('common.loading')} />}
+      {overview.isPending && <LoadingState shape="stats" label={t('common.loading')} />}
       {overview.isError && <LoadError onRetry={() => void overview.refetch()} />}
       {data && (
         <>

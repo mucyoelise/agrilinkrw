@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 
+/** For actions in progress, such as inside a button. Pages use `LoadingState` instead. */
 export function Spinner({ className }: { className?: string }) {
   return (
     <span
@@ -12,9 +13,10 @@ export function Spinner({ className }: { className?: string }) {
   )
 }
 
-export function LoadingState({ label }: { label: string }) {
+/** An action in progress with its text, such as an upload. */
+export function InlineProgress({ label }: { label: string }) {
   return (
-    <div role="status" className="text-muted-foreground flex items-center gap-3 py-10">
+    <div role="status" className="text-muted-foreground flex items-center gap-3 py-4">
       <Spinner />
       <span>{label}</span>
     </div>

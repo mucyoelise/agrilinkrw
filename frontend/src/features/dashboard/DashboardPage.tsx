@@ -13,7 +13,7 @@ import {
   PlotIcon,
   PlusIcon,
 } from '@/components/ui/icons'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { useCurrentUser } from '@/features/auth/api'
 import { ActivityItem } from '@/features/activities/ActivityItem'
@@ -36,7 +36,7 @@ export function DashboardPage() {
   const { farm } = useFarmContext()
   const dashboard = useDashboard(farm.id)
 
-  if (dashboard.isPending) return <LoadingState label={t('common.loading')} />
+  if (dashboard.isPending) return <LoadingState shape="stats" label={t('common.loading')} />
   if (dashboard.isError) return <LoadError onRetry={() => void dashboard.refetch()} />
   return <DashboardView data={dashboard.data} />
 }

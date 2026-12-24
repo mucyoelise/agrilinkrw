@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 
 import { useWaitingItems } from './notifications'

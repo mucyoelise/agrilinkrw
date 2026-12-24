@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 
@@ -26,7 +26,7 @@ export function CreateFarmPage() {
   const section = type === 'mixed' ? undefined : type
   const isFarmer = user?.roles.includes('farmer')
   // Someone who already owns a farm may add another without the role.
-  if (!isFarmer && farms.isPending) return <LoadingState label={t('common.loading')} />
+  if (!isFarmer && farms.isPending) return <LoadingState shape="form" label={t('common.loading')} />
   const allowed = isFarmer || farms.data?.results.some((farm) => farm.my_role === 'owner')
 
   return (
@@ -74,7 +74,7 @@ export function EditFarmPage() {
   const update = useUpdateFarm(farmId)
   const { search } = useLocation()
 
-  if (farm.isPending) return <LoadingState label={t('common.loading')} />
+  if (farm.isPending) return <LoadingState shape="form" label={t('common.loading')} />
   if (farm.isError) return <FarmLoadError notFound={isApiError(farm.error, 404)} />
   if (farm.data.my_role === 'worker') {
     return <Alert variant="error">{t('farms.edit.forbidden')}</Alert>

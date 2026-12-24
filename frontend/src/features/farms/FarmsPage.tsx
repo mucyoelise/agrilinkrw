@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { LoadingState } from '@/components/ui/spinner'
+import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 
 import { useFarms, type Farm } from './api'

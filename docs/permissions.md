@@ -163,6 +163,8 @@ Offers, orders, events and stock movements can't be added, changed or deleted in
 | Company dashboard | No | 404 without a profile | Own jobs only |
 | Transport requests for an order | No | Only the ones they sent | Not shown which order a job is for |
 
+Chats (DEC-68): a signed-in user with a confirmed email can write to any company that isn't suspended; only the customer and the company can read or answer a chat, everyone else gets 404. They are not registered in the Django admin.
+
 The `transporter` role only changes navigation; access depends on owning the profile or being a party to the request.
 
 ### Portals and finance across farms (DEC-63)
