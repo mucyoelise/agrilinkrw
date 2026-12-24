@@ -25,7 +25,7 @@ export function FarmSwitcher() {
       </label>
       <Select
         id={id}
-        className="h-9 max-w-[11rem] sm:max-w-[14rem]"
+        className="h-9 max-w-[8.5rem] sm:max-w-[14rem]"
         value={current}
         onChange={(e) => navigate(e.target.value ? `/farms/${e.target.value}` : '/farms')}
       >

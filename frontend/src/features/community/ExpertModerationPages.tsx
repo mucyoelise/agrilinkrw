@@ -61,7 +61,7 @@ export function MyArticlesPage() {
         <EmptyState title={t('community.noArticles.title')} body={t('community.noArticles.body')} />
       )}
       {articles.data && articles.data.count > 0 && (
-        <ul className="bg-card divide-y rounded-lg border">
+        <ul className="bg-card divide-y rounded-lg border shadow-sm">
           {articles.data.results.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-2 p-3">
               <Link
@@ -164,7 +164,7 @@ function ArticleForm({ article }: { article?: MyArticle }) {
   return (
     <form
       noValidate
-      className="bg-card space-y-4 rounded-lg border p-4"
+      className="bg-card space-y-4 rounded-lg border p-4 shadow-sm"
       onSubmit={(e: FormEvent) => {
         e.preventDefault()
         submit(published ? 'published' : 'draft')
@@ -259,7 +259,7 @@ export function ModerationPage() {
         <p className="text-muted-foreground text-sm">{t('community.moderation.description')}</p>
       </div>
       <section aria-labelledby="queue-title" className="space-y-3">
-        <h2 id="queue-title" className="font-semibold">
+        <h2 id="queue-title" className="font-bold">
           {t('community.moderation.queue')}
         </h2>
         {queue.isPending && <LoadingState label={t('common.loading')} />}
@@ -276,14 +276,14 @@ export function ModerationPage() {
         )}
       </section>
       <section aria-labelledby="log-title" className="space-y-2">
-        <h2 id="log-title" className="font-semibold">
+        <h2 id="log-title" className="font-bold">
           {t('community.moderation.log')}
         </h2>
         {log.data && log.data.count === 0 && (
           <p className="text-muted-foreground text-sm">{t('community.moderation.noLog')}</p>
         )}
         {log.data && log.data.count > 0 && (
-          <ol className="bg-card divide-y rounded-lg border text-sm">
+          <ol className="bg-card divide-y rounded-lg border text-sm shadow-sm">
             {log.data.results.map((e) => (
               <li key={e.id} className="flex flex-wrap justify-between gap-2 p-3">
                 <span>
@@ -351,7 +351,7 @@ function QueueCard({ item }: { item: QueueItem }) {
   }
 
   return (
-    <li className="bg-card space-y-2 rounded-lg border p-4">
+    <li className="bg-card space-y-2 rounded-lg border p-4 shadow-sm">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline">{t(`contentKinds.${item.kind}`)}</Badge>
         <Badge variant="warning">

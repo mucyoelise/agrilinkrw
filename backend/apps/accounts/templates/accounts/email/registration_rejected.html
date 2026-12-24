@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}
+{% block preheader %}<div style="display:none;max-height:0;overflow:hidden;">Your registration was not approved.</div>{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 16px;font-size:20px;line-height:28px;color:#1f2a24;">Your registration was not approved</h1>
+<p style="margin:0 0 16px;">Hello{% if user.first_name %} {{ user.first_name }}{% endif %},</p>
+<p style="margin:0;">An administrator reviewed your {{ app_name }} registration and did not approve it. You cannot sign in with this account.</p>
+{% endblock %}

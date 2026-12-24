@@ -21,7 +21,7 @@ import {
   type VehicleType,
 } from './api'
 import { NoTrackingNote } from './DirectoryPages'
-import { DistrictChecklist, DistrictSelect } from './parts'
+import { DistrictChecklist, DistrictSelect, TransportBackLink } from './parts'
 
 export function ProviderProfilePage() {
   const { t } = useTranslation()
@@ -34,12 +34,7 @@ export function ProviderProfilePage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <Link
-        to="/transport"
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('transport.title')}
-      </Link>
+      <TransportBackLink />
       <div>
         <h1 className="text-2xl font-bold">{t('transport.profile.title')}</h1>
         <p className="text-muted-foreground text-sm">{t('transport.profile.description')}</p>
@@ -118,7 +113,11 @@ function ProviderForm({ provider }: { provider?: MyProvider }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="bg-card space-y-4 rounded-lg border p-4">
+    <form
+      onSubmit={submit}
+      noValidate
+      className="bg-card space-y-4 rounded-lg border p-4 shadow-sm"
+    >
       {errors.form && <Alert variant="error">{errors.form}</Alert>}
       {saved && <Alert variant="success">{t('transport.profile.saved')}</Alert>}
       <Field label={t('transport.profile.name')} error={err('business_name')}>

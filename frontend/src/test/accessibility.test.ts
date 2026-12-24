@@ -68,6 +68,16 @@ describe('colour tokens (WCAG 1.4.3, 4.5:1 for normal text)', () => {
     ['primary', 'muted'],
     ['primary', 'accent'],
     ['destructive', 'card'],
+    // Soft status pills.
+    ['success', 'success-soft'],
+    ['warning-soft-foreground', 'warning-soft'],
+    ['destructive-soft-foreground', 'destructive-soft'],
+    // Dark green navigation and banners.
+    ['sidebar-foreground', 'sidebar'],
+    ['sidebar-muted', 'sidebar'],
+    ['sidebar-accent-foreground', 'sidebar-accent'],
+    ['banner-foreground', 'banner-from'],
+    ['banner-foreground', 'banner-to'],
   ]
 
   it.each(pairs)('%s on %s', (fg, bg) => {

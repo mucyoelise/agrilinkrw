@@ -1,0 +1,7 @@
+{% autoescape off %}Hello{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+An administrator reviewed your {{ app_name }} registration and did not approve it. You cannot sign in with this account.
+
+--
+This is an automatic message from {{ app_name }}. Please do not reply.
+{% endautoescape %}

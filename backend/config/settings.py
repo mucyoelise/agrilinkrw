@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.commerce",
     "apps.transport",
     "apps.community",
+    "apps.monitoring",
 ]
 
 MIDDLEWARE = [

@@ -109,7 +109,7 @@ export function CommunityPage() {
       </div>
       <form
         role="search"
-        className="bg-card grid gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_auto_auto_auto]"
+        className="bg-card grid gap-3 rounded-lg border p-3 shadow-sm sm:grid-cols-[1fr_auto_auto_auto]"
         onSubmit={(e: FormEvent) => {
           e.preventDefault()
           update({ q: q.trim() || null })
@@ -313,7 +313,7 @@ export function QuestionPage() {
         <ReportButton kind="question" id={q.id} mine={q.mine} />
       </div>
       <section aria-labelledby="answers-title" className="space-y-3">
-        <h2 id="answers-title" className="font-semibold">
+        <h2 id="answers-title" className="font-bold">
           {t('community.answerCount', { count: q.answer_count })}
         </h2>
         {q.answers.length > 0 && (
@@ -345,7 +345,7 @@ function SignInPrompt({ messageKey }: { messageKey: string }) {
   const location = useLocation()
   const next = encodeURIComponent(location.pathname)
   return (
-    <div className="bg-card space-y-2 rounded-lg border p-4 text-sm">
+    <div className="bg-card space-y-2 rounded-lg border p-4 text-sm shadow-sm">
       <p>{t(messageKey)}</p>
       <Link to={`/login?next=${next}`} className={buttonVariants({ size: 'sm' })}>
         {t('nav.signIn')}
@@ -376,7 +376,11 @@ function AnswerForm({ questionId }: { questionId: number }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="bg-card space-y-3 rounded-lg border p-4">
+    <form
+      onSubmit={submit}
+      noValidate
+      className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
+    >
       {errors.form && <Alert variant="error">{errors.form}</Alert>}
       <Field
         label={t('community.yourAnswer')}
@@ -434,7 +438,11 @@ export function AskPage() {
       {user && !user.email_verified ? (
         <Alert variant="info">{t('community.confirmEmail')}</Alert>
       ) : (
-        <form onSubmit={submit} noValidate className="bg-card space-y-4 rounded-lg border p-4">
+        <form
+          onSubmit={submit}
+          noValidate
+          className="bg-card space-y-4 rounded-lg border p-4 shadow-sm"
+        >
           {errors.form && <Alert variant="error">{errors.form}</Alert>}
           <Field label={t('community.form.title')} error={err('title')}>
             <Input maxLength={150} value={title} onChange={(e) => setTitle(e.target.value)} />

@@ -117,6 +117,10 @@
     "supplier": {
       "label": "Supplier",
       "hint": "Offer inputs and services"
+    },
+    "transporter": {
+      "label": "Transport company",
+      "hint": "Move goods between districts"
     }
   },
   "auth": {
@@ -136,7 +140,10 @@
       "submit": "Create account",
       "pending": "Creating account…",
       "haveAccount": "Already have an account?",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "received": "Registration received",
+      "receivedBody": "Thank you. An administrator will review your registration and email {{email}} when it is approved. Meanwhile, please confirm your email address using the link we sent you.",
+      "home": "Back to the home page"
     },
     "forgot": {
       "title": "Reset your password",
@@ -1512,6 +1519,55 @@
     "finance": {
       "expense": "Record this transport as an expense in one of your farms.",
       "income": "Record this job as service income in one of your farms."
+    },
+    "upTo": "Up to {{value}} kg",
+    "deliveries": "Deliveries on AgriLink",
+    "districtsServed": "Districts served",
+    "completedJobs_zero": "No deliveries yet",
+    "completedJobs_one": "{{count}} delivery completed",
+    "completedJobs_other": "{{count}} deliveries completed",
+    "company": {
+      "portal": "Transport company",
+      "register": "Register your transport company",
+      "nav": {
+        "dashboard": "Dashboard",
+        "jobs": "Jobs",
+        "profile": "Company profile",
+        "business": "My transport business"
+      },
+      "title": "Transport dashboard",
+      "setupTitle": "Set up your company profile",
+      "setupBody": "Add your business name, the districts you serve and your vehicles. Farmers and buyers can then find you and send you jobs.",
+      "setupAction": "Create company profile",
+      "stats": {
+        "requested": "New requests",
+        "requestedDetail": "Send a price or decline",
+        "quoted": "Waiting for customers",
+        "quotedDetail": "Prices you sent",
+        "scheduled": "Scheduled",
+        "scheduledDetail": "Ready for pickup",
+        "picked_up": "On the way",
+        "picked_upDetail": "Picked up, not delivered yet",
+        "delivered": "Delivered in 30 days",
+        "deliveredDetail": "{{count}} in total",
+        "value": "Value in 30 days",
+        "valueDetail": "Agreed prices of delivered jobs; you are paid directly"
+      },
+      "toDo": "Your next jobs",
+      "toDoEmpty": "Nothing is waiting for you right now.",
+      "allJobs": "See all jobs",
+      "accepting": "You are taking new requests. Customers can choose you.",
+      "notAccepting": "You are not taking new requests. Customers can see you but can't send you jobs.",
+      "pause": "Stop new requests",
+      "resume": "Take new requests"
+    },
+    "choose": {
+      "banner": "Choosing transport for order #{{id}}. Pick a company to ask for a price.",
+      "back": "Back to the order",
+      "title": "Transport for this order",
+      "body": "Need this delivered? Choose a transport company and ask for a price. You can ask more than one and accept the best.",
+      "action": "Choose a transport company",
+      "another": "Ask another company"
     }
   },
   "topics": {
@@ -1650,6 +1706,176 @@
       "restorePrompt": "Reason for restoring (optional):",
       "markRwReviewed": "Mark Kinyarwanda reviewed",
       "openReports": "open reports"
+    }
+  },
+  "monitor": {
+    "title": "System overview",
+    "intro": "What is happening across the whole platform, and what is waiting for you.",
+    "updated": "Updated {{time}} (Kigali time)",
+    "refresh": "Refresh",
+    "stats": {
+      "users": "Accounts",
+      "usersDetail": "{{recent}} new in 7 days · {{active}} signed in within 30 days",
+      "farms": "Active farms",
+      "farmsDetail": "{{recent}} new in 7 days",
+      "listings": "Published listings",
+      "listingsDetail": "{{shops}} shops",
+      "orders": "Orders",
+      "ordersDetail": "{{open}} in progress",
+      "transport": "Transport requests",
+      "transportDetail": "{{open}} open · {{providers}} providers"
+    },
+    "attention": {
+      "title": "Needs attention",
+      "none": "Nothing is waiting for an administrator.",
+      "reports": "Community reports waiting",
+      "reportsAction": "Open moderation",
+      "shops": "Shops not reviewed yet",
+      "providers": "Transport providers not reviewed yet",
+      "unconfirmed": "Accounts with an unconfirmed email",
+      "adminHint": "Shops and transport providers are reviewed in the Django admin.",
+      "registrations": "People waiting for approval",
+      "registrationsAction": "Review"
+    },
+    "system": {
+      "title": "System health",
+      "operational": "Operational",
+      "version": "API version",
+      "latency": "Database response",
+      "latencyValue": "{{value}} ms",
+      "size": "Database size",
+      "sizeValue": "{{value}} MB",
+      "email": "Email delivery",
+      "emailProviders": {
+        "console": "Printed in the server log (not sent)",
+        "smtp": "SMTP",
+        "resend": "Resend"
+      },
+      "storage": "Photo storage",
+      "storages": {
+        "local": "Server disk",
+        "s3": "Object storage"
+      },
+      "registration": "Registration",
+      "open": "Open to everyone",
+      "restricted": "Allowlist only",
+      "mode": "Mode",
+      "debug": "Development (debug on)",
+      "production": "Production"
+    },
+    "signups": {
+      "title": "New accounts, last 14 days",
+      "total_one": "{{count}} new account",
+      "total_other": "{{count}} new accounts",
+      "table": "Show as a table",
+      "date": "Date",
+      "count": "New accounts"
+    },
+    "accounts": {
+      "title": "Accounts by role",
+      "note": "One account can have several roles.",
+      "admins": "Administrators",
+      "deactivated": "Deactivated"
+    },
+    "farms": {
+      "title": "Farms and records",
+      "cycles": "Crops growing",
+      "animals": "Individually tracked animals",
+      "batches": "Animal batches"
+    },
+    "orders": {
+      "title": "Orders and inquiries",
+      "inquiries": "Inquiries waiting for a seller",
+      "suspended": "Suspended shops"
+    },
+    "community": {
+      "title": "Community",
+      "articles": "Published articles",
+      "questions": "Questions"
+    }
+  },
+  "system": {
+    "portal": "System administration",
+    "nav": {
+      "dashboard": "Overview",
+      "registrations": "Registrations",
+      "waiting": "waiting for approval",
+      "people": "People",
+      "farms": "Registered farms",
+      "report": "Reports",
+      "moderation": "Community reports"
+    },
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "deactivated": "Deactivated"
+    },
+    "registrations": {
+      "title": "Registrations",
+      "description": "New people can sign in only after you approve them. They get an email with your decision.",
+      "empty": "No one is waiting for approval.",
+      "emptyRejected": "No rejected registrations.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approveName": "Approve {{name}}",
+      "rejectName": "Reject {{name}}",
+      "registered": "Registered {{date}}",
+      "noRoles": "No role chosen",
+      "approved": "{{name}} was approved and can now sign in.",
+      "rejected": "{{name}} was rejected."
+    },
+    "people": {
+      "title": "People",
+      "description": "Approved accounts, whether their email is confirmed, and their farms.",
+      "search": "Search by name, email or phone",
+      "role": "Role",
+      "all": "All",
+      "email": "Email",
+      "confirmed": "Confirmed",
+      "unconfirmed": "Not confirmed",
+      "name": "Name",
+      "roles": "Roles",
+      "farms": "Farms",
+      "lastLogin": "Last sign-in",
+      "never": "Never",
+      "none": "None",
+      "admin": "Administrator",
+      "empty": "No accounts match."
+    },
+    "farms": {
+      "title": "Registered farms",
+      "description": "Every active farm. Finance and private notes are not shown.",
+      "search": "Search by farm, district or province",
+      "type": "Type",
+      "name": "Farm",
+      "owner": "Owner",
+      "location": "Location",
+      "area": "Area (ha)",
+      "members": "People",
+      "plots": "Plots",
+      "crops": "Crops growing",
+      "animals": "Animals",
+      "registered": "Registered",
+      "empty": "No farms match."
+    },
+    "report": {
+      "title": "Farms and livestock report",
+      "generated": "As of {{time}} (Kigali time)",
+      "print": "Print or save as PDF",
+      "farms": "Registered farms by district",
+      "livestock": "Livestock on farms",
+      "crops": "Crops growing now",
+      "district": "District",
+      "province": "Province",
+      "species": "Species",
+      "tracked": "Tracked individually",
+      "batches": "In batches",
+      "total": "Total",
+      "crop": "Crop",
+      "cycles": "Plantings",
+      "farmCount": "Farms",
+      "empty": "Nothing recorded yet."
     }
   }
 }

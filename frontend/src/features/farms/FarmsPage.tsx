@@ -37,7 +37,7 @@ export function FarmsPage() {
 
       {farms.data?.count === 0 && (
         <div className="bg-card rounded-lg border border-dashed p-8 text-center">
-          <h2 className="text-lg font-semibold">{t('farms.empty.title')}</h2>
+          <h2 className="text-lg font-bold">{t('farms.empty.title')}</h2>
           <p className="text-muted-foreground mx-auto mt-2 max-w-md text-sm">
             {t('farms.empty.body')}
           </p>
@@ -56,7 +56,7 @@ export function FarmsPage() {
                 className="bg-card hover:border-primary block h-full rounded-lg border p-4 shadow-sm transition-colors"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-semibold">{farm.name}</h2>
+                  <h2 className="font-bold">{farm.name}</h2>
                   <Badge variant="outline">{t(`farmRoles.${farm.my_role}`)}</Badge>
                 </div>
                 <p className="text-muted-foreground mt-1 text-sm">{farmLocationLabel(farm)}</p>

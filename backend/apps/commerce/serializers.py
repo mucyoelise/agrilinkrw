@@ -145,6 +145,7 @@ class OrderDetailSerializer(OrderSerializer):
     events = serializers.SerializerMethodField()
     actions = serializers.SerializerMethodField()
     finance = serializers.SerializerMethodField()
+    listing_district = serializers.SerializerMethodField()
 
     class Meta(OrderSerializer.Meta):
         fields = [
@@ -158,7 +159,13 @@ class OrderDetailSerializer(OrderSerializer):
             "events",
             "actions",
             "finance",
+            "listing_district",
         ]
+
+    def get_listing_district(self, order) -> dict:
+        """The listing's (public) district: the suggested pickup when arranging transport."""
+        district = order.listing.district
+        return {"id": district.pk, "name": district.name, "province": district.parent_id}
 
     def get_events(self, order) -> list[dict]:
         context = {**self.context, "order": order}

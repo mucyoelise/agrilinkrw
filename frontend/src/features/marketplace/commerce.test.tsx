@@ -14,6 +14,7 @@ const place = {
 }
 
 const signedIn = (): Routes => ({
+  'GET /transport/requests/': [200, paginated([])],
   'GET /auth/me/': [200, makeUser({ id: 2 })],
   'GET /farms/?page_size=100': [
     200,
@@ -107,6 +108,7 @@ function order(overrides: Partial<OrderDetail> = {}): OrderDetail {
     ],
     actions: ['cancel'],
     finance: null,
+    listing_district: { id: 24, name: 'Musanze', province: 4 },
     ...overrides,
   }
 }

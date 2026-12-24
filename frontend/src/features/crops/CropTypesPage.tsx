@@ -61,13 +61,13 @@ export function CropTypesPage() {
       {remove.isError && <Alert variant="error">{toFormErrors(remove.error, t).form}</Alert>}
 
       <section aria-labelledby="own-crops" className="space-y-3">
-        <h3 id="own-crops" className="font-semibold">
+        <h3 id="own-crops" className="font-bold">
           {t('crops.types.own')}
         </h3>
         {own.length === 0 ? (
           <p className="text-muted-foreground text-sm">{t('crops.types.noneOwn')}</p>
         ) : (
-          <ul className="bg-card divide-y rounded-lg border">
+          <ul className="bg-card divide-y rounded-lg border shadow-sm">
             {own.map((c) => (
               <li key={c.id} className="flex items-center gap-3 p-3 text-sm">
                 <span className="flex-1 font-medium">{c.name}</span>
@@ -109,7 +109,7 @@ export function CropTypesPage() {
       </section>
 
       <section aria-labelledby="catalog-crops" className="space-y-2">
-        <h3 id="catalog-crops" className="font-semibold">
+        <h3 id="catalog-crops" className="font-bold">
           {t('crops.types.catalog', { count: catalog.length })}
         </h3>
         <p className="text-muted-foreground text-sm">{catalog.map((c) => c.name).join(', ')}</p>

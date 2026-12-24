@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -23,7 +24,11 @@ export function RegisterPage() {
     phone_number: '',
     password: '',
   })
-  const [roles, setRoles] = useState<PlatformRole[]>(['farmer'])
+  // Transport companies arrive from the transport page with their role chosen.
+  const [params] = useSearchParams()
+  const [roles, setRoles] = useState<PlatformRole[]>([
+    params.get('role') === 'transporter' ? 'transporter' : 'farmer',
+  ])
   const [confirm, setConfirm] = useState('')
   const [mismatch, setMismatch] = useState(false)
   const errors = toFormErrors(register.error, t)
@@ -44,6 +49,19 @@ export function RegisterPage() {
       roles,
       preferred_language: (i18n.resolvedLanguage ?? 'en') as Language,
     })
+  }
+
+  if (register.isSuccess) {
+    return (
+      <AuthCard
+        title={t('auth.register.received')}
+        description={t('auth.register.receivedBody', { email: form.email.trim() })}
+      >
+        <Link to="/" className={buttonVariants({ variant: 'outline' })}>
+          {t('auth.register.home')}
+        </Link>
+      </AuthCard>
+    )
   }
 
   return (

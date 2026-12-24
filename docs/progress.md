@@ -791,3 +791,37 @@ Configuration in the hosting accounts only; no code changes, no migrations. In p
 - `netlify.toml`: `agrilinkrw.netlify.app` redirects (301) to `agrilinkrw.teclk.com`; edited locally, not yet committed or deployed.
 - `NETLIFY_PROXY_SECRET` is set in Netlify (product owner, 2026-12-08) and the Render Blueprint now tracks `main`; the signature is still to verify with `/api/v1/health/client/`. First admin, end-to-end tests and Resend still to do.
 - Test data and invited testers only until the legal review (B1).
+
+## Visual restyle (2026-12-24)
+
+Look only, after the product owner's "AgriBusiness OS v0.2" HTML prototype. No API, route, permission, wording or migration changes.
+
+- Tokens (`frontend/src/index.css`): dark green sidebar, pale green canvas, white panels with a soft shadow, mint buttons and notices, gold highlights, soft status pills.
+- Shell: signed-in navigation moved from the top bar to a sidebar (a scrolling strip below 1024 px); farm sections are now a tab bar; farm header and landing hero use the green banner.
+- Dashboard: icons on the figures, tiles for quick actions. New line icons in `components/ui/icons.tsx`; no new dependencies.
+- Differences from the prototype: text is larger (it uses 9-12 px), and its grey and red are darker, to keep the 4.5:1 contrast checks passing. Its sample data and modules that don't exist here were not copied.
+
+**Checks executed (actual results)**: format, lint, typecheck and production build pass; 155 frontend tests pass (8 new contrast checks). Backend untouched, its tests were not run. Screens reviewed with sample data only, not the real API.
+
+## System administrator portal and registration approval (2026-12-24)
+Requested by the product owner (DEC-60, DEC-61). One additive migration (`accounts.0003_registration_approval`); no new dependencies.
+
+- Backend: app `apps.monitoring` (`overview`, `report`, `accounts`, `accounts/{id}/decision`, `farms`), superusers only. Registration creates a pending, inactive account; approval or rejection is emailed and audited.
+- Frontend: `/system` portal with its own menu (Overview, Registrations, People, Registered farms, Reports, Community reports, Account). Administrators are sent there from the farmer pages. Registering now ends on a "Registration received" page.
+- Administrator accounts are made with `manage.py createsuperuser`; a local development one was created, none on staging.
+
+**Before deploying**: run the migration and create a system administrator with a real email address first, otherwise nobody can approve new registrations. Working email delivery is needed for people to learn the decision.
+
+**Caveats**: new text is English only for now. Health covers the API and database, not server CPU, memory or logs. Shops and transport providers are still reviewed in the Django admin.
+
+**Checks executed (actual results)**: ruff, migrations check and OpenAPI validation clean; backend 424 passed; frontend format, lint, types and build pass, 172 tests passed. Register, blocked sign-in, approval and sign-in checked against the local API; screens checked in a browser.
+
+## Transport company portal (2026-12-24)
+Requested by the product owner (DEC-62). One migration (`accounts.0004_transport_company_role`, choices only); no new dependencies.
+
+- Backend: `transporter` role, `/transport/me/dashboard/`, `?order=` filter, completed deliveries on public profiles, listing district on order details.
+- Frontend: company portal; "Transport for this order" on order pages; request form filled in from the order; "Register your transport company" on the public transport page.
+
+**Caveats**: no GPS, payments or ratings. New text is English only. New companies need account approval and a confirmed email before creating a profile. The "Reviewed" badge is still set in the Django admin.
+
+**Checks executed (actual results)**: ruff, migrations check and OpenAPI validation clean; backend 430 passed; frontend format, lint, types and build pass, 182 tests passed. Screens checked in a browser against the local API.

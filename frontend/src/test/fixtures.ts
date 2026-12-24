@@ -26,6 +26,7 @@ export function makeUser(overrides: Partial<CurrentUser> = {}): CurrentUser {
     preferred_language: 'en',
     roles: ['farmer'],
     date_joined: '2026-11-20T08:00:00Z',
+    is_system_admin: false,
     ...overrides,
   }
 }

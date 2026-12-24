@@ -247,7 +247,7 @@ function BatchesTab() {
                   to={`${base}/${batch.id}`}
                   className="bg-card hover:border-primary flex h-full flex-col gap-1 rounded-lg border p-4 shadow-sm transition-colors"
                 >
-                  <h3 className="font-semibold break-words">{batch.name}</h3>
+                  <h3 className="font-bold break-words">{batch.name}</h3>
                   <p className="text-muted-foreground text-sm">
                     {[batch.species.name, batch.purpose].filter(Boolean).join(' · ')}
                   </p>

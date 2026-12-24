@@ -61,23 +61,23 @@ export function FarmLayout() {
 
   return (
     <div className="space-y-6">
-      <header className="bg-card relative overflow-hidden rounded-xl border shadow-sm">
-        <HillsArt className="absolute inset-x-0 bottom-0 h-24 w-full sm:h-28" />
-        <div className="relative px-5 pt-5 pb-20 sm:pb-24">
-          <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+      <header className="from-banner-from to-banner-to relative overflow-hidden rounded-xl bg-linear-110 text-white shadow-sm">
+        <HillsArt className="absolute right-0 bottom-0 h-full w-3/5 mask-l-from-40%" />
+        <div className="relative p-5">
+          <p className="text-banner-foreground text-xs font-extrabold tracking-widest uppercase">
             {t(`farmTypes.${data.farm_type}.label`)}
           </p>
-          <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{data.name}</h1>
-          <p className="text-muted-foreground mt-1 text-sm">{farmLocationLabel(data)}</p>
-          <Badge variant="outline" className="bg-card/80 mt-3">
+          <h1 className="mt-1 text-2xl font-bold">{data.name}</h1>
+          <p className="text-banner-foreground mt-1 text-sm">{farmLocationLabel(data)}</p>
+          <Badge variant="outline" className="text-foreground mt-3 border-transparent">
             {t('farms.detail.yourRole', { role: t(`farmRoles.${data.my_role}`) })}
           </Badge>
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <div className="space-y-6">
         <nav aria-label={t('farmNav.label', { name: data.name })} className="min-w-0">
-          <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:sticky lg:top-32 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
+          <ul className="bg-card flex gap-1 overflow-x-auto rounded-lg border p-1.5 shadow-sm">
             {items.map(({ to, label, icon: Icon, end }) => (
               <li key={to} className="shrink-0">
                 <NavLink
@@ -85,9 +85,9 @@ export function FarmLayout() {
                   end={end}
                   className={({ isActive }) =>
                     cn(
-                      'hover:bg-accent flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap',
+                      'hover:bg-accent flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap sm:min-h-10',
                       isActive
-                        ? 'bg-accent text-accent-foreground'
+                        ? 'bg-accent text-primary font-bold'
                         : 'text-muted-foreground hover:text-foreground',
                     )
                   }

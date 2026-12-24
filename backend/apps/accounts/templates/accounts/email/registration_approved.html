@@ -1,0 +1,8 @@
+{% extends "emails/base.html" %}
+{% block preheader %}<div style="display:none;max-height:0;overflow:hidden;">Your account is approved.</div>{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 16px;font-size:20px;line-height:28px;color:#1f2a24;">Your account is approved</h1>
+<p style="margin:0 0 16px;">Hello{% if user.first_name %} {{ user.first_name }}{% endif %},</p>
+<p style="margin:0;">An administrator approved your {{ app_name }} account. You can now sign in.</p>
+{% include "emails/_button.html" with label="Sign in" %}
+{% endblock %}

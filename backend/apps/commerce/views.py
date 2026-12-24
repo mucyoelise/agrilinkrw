@@ -139,6 +139,7 @@ class OrderQuerysetMixin:
         return Order.objects.filter(Q(buyer=user) | Q(seller__user=user)).select_related(
             "seller__user",
             "buyer",
+            "listing__district",
             "seller_transaction__farm",
             "buyer_transaction__farm",
         )

@@ -135,6 +135,7 @@ def test_public_directory_has_no_contact_details(api, provider, district, far_di
         "max_load_kg",
         "accepting_requests",
         "reviewed",
+        "completed_jobs",
     }
     text = str(item)
     assert "driver@example.com" not in text and "Nshimiyimana" not in text
@@ -262,13 +263,10 @@ def test_provider_can_cancel_scheduled_job(client_for, driver, farmer, job) -> N
     assert client_for(driver).post(u("transport-pickup", rid)).status_code == 409
 
 
-def test_order_link_must_be_own_order(
-    client_for, farmer, stranger, provider, district, other_district, make_user
-) -> None:
+def _make_order(seller, buyer, district):
     from apps.commerce.models import Offer, Order
     from apps.marketplace.models import Inquiry, Listing, SellerProfile
 
-    seller = make_user()
     shop = SellerProfile.objects.create(
         user=seller, shop_name="Shop", seller_type="producer", district=district
     )
@@ -283,9 +281,9 @@ def test_order_link_must_be_own_order(
     )
     inquiry = Inquiry.objects.create(
         listing=listing,
-        buyer=farmer,
+        buyer=buyer,
         seller=shop,
-        last_sender=farmer,
+        last_sender=buyer,
         last_message_at=timezone.now(),
     )
     offer = Offer.objects.create(
@@ -296,11 +294,11 @@ def test_order_link_must_be_own_order(
         status="accepted",
         responded_at=timezone.now(),
     )
-    order = Order.objects.create(
+    return Order.objects.create(
         offer=offer,
         inquiry=inquiry,
         listing=listing,
-        buyer=farmer,
+        buyer=buyer,
         seller=shop,
         title="Potatoes",
         category="crop_produce",
@@ -309,6 +307,12 @@ def test_order_link_must_be_own_order(
         unit_price_rwf=1,
         total_rwf=1,
     )
+
+
+def test_order_link_must_be_own_order(
+    client_for, farmer, stranger, provider, district, other_district, make_user
+) -> None:
+    order = _make_order(make_user(), farmer, district)
     path = u("transport-create-request", provider["id"])
     theirs = request_payload(district, other_district, order=order.pk)
     assert client_for(stranger).post(path, theirs, format="json").status_code == 400
@@ -363,3 +367,107 @@ def test_finance_posting(client_for, make_farm, add_member, make_user, driver, f
     assert removed["finance"] is None
     assert FinancialTransaction.objects.active().filter(source="transport").count() == 1
     assert TransportRequest.objects.get(pk=rid).requester_transaction is None
+
+
+# --- Transport company portal and choosing a company for an order (DEC-62) ---------------------
+def _deliver(client_for, driver, farmer, job_id) -> None:
+    company = client_for(driver)
+    company.post(u("transport-quote", job_id), {"price_rwf": "25000"}, format="json")
+    client_for(farmer).post(u("transport-accept", job_id))
+    company.post(u("transport-pickup", job_id))
+    assert company.post(u("transport-deliver", job_id)).json()["status"] == "delivered"
+
+
+def test_dashboard_needs_a_profile(client_for, stranger, api) -> None:
+    assert client_for(stranger).get(u("transport-my-dashboard")).status_code == 404
+    assert api.get(u("transport-my-dashboard")).status_code in (401, 403)
+
+
+def test_dashboard_shows_only_my_jobs(client_for, driver, farmer, job, district) -> None:
+    body = client_for(driver).get(u("transport-my-dashboard")).json()
+    assert body["provider"]["business_name"] == "Musanze Movers"
+    assert body["counts"] == {
+        "requested": 1,
+        "scheduled": 0,
+        "picked_up": 0,
+        "quoted": 0,
+        "delivered": 0,
+    }
+    assert [r["id"] for r in body["to_do"]] == [job["id"]]
+    assert body["to_do"][0]["role"] == "provider"
+    assert "aline@example.com" not in str(body)
+
+    # Another company sees none of it.
+    rival = client_for(farmer)
+    created = rival.post(
+        u("transport-my-provider"),
+        {
+            "business_name": "Rival",
+            "base_district": district.pk,
+            "service_districts": [district.pk],
+            "vehicle_types": ["car"],
+        },
+        format="json",
+    )
+    assert created.status_code == 201
+    body = rival.get(u("transport-my-dashboard")).json()
+    assert body["to_do"] == [] and body["counts"]["requested"] == 0
+
+
+def test_delivered_jobs_count_in_dashboard_and_directory(
+    client_for, api, driver, farmer, job, district
+) -> None:
+    _deliver(client_for, driver, farmer, job["id"])
+    body = client_for(driver).get(u("transport-my-dashboard")).json()
+    assert body["counts"]["delivered"] == body["delivered_last_30_days"] == 1
+    assert body["value_last_30_days_rwf"] == "25000.00"
+    assert body["to_do"] == []
+    listed = api.get(u("transport-providers") + f"?district={district.pk}").json()
+    assert listed["count"] == 1
+    assert listed["results"][0]["completed_jobs"] == 1
+
+
+def test_directory_lists_companies_taking_requests_first(
+    client_for, api, driver, stranger, provider, district
+) -> None:
+    client_for(stranger).post(
+        u("transport-my-provider"),
+        {
+            "business_name": "A Busy Company",
+            "base_district": district.pk,
+            "service_districts": [district.pk],
+            "vehicle_types": ["car"],
+            "accepting_requests": False,
+        },
+        format="json",
+    )
+    names = [p["business_name"] for p in api.get(u("transport-providers")).json()["results"]]
+    assert names == ["Musanze Movers", "A Busy Company"]
+
+
+def test_requests_for_an_order_are_only_shown_to_the_sender(
+    client_for, driver, farmer, stranger, provider, district, other_district
+) -> None:
+    order = _make_order(farmer, stranger, district)
+    sent = client_for(farmer).post(
+        u("transport-create-request", provider["id"]),
+        request_payload(district, other_district, order=order.pk),
+        format="json",
+    )
+    assert sent.status_code == 201, sent.json()
+    url = u("transport-requests") + f"?order={order.pk}"
+    assert [r["id"] for r in client_for(farmer).get(url).json()["results"]] == [sent.json()["id"]]
+    assert client_for(stranger).get(url).json()["count"] == 0  # the buyer
+    assert client_for(driver).get(url).json()["count"] == 0  # the company can't probe orders
+
+
+def test_order_suggests_the_listing_district_as_pickup(
+    client_for, farmer, stranger, district
+) -> None:
+    order = _make_order(farmer, stranger, district)
+    body = client_for(farmer).get(u("market-order", order.pk)).json()
+    assert body["listing_district"] == {
+        "id": district.pk,
+        "name": district.name,
+        "province": district.parent_id,
+    }

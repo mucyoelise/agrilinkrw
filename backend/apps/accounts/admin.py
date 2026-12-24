@@ -12,7 +12,8 @@ class UserRoleInline(admin.TabularInline):
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     ordering = ["email"]
-    list_display = ["email", "first_name", "last_name", "email_verified_at", "is_staff"]
+    list_display = ["email", "first_name", "last_name", "approval_status", "is_staff"]
+    list_filter = ["approval_status", "is_active", "is_staff"]
     search_fields = ["email", "first_name", "last_name"]
     readonly_fields = ["last_login", "date_joined", "phone_verified_at"]
     inlines = [UserRoleInline]
@@ -33,7 +34,16 @@ class UserAdmin(BaseUserAdmin):
         ),
         (
             "Permissions",
-            {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")},
+            {
+                "fields": (
+                    "approval_status",
+                    "is_active",
+                    "is_staff",
+                    "is_superuser",
+                    "groups",
+                    "user_permissions",
+                )
+            },
         ),
         ("Dates", {"fields": ("last_login", "date_joined")}),
     )

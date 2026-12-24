@@ -1,12 +1,17 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { Badge } from '@/components/ui/badge'
 import { Field } from '@/components/ui/field'
 import { Select } from '@/components/ui/input'
+import { isTransportCompany, useCurrentUser } from '@/features/auth/api'
 import { useAreas } from '@/features/farms/api'
 
-import type { RequestStatus } from './api'
+import { formatCalendarDate, formatRWF } from '@/lib/format'
+import { cn } from '@/lib/utils'
+
+import type { RequestStatus, TransportRequest } from './api'
 
 const STATUS_VARIANT: Record<
   RequestStatus,
@@ -149,5 +154,62 @@ function ProvinceGroup({
         ))}
       </ul>
     </div>
+  )
+}
+
+/** Back to the company dashboard for transport companies, to the directory for everyone else. */
+export function TransportBackLink() {
+  const { t } = useTranslation()
+  const isCompany = isTransportCompany(useCurrentUser().data)
+  return (
+    <Link
+      to={isCompany ? '/transport/dashboard' : '/transport'}
+      className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+    >
+      ← {t(isCompany ? 'transport.company.nav.dashboard' : 'transport.title')}
+    </Link>
+  )
+}
+
+export function RequestList({ requests }: { requests: TransportRequest[] }) {
+  const { t, i18n } = useTranslation()
+  return (
+    <ul className="bg-card divide-y rounded-lg border shadow-sm">
+      {requests.map((r) => (
+        <li key={r.id}>
+          <Link
+            to={`/transport/requests/${r.id}`}
+            className="hover:bg-accent/40 flex flex-wrap items-center gap-3 p-3"
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                'size-2.5 shrink-0 rounded-full',
+                r.needs_action ? 'bg-primary' : 'bg-transparent',
+              )}
+            />
+            <div className="min-w-0 flex-1 basis-48">
+              <p className={cn('break-words', r.needs_action && 'font-semibold')}>
+                {t('transport.requests.route', {
+                  from: r.pickup_district.name,
+                  to: r.dropoff_district.name,
+                })}
+                {r.needs_action && (
+                  <>
+                    {' '}
+                    <span className="sr-only">({t('market.orders.needsAction')})</span>
+                  </>
+                )}
+              </p>
+              <p className="text-muted-foreground text-xs">
+                {r.counterpart} · {formatCalendarDate(r.preferred_date, i18n.language)}
+                {r.quote_rwf && ` · ${formatRWF(r.quote_rwf, i18n.language)}`}
+              </p>
+            </div>
+            <StatusBadge status={r.status} />
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }

@@ -101,7 +101,7 @@ export function CyclesPage() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="font-semibold break-words">{cycleTitle(cycle)}</h3>
+                      <h3 className="font-bold break-words">{cycleTitle(cycle)}</h3>
                       <p className="text-muted-foreground text-sm">
                         {[cycle.plot.name, cycle.season_label].filter(Boolean).join(' · ')}
                       </p>

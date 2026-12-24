@@ -13,10 +13,10 @@ export function EmailVerificationBanner() {
   if (!user || user.email_verified) return null
 
   return (
-    <div className="bg-warning/20 border-b">
+    <div className="bg-warning-soft border-b">
       <div
         role="status"
-        className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 text-sm"
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 text-sm sm:px-6 lg:px-[30px]"
       >
         <span>{t('auth.banner.unverified', { email: user.email })}</span>
         {resend.isSuccess ? (

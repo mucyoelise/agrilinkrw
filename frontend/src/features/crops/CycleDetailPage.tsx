@@ -103,7 +103,7 @@ function CycleDetail({ cycle }: { cycle: PlantingCycle }) {
           >
             ← {t('crops.title')}
           </Link>
-          <h2 className="mt-1 text-xl font-semibold break-words">{cycleTitle(cycle)}</h2>
+          <h2 className="mt-1 text-xl font-bold break-words">{cycleTitle(cycle)}</h2>
           <div className="mt-2">
             <CycleStatusBadge status={cycle.status} />
           </div>

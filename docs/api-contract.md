@@ -41,12 +41,17 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 |---|---|---|---|
 | GET | `/api/v1/health/` | Public | `{status: ok\|degraded, database: ok\|unavailable, version, time}`. HTTP 503 when the database is unavailable |
 | GET | `/api/v1/health/client/` | Staff | `{remote_addr, x_forwarded_for, x_nf_client_connection_ip, signed_proxy, throttle_identity}` for the caller only; verifies proxy settings after deployment (DEC-59) |
+| GET | `/monitoring/overview/` | System admin | Totals and system health (DEC-60) |
+| GET | `/monitoring/report/` | System admin | Livestock by species, growing crops, farms by district |
+| GET | `/monitoring/accounts/` | System admin | Paginated; filters `status`, `role`, `email_verified`, `q` |
+| POST | `/monitoring/accounts/{id}/decision/` | System admin | `{decision: approve\|reject}`; emails the person. 409 if already decided |
+| GET | `/monitoring/farms/` | System admin | Paginated; filters `farm_type`, `q`. No finance or notes |
 | GET | `/api/v1/schema/`, `/api/v1/docs/` | Public | OpenAPI 3 schema / Swagger UI |
 | GET | `/auth/csrf/` | Public | Sets the `csrftoken` cookie |
-| POST | `/auth/register/` | Public, CSRF, `auth` throttle | Email, password, first/last name, optional phone, language, roles. Creates the user, sends the verification email, starts a session. 201 + profile |
-| POST | `/auth/login/` | Public, CSRF, `auth` throttle | 200 + profile. Generic `{"detail": "Invalid email or password."}` on failure |
+| POST | `/auth/register/` | Public, CSRF, `auth` throttle | Email, password, first/last name, optional phone, language, roles. Creates a **pending** user (DEC-61) and sends the verification email; no session. 201 + profile |
+| POST | `/auth/login/` | Public, CSRF, `auth` throttle | 200 + profile. Generic `{"detail": "Invalid email or password."}` on failure; 403 with the reason when the registration is pending or rejected |
 | POST | `/auth/logout/` | Session | 204 |
-| GET / PATCH | `/auth/me/` | Session | Own profile. Email is read-only; `roles` replaces the set; changing `phone_number` clears its verification |
+| GET / PATCH | `/auth/me/` | Session | Own profile. Email and `is_system_admin` are read-only; `roles` replaces the set; changing `phone_number` clears its verification |
 | POST | `/auth/password/change/` | Session, `auth` throttle | `current_password`, `new_password`. Keeps the current session; other sessions are invalidated |
 | POST | `/auth/password/reset/` | Public, CSRF, `auth` throttle | Always 200 with the same message (no account enumeration) |
 | POST | `/auth/password/reset/confirm/` | Public, CSRF, `auth` throttle | `uid`, `token`, `new_password`. Single use, 2-hour expiry; also confirms the email |
@@ -130,6 +135,8 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | POST | `/transport/requests/{id}/accept/`, `/cancel/` (`{reason}`) | Requester (provider may cancel once scheduled) | Same rules |
 | POST / DELETE | `/transport/requests/{id}/finance/` | Parties; farm owner/manager | As for orders: `{farm}`; same farm again 200, another farm 409, non-member 404, worker 403; DELETE voids |
 | GET | `/transport/notifications/` | Session | `{provider, requester, total}`: requests waiting for the user |
+| GET | `/transport/me/dashboard/` | Signed in | My transport business: profile, job counts, last 30 days, next jobs. 404 without a profile (DEC-62) |
+| GET | `/transport/requests/?order={id}` | Signed in | Only the requests I sent for that marketplace order |
 
 **Community (Phase 6b, DEC-47 to DEC-50)**
 

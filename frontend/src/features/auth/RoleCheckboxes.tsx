@@ -16,7 +16,7 @@ export function RoleCheckboxes({
     <fieldset className="space-y-2" aria-describedby={error ? 'roles-error' : undefined}>
       <legend className="text-sm font-medium">{t('roles.legend')}</legend>
       <p className="text-muted-foreground text-xs">{t('roles.hint')}</p>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-2">
         {PLATFORM_ROLES.map((role) => {
           const checked = value.includes(role)
           return (

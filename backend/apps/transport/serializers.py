@@ -34,6 +34,7 @@ class PublicProviderSerializer(serializers.ModelSerializer):
     reviewed = serializers.SerializerMethodField()
     base_district = serializers.SerializerMethodField()
     service_districts = serializers.SerializerMethodField()
+    completed_jobs = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = TransportProvider
@@ -47,6 +48,7 @@ class PublicProviderSerializer(serializers.ModelSerializer):
             "max_load_kg",
             "accepting_requests",
             "reviewed",
+            "completed_jobs",
         ]
 
     def get_reviewed(self, provider) -> bool:
@@ -231,6 +233,24 @@ class RequestSerializer(serializers.ModelSerializer):
         if role == "provider":
             return s in ("requested", "scheduled", "picked_up")
         return s == "quoted"
+
+
+class ProviderJobCountsSerializer(serializers.Serializer):
+    requested = serializers.IntegerField()
+    quoted = serializers.IntegerField()
+    scheduled = serializers.IntegerField()
+    picked_up = serializers.IntegerField()
+    delivered = serializers.IntegerField()
+
+
+class ProviderDashboardSerializer(serializers.Serializer):
+    """A provider's own overview. Values are agreed quotes; AgriLink handles no payments."""
+
+    provider = MyProviderSerializer()
+    counts = ProviderJobCountsSerializer()
+    delivered_last_30_days = serializers.IntegerField()
+    value_last_30_days_rwf = serializers.DecimalField(max_digits=16, decimal_places=2)
+    to_do = RequestSerializer(many=True)
 
 
 class EventSerializer(serializers.ModelSerializer):

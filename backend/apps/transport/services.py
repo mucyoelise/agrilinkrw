@@ -6,9 +6,11 @@ side gets 403. Status is only what the provider records — never a GPS position
 """
 
 import logging
+from datetime import timedelta
+from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q, Sum
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
@@ -39,7 +41,11 @@ def _conflict(message: str) -> Conflict:
 
 
 def public_providers():
-    return TransportProvider.objects.filter(suspended_at__isnull=True)
+    return TransportProvider.objects.filter(suspended_at__isnull=True).annotate(
+        completed_jobs=Count(
+            "requests", filter=Q(requests__status=RequestStatus.DELIVERED), distinct=True
+        )
+    )
 
 
 def provider_of(user) -> TransportProvider | None:
@@ -274,12 +280,31 @@ def remove_from_finance(req: TransportRequest, user) -> TransportRequest:
     return req
 
 
+PROVIDER_TO_DO = (RequestStatus.REQUESTED, RequestStatus.SCHEDULED, RequestStatus.PICKED_UP)
+OVERVIEW_STATUSES = (*PROVIDER_TO_DO, RequestStatus.QUOTED, RequestStatus.DELIVERED)
+
+
+def provider_overview(provider: TransportProvider) -> dict:
+    """Job totals for the provider's own dashboard (DEC-62)."""
+    recent = Q(delivered_at__gte=timezone.now() - timedelta(days=30))
+    totals = provider.requests.aggregate(
+        **{str(s): Count("pk", filter=Q(status=s)) for s in OVERVIEW_STATUSES},
+        recent_count=Count("pk", filter=recent),
+        recent_value=Sum("quote_rwf", filter=recent),
+    )
+    return {
+        "delivered_last_30_days": totals.pop("recent_count"),
+        "value_last_30_days_rwf": totals.pop("recent_value") or Decimal("0"),
+        "counts": totals,
+    }
+
+
 def action_counts(user) -> dict:
     """Requests waiting for this user: providers quote new ones, requesters answer quotes."""
     counts = {
         "provider": TransportRequest.objects.filter(
             provider__user=user,
-            status__in=[RequestStatus.REQUESTED, RequestStatus.SCHEDULED, RequestStatus.PICKED_UP],
+            status__in=PROVIDER_TO_DO,
         ).count(),
         "requester": TransportRequest.objects.filter(
             requester=user, status=RequestStatus.QUOTED

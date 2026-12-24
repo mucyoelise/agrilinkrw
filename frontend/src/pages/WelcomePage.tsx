@@ -70,7 +70,7 @@ export function WelcomePage() {
 function Step({ done, title, children }: { done: boolean; title: string; children: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <li className="bg-card flex items-start gap-3 rounded-lg border p-4">
+    <li className="bg-card flex items-start gap-3 rounded-lg border p-4 shadow-sm">
       <span
         aria-hidden="true"
         className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${done ? 'bg-success text-success-foreground border-transparent' : ''}`}

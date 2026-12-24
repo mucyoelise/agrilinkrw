@@ -15,6 +15,7 @@ urlpatterns = [
         name="transport-create-request",
     ),
     path("me/provider/", views.MyProviderView.as_view(), name="transport-my-provider"),
+    path("me/dashboard/", views.MyDashboardView.as_view(), name="transport-my-dashboard"),
     path("requests/", views.RequestListView.as_view(), name="transport-requests"),
     path("requests/<int:request_id>/", views.RequestDetailView.as_view(), name="transport-request"),
     path("requests/<int:request_id>/quote/", views.QuoteView.as_view(), name="transport-quote"),

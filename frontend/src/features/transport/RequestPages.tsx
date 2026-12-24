@@ -9,6 +9,7 @@ import { Input, Select, Textarea } from '@/components/ui/input'
 import { LoadingState } from '@/components/ui/spinner'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { isTransportCompany, useCurrentUser } from '@/features/auth/api'
 import { useFarms } from '@/features/farms/api'
 import { isValidAmount } from '@/features/finance/api'
 import { isApiError } from '@/lib/api'
@@ -24,54 +25,58 @@ import {
   type TransportRequestDetail,
 } from './api'
 import { NoTrackingNote } from './DirectoryPages'
-import { StatusBadge } from './parts'
+import { RequestList, StatusBadge, TransportBackLink } from './parts'
 
 export function TransportRequestsPage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
+  const { data: user } = useCurrentUser()
+  const isCompany = isTransportCompany(user)
   const [params, setParams] = useSearchParams()
-  const role = params.get('role') === 'provider' ? 'provider' : 'requester'
+  const role = isCompany || params.get('role') === 'provider' ? 'provider' : 'requester'
   const requests = useTransportRequests(role)
   const counts = useTransportNotifications(true).data
 
   return (
     <div className="space-y-5">
       <div>
-        <Link
-          to="/transport"
-          className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
+        <TransportBackLink />
+        <h1 className="mt-1 text-2xl font-bold">
+          {t(isCompany ? 'transport.company.nav.jobs' : 'transport.requests.title')}
+        </h1>
+      </div>
+      {!isCompany && (
+        <div
+          role="tablist"
+          aria-label={t('transport.requests.title')}
+          className="bg-muted flex w-fit rounded-md p-1"
         >
-          ← {t('transport.title')}
-        </Link>
-        <h1 className="mt-1 text-2xl font-bold">{t('transport.requests.title')}</h1>
-      </div>
-      <div
-        role="tablist"
-        aria-label={t('transport.requests.title')}
-        className="bg-muted flex w-fit rounded-md p-1"
-      >
-        {(['requester', 'provider'] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={role === value}
-            onClick={() =>
-              setParams(value === 'requester' ? {} : { role: value }, { replace: true })
-            }
-            className={cn(
-              'min-h-9 rounded px-3 text-sm font-medium',
-              role === value ? 'bg-card shadow-sm' : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {t(value === 'requester' ? 'transport.requests.mine' : 'transport.requests.jobs')}
-            {(counts?.[value] ?? 0) > 0 && (
-              <span className="bg-primary text-primary-foreground ml-2 rounded-full px-1.5 text-xs">
-                {counts?.[value]} <span className="sr-only">{t('market.orders.needsAction')}</span>
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+          {(['requester', 'provider'] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={role === value}
+              onClick={() =>
+                setParams(value === 'requester' ? {} : { role: value }, { replace: true })
+              }
+              className={cn(
+                'min-h-9 rounded px-3 text-sm font-medium',
+                role === value
+                  ? 'bg-card shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {t(value === 'requester' ? 'transport.requests.mine' : 'transport.requests.jobs')}
+              {(counts?.[value] ?? 0) > 0 && (
+                <span className="bg-primary text-primary-foreground ml-2 rounded-full px-1.5 text-xs">
+                  {counts?.[value]}{' '}
+                  <span className="sr-only">{t('market.orders.needsAction')}</span>
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
       {requests.isPending && <LoadingState label={t('common.loading')} />}
       {requests.isError && <LoadError onRetry={() => void requests.refetch()} />}
       {requests.data?.count === 0 && (
@@ -80,45 +85,7 @@ export function TransportRequestsPage() {
           body={t(`transport.requests.empty.${role}.body`)}
         />
       )}
-      {requests.data && requests.data.count > 0 && (
-        <ul className="bg-card divide-y rounded-lg border shadow-sm">
-          {requests.data.results.map((r) => (
-            <li key={r.id}>
-              <Link
-                to={`/transport/requests/${r.id}`}
-                className="hover:bg-accent/40 flex flex-wrap items-center gap-3 p-3"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'size-2.5 shrink-0 rounded-full',
-                    r.needs_action ? 'bg-primary' : 'bg-transparent',
-                  )}
-                />
-                <div className="min-w-0 flex-1 basis-48">
-                  <p className={cn('break-words', r.needs_action && 'font-semibold')}>
-                    {t('transport.requests.route', {
-                      from: r.pickup_district.name,
-                      to: r.dropoff_district.name,
-                    })}
-                    {r.needs_action && (
-                      <>
-                        {' '}
-                        <span className="sr-only">({t('market.orders.needsAction')})</span>
-                      </>
-                    )}
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    {r.counterpart} · {formatCalendarDate(r.preferred_date, i18n.language)}
-                    {r.quote_rwf && ` · ${formatRWF(r.quote_rwf, i18n.language)}`}
-                  </p>
-                </div>
-                <StatusBadge status={r.status} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      {requests.data && requests.data.count > 0 && <RequestList requests={requests.data.results} />}
       <NoTrackingNote />
     </div>
   )
@@ -283,10 +250,10 @@ export function TransportRequestPage() {
       <FinanceBox request={data} />
 
       <section aria-labelledby="history-title" className="space-y-2">
-        <h2 id="history-title" className="font-semibold">
+        <h2 id="history-title" className="font-bold">
           {t('market.orders.history')}
         </h2>
-        <ol className="bg-card divide-y rounded-lg border text-sm">
+        <ol className="bg-card divide-y rounded-lg border text-sm shadow-sm">
           {data.events.map((e) => (
             <li key={e.id} className="flex flex-wrap justify-between gap-2 p-3">
               <span>
@@ -357,7 +324,11 @@ function QuoteForm({ request, onDone }: { request: TransportRequestDetail; onDon
   }
 
   return (
-    <form onSubmit={submit} noValidate className="bg-card space-y-3 rounded-lg border p-4">
+    <form
+      onSubmit={submit}
+      noValidate
+      className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
+    >
       {errors.form && <Alert variant="error">{errors.form}</Alert>}
       <Field label={t('transport.actions.price')} error={local ?? errors.fields.price_rwf}>
         <Input
@@ -410,7 +381,11 @@ function ReasonForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="bg-card space-y-3 rounded-lg border p-4">
+    <form
+      onSubmit={submit}
+      noValidate
+      className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
+    >
       {errors.form && <Alert variant="error">{errors.form}</Alert>}
       <Field
         label={t('transport.actions.reason')}
@@ -444,8 +419,11 @@ function FinanceBox({ request }: { request: TransportRequestDetail }) {
   if (request.status !== 'delivered') return null
 
   return (
-    <section aria-labelledby="finance-title" className="bg-card space-y-3 rounded-lg border p-4">
-      <h2 id="finance-title" className="font-semibold">
+    <section
+      aria-labelledby="finance-title"
+      className="bg-card space-y-3 rounded-lg border p-4 shadow-sm"
+    >
+      <h2 id="finance-title" className="font-bold">
         {t('market.orders.finance.title')}
       </h2>
       {request.finance ? (

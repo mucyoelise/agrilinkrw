@@ -3,9 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
-import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { CheckIcon, PlusIcon } from '@/components/ui/icons'
+import {
+  ActivityIcon,
+  AlertIcon,
+  CheckIcon,
+  FinanceIcon,
+  LivestockIcon,
+  PlotIcon,
+  PlusIcon,
+} from '@/components/ui/icons'
 import { LoadingState } from '@/components/ui/spinner'
 import { LoadError } from '@/components/ui/states'
 import { useCurrentUser } from '@/features/auth/api'
@@ -19,6 +26,7 @@ import { addDays, formatCalendarDate, formatRWF } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 import { useDashboard, type Dashboard } from './api'
+import { StatCard } from './StatCard'
 
 /** Farm overview. Every figure comes from the dashboard API (derived from saved records). */
 export function DashboardPage() {
@@ -45,10 +53,10 @@ function DashboardView({ data }: { data: Dashboard }) {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+        <p className="text-primary text-xs font-extrabold tracking-widest uppercase">
           {t('dashboard.today')}
         </p>
-        <p className="text-xl font-semibold">
+        <p className="text-2xl font-bold tracking-tight">
           {formatCalendarDate(data.today, lang, { dateStyle: 'full' })}
         </p>
         {me?.first_name && (
@@ -62,9 +70,10 @@ function DashboardView({ data }: { data: Dashboard }) {
 
       {actionError !== null && <Alert variant="error">{toFormErrors(actionError, t).form}</Alert>}
 
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-4">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4">
         <StatCard
           label={t('dashboard.stats.plots')}
+          icon={PlotIcon}
           value={String(data.plots.count)}
           detail={[
             t('dashboard.stats.plotsArea', {
@@ -80,6 +89,7 @@ function DashboardView({ data }: { data: Dashboard }) {
         {keepsLivestock && (
           <StatCard
             label={t('dashboard.stats.animals')}
+            icon={LivestockIcon}
             value={String(data.livestock.head_count)}
             detail={[
               data.livestock.by_species
@@ -101,11 +111,13 @@ function DashboardView({ data }: { data: Dashboard }) {
         )}
         <StatCard
           label={t('dashboard.stats.dueToday')}
+          icon={ActivityIcon}
           value={String(data.activities.due_today)}
           detail={t('dashboard.stats.upcoming', { count: data.activities.upcoming })}
         />
         <StatCard
           label={t('dashboard.stats.overdue')}
+          icon={AlertIcon}
           value={String(data.activities.overdue)}
           detail={t('dashboard.stats.doneRecently', { count: data.activities.done_last_30_days })}
           tone={data.activities.overdue > 0 ? 'warning' : undefined}
@@ -113,6 +125,7 @@ function DashboardView({ data }: { data: Dashboard }) {
         {data.finance ? (
           <StatCard
             label={t('dashboard.stats.net')}
+            icon={FinanceIcon}
             value={formatRWF(data.finance.net, lang)}
             detail={t('dashboard.stats.incomeExpense', {
               income: formatRWF(data.finance.income, lang),
@@ -123,6 +136,7 @@ function DashboardView({ data }: { data: Dashboard }) {
         ) : (
           <StatCard
             label={t('dashboard.stats.totalActivities')}
+            icon={ActivityIcon}
             value={String(data.activities.total)}
             detail={t('dashboard.stats.totalActivitiesHint')}
           />
@@ -161,10 +175,10 @@ function DashboardView({ data }: { data: Dashboard }) {
       <WeekView data={data} onError={setActionError} />
 
       <section aria-labelledby="quick-actions" className="space-y-3">
-        <h2 id="quick-actions" className="text-lg font-semibold">
+        <h2 id="quick-actions" className="text-lg font-bold">
           {t('dashboard.quick.title')}
         </h2>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-2.5">
           <QuickAction to={`${base}/activities/new?status=done`}>
             {t('activities.recordDone')}
           </QuickAction>
@@ -201,45 +215,15 @@ function DashboardView({ data }: { data: Dashboard }) {
   )
 }
 
-function StatCard({
-  label,
-  value,
-  detail,
-  tone,
-}: {
-  label: string
-  value: string
-  detail: string
-  tone?: 'warning' | 'destructive'
-}) {
-  return (
-    <div
-      className={cn(
-        'bg-card rounded-lg border p-4 shadow-sm',
-        tone === 'warning' && 'border-warning/70',
-        tone === 'destructive' && 'border-destructive/50',
-      )}
-    >
-      <dt className="text-muted-foreground text-sm">{label}</dt>
-      <dd>
-        <span
-          className={cn(
-            'mt-1 block text-2xl font-semibold tabular-nums',
-            tone === 'destructive' && 'text-destructive',
-          )}
-        >
-          {value}
-        </span>
-        <span className="text-muted-foreground mt-1 block text-xs">{detail}</span>
-      </dd>
-    </div>
-  )
-}
-
 function QuickAction({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className={buttonVariants({ variant: 'outline', className: 'min-h-11' })}>
-      <PlusIcon className="size-4" />
+    <Link
+      to={to}
+      className="bg-card hover:border-primary flex min-h-14 items-center gap-3 rounded-lg border p-3 text-sm font-medium shadow-sm transition-colors"
+    >
+      <span className="bg-secondary text-primary flex size-8 shrink-0 items-center justify-center rounded-md">
+        <PlusIcon className="size-4" />
+      </span>
       {children}
     </Link>
   )
@@ -261,7 +245,7 @@ function WeekView({ data, onError }: { data: Dashboard; onError: (error: unknown
   return (
     <section aria-labelledby="week-title" className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 id="week-title" className="text-lg font-semibold">
+        <h2 id="week-title" className="text-lg font-bold">
           {t('dashboard.week.title')}
         </h2>
         <Link
@@ -394,7 +378,7 @@ function GettingStarted({ data }: { data: Dashboard }) {
             aria-valuenow={completed}
             className="bg-muted mt-2 h-2 overflow-hidden rounded-full"
           >
-            <div className="bg-primary h-full rounded-full" style={{ width: `${percent}%` }} />
+            <div className="bg-progress h-full rounded-full" style={{ width: `${percent}%` }} />
           </div>
         </div>
       </CardHeader>

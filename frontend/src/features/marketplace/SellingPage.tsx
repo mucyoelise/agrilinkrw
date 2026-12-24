@@ -195,7 +195,7 @@ function MyListings() {
   return (
     <section aria-labelledby="my-listings" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="my-listings" className="text-lg font-semibold">
+        <h2 id="my-listings" className="text-lg font-bold">
           {t('market.selling.listings')}
         </h2>
         <Link to="/market/selling/listings/new" className={buttonVariants()}>

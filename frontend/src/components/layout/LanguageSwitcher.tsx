@@ -18,7 +18,7 @@ export function LanguageSwitcher() {
       </label>
       <Select
         id={id}
-        className="h-9 w-auto"
+        className="h-9 w-auto max-w-28 sm:max-w-none"
         value={i18n.resolvedLanguage ?? 'en'}
         onChange={(event) => {
           const language = event.target.value as Language

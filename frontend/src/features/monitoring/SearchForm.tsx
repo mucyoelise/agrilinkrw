@@ -1,0 +1,67 @@
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { Button } from '@/components/ui/button'
+import { Input, Select } from '@/components/ui/input'
+
+export function SearchForm({
+  label,
+  onSearch,
+  children,
+}: {
+  label: string
+  onSearch: (q: string) => void
+  children?: ReactNode
+}) {
+  const { t } = useTranslation()
+  const [q, setQ] = useState('')
+  return (
+    <form
+      role="search"
+      className="flex flex-wrap items-center gap-3"
+      onSubmit={(event: FormEvent) => {
+        event.preventDefault()
+        onSearch(q.trim())
+      }}
+    >
+      <Input
+        type="search"
+        aria-label={label}
+        placeholder={label}
+        className="max-w-md flex-1 basis-56"
+        maxLength={100}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      <Button type="submit">{t('market.search.submit')}</Button>
+      {children}
+    </form>
+  )
+}
+
+export function FilterSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: string
+  options: [value: string, label: string][]
+  onChange: (value: string) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <Select className="w-44" value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">{t('system.people.all')}</option>
+        {options.map(([key, text]) => (
+          <option key={key} value={key}>
+            {text}
+          </option>
+        ))}
+      </Select>
+    </label>
+  )
+}

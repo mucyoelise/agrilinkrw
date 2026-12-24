@@ -57,6 +57,19 @@ describe('sign in', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password.')
   })
 
+  it('explains that a registration is still waiting for approval', async () => {
+    const user = userEvent.setup()
+    const detail = 'Your account is waiting for approval by an administrator.'
+    mockApi({ ...anonymousMe, 'POST /auth/login/': [403, { detail }] })
+    renderRoute('/login')
+
+    await user.type(await screen.findByLabelText('Email address'), 'a@example.com')
+    await user.type(screen.getByLabelText('Password'), 'right')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(detail)
+  })
+
   it('explains rate limiting', async () => {
     const user = userEvent.setup()
     mockApi({ ...anonymousMe, 'POST /auth/login/': [429, { detail: 'Throttled' }] })
@@ -122,15 +135,11 @@ describe('registration', () => {
     expect(screen.getByText(/valid Rwandan mobile number/)).toBeVisible()
   })
 
-  it('registers with selected roles and opens the onboarding checklist', async () => {
+  it('registers with selected roles and explains that approval is needed', async () => {
     const user = userEvent.setup()
     const { calls } = mockApi({
       ...anonymousMe,
-      'POST /auth/register/': (body) => [
-        201,
-        makeUser({ email_verified: false, roles: (body as { roles: [] }).roles }),
-      ],
-      'GET /farms/?page_size=100': [200, paginated([])],
+      'POST /auth/register/': [201, { detail: 'Received' }],
     })
     renderRoute('/register')
 
@@ -138,7 +147,9 @@ describe('registration', () => {
     await user.click(screen.getByRole('checkbox', { name: /buyer/i }))
     await user.click(screen.getByRole('button', { name: 'Create account' }))
 
-    expect(await screen.findByRole('heading', { name: 'Welcome, Aline' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Registration received' }),
+    ).toBeInTheDocument()
     expect(calls.find((c) => c.path === '/auth/register/')!.body).toMatchObject({
       first_name: 'Aline',
       email: 'aline@example.com',
@@ -146,12 +157,7 @@ describe('registration', () => {
       roles: ['farmer', 'buyer'],
       preferred_language: 'en',
     })
-    expect(screen.getByRole('link', { name: 'Register a farm' })).toHaveAttribute(
-      'href',
-      '/farms/new?first=1',
-    )
-    // Unverified users see the verification banner.
-    expect(screen.getByText(/Please confirm your email address/)).toBeInTheDocument()
+    expect(screen.getByText(/administrator will review/i)).toHaveTextContent('aline@example.com')
   })
 })
 
