@@ -21,14 +21,18 @@ type FieldProps = {
 /**
  * After a form submit fails, move focus to its first invalid field so screen readers announce
  * the field and its error (WCAG 3.3.1, 4.1.3). Only when focus is already inside that form
- * (the user just submitted it), so an error never pulls focus from elsewhere on the page.
+ * or on one of its buttons (the user just submitted it), so an error never pulls focus from elsewhere on the page.
  */
 function useFocusFirstError(id: string, error: string | undefined) {
   useEffect(() => {
     if (!error) return
     const control = document.getElementById(id)
     const form = control?.closest('form')
-    if (!control || !form || !form.contains(document.activeElement)) return
+    const active = document.activeElement
+    if (!control || !form || !active) return
+    // A button can belong to a form without being inside it (its `form` attribute).
+    const ownButton = active instanceof HTMLButtonElement && active.form === form
+    if (!form.contains(active) && !ownButton) return
     if (form.querySelector('[aria-invalid="true"]') === control) control.focus()
   }, [id, error])
 }

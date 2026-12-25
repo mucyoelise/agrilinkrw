@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/icons'
 import { LoadingState } from '@/components/ui/loading'
 import { useCurrentUser, useLogout } from '@/features/auth/api'
+import { IdleSignOut } from '@/features/auth/IdleSignOut'
 import { EmailVerificationBanner } from '@/features/auth/EmailVerificationBanner'
 import { useFarms } from '@/features/farms/api'
 import { FarmSwitcher } from '@/features/farms/FarmSwitcher'
@@ -455,6 +456,9 @@ export function AppShell() {
           )}
         </header>
         <EmailVerificationBanner />
+        {user?.idle_timeout_seconds && (
+          <IdleSignOut key={user.id} timeoutMs={user.idle_timeout_seconds * 1000} />
+        )}
 
         <PageProgress />
         <RouteFocus />

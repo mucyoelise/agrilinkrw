@@ -69,6 +69,10 @@ export function TransportRequestPage() {
   }
   const data = req.data
   const provider = data.role === 'provider'
+  const chat =
+    data.chat === null
+      ? undefined
+      : `/messages/transport/${data.chat}${provider ? '?role=provider' : ''}`
 
   return (
     <div className="max-w-3xl space-y-5">
@@ -87,21 +91,18 @@ export function TransportRequestPage() {
               to: data.dropoff_district.name,
             })}
           </h1>
-          <StatusBadge status={data.status} />
+          <StatusBadge request={data} />
         </div>
         <p className="text-muted-foreground text-sm">
           {provider
             ? t('transport.requests.from', { name: data.counterpart })
             : t('transport.requests.with', { name: data.counterpart })}
-          {(data.chat !== null || !provider) && (
+          {/* While a quote is open, companies have a button for this below. */}
+          {(!provider || (chat && !data.actions.includes('quote'))) && (
             <>
               {' · '}
               <Link
-                to={
-                  data.chat === null
-                    ? `/messages/transport/new/${data.provider.id}`
-                    : `/messages/transport/${data.chat}${provider ? '?role=provider' : ''}`
-                }
+                to={chat ?? `/messages/transport/new/${data.provider.id}`}
                 className="text-primary underline underline-offset-4 hover:decoration-2"
               >
                 {t('messages.transport.open')}
@@ -152,7 +153,7 @@ export function TransportRequestPage() {
       </div>
 
       <NextStep request={data} />
-      <RequestActions request={data} />
+      <RequestActions request={data} negotiateIn={chat} />
 
       <FinanceBox request={data} />
 

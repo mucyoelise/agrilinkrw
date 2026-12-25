@@ -38,6 +38,7 @@ Optional later:
 
 ## 4. Authentication and isolation
 - Prefer secure, HttpOnly session cookies with CSRF for a same-site deployment; if frontend/API use separate origins, explicitly design CORS, CSRF, session and cookie behavior before implementation.
+- Inactive users are signed out by the server (`apps/accounts/sessions.py`, DEC-69); the frontend only warns and leaves the page.
 - Never use role selection in the frontend as authorization. Enforce server-side membership on every farm-scoped queryset and object access.
 - Use a role relationship for platform capabilities and farm membership for farm-local capabilities.
 - Public listings must expose an explicit public projection, not a serialized private farm object.

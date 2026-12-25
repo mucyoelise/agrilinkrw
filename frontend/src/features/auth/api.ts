@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
 
+import { rememberIdleSignOut } from '@/lib/activity'
 import { api, isApiError } from '@/lib/api'
 
 export type PlatformRole = 'farmer' | 'buyer' | 'supplier' | 'transporter'
@@ -20,6 +22,8 @@ export type CurrentUser = {
   is_system_admin: boolean
   /** Portals this account can open, worked out by the API (DEC-63). */
   portals?: ('system' | 'user' | 'transport' | 'coop')[]
+  /** Sign out after this long without activity (DEC-69); the server enforces it too. */
+  idle_timeout_seconds?: number
 }
 
 export type RegisterInput = {
@@ -78,7 +82,10 @@ export function useLogin() {
   return useMutation({
     mutationFn: (input: { email: string; password: string }) =>
       api.post<CurrentUser>('/auth/login/', input),
-    onSuccess: (user) => resetSessionCache(queryClient, user),
+    onSuccess: (user) => {
+      rememberIdleSignOut(false)
+      resetSessionCache(queryClient, user)
+    },
   })
 }
 
@@ -95,6 +102,17 @@ export function useLogout() {
     mutationFn: () => api.post<void>('/auth/logout/'),
     onSettled: () => resetSessionCache(queryClient, null),
   })
+}
+
+/** Leaves the signed-in screens at once, then ends the session on the server (DEC-69). */
+export function useIdleSignOut() {
+  const queryClient = useQueryClient()
+  return useCallback(() => {
+    rememberIdleSignOut(true)
+    resetSessionCache(queryClient, null)
+    // The server ends inactive sessions by itself, so being offline here is fine.
+    api.post<void>('/auth/logout/').catch(() => {})
+  }, [queryClient])
 }
 
 export function useUpdateProfile() {

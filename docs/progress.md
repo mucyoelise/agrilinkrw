@@ -909,3 +909,21 @@ Requested by the product owner. Frontend only; no new dependencies.
 - A progress line at the top while a page's code downloads.
 
 **Checks executed (actual results)**: frontend format, lint, types and build pass, 273 tests passed. The opening screen and the loading states of Marketplace, Messages, Farm finance and Orders (narrow) checked in a browser with a deliberately slow test server; the progress line is covered by an automated test only.
+
+## Automatic sign-out after inactivity (2026-12-25)
+Requested by the product owner (DEC-69). No migration and no new dependencies.
+
+- Backend: `apps/accounts/sessions.py` ends sessions after 30 minutes without activity (`DJANGO_SESSION_IDLE_MINUTES`, minimum 5); this includes the Django admin. The session cookie ends with the browser.
+- Frontend: `IdleSignOut.tsx` warns during the last minute, then leaves the signed-in screens; the sign-in page explains why and returns to the same page afterwards. Activity in one tab counts for all tabs.
+
+**Caveats**: everyone has to sign in once more after the deployment. Text typed into a form but not saved is lost at sign-out. On phones, closing the browser can also sign the user out. New text is English only.
+
+**Checks executed (actual results)**: ruff, format, migrations check and OpenAPI validation clean; backend 519 passed; frontend format, lint, types and build pass, 278 tests passed. The warning, the sign-out and the refused session checked in a browser on a throwaway database with a 5-minute limit.
+
+## Listing buttons and negotiating in chat (2026-12-25)
+Requested by the product owner. Frontend only; no new dependencies.
+
+- Listing page: Publish, Save, Close and Delete are at the end of the page, after Stock and Photos, with save errors next to them.
+- Transport request page: companies get "Negotiate in chat" instead of the quote button; quotes are sent from the request's card in the chat (DEC-70). Their label for a quoted request is now "Quote sent" instead of "Quote received".
+
+**Checks executed (actual results)**: frontend format, lint, types and build pass, 280 tests passed. Saving a listing (also without a title), and a message and quote sent from the chat, checked in a browser on a throwaway database.

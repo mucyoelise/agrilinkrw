@@ -43,7 +43,7 @@
 | P8 | Breach response owner and contact | Name a person and a backup; add to the runbook §9 | ☐ Decide |
 
 ## 4. Already in place (technical measures)
-- Passwords hashed (Django PBKDF2); sessions in HTTP-only, Secure, SameSite=Lax cookies; CSRF protection; rate limits on login, registration and writes (Phase 7 fixed a bypass, DEC-55).
+- Passwords hashed (Django PBKDF2); sessions in HTTP-only, Secure, SameSite=Lax cookies; automatic sign-out after inactivity (DEC-69); CSRF protection; rate limits on login, registration and writes (Phase 7 fixed a bypass, DEC-55).
 - Farm data scoped to members on the server; non-members get 404; tested route by route (`apps/core/tests/test_authorization_sweep.py`).
 - Public pages use explicit projections without email, phone or full names (DEC-34, DEC-44, DEC-48).
 - Photo metadata (camera, GPS) removed on upload.

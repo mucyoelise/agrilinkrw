@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { SubmitButton } from '@/components/ui/submit-button'
+import { wasIdleSignOut } from '@/lib/activity'
 import { toFormErrors } from '@/lib/errors'
 
 import { useLogin } from './api'
@@ -41,6 +42,9 @@ export function LoginPage() {
       }
     >
       <form onSubmit={onSubmit} noValidate className="space-y-4">
+        {!login.error && wasIdleSignOut() && (
+          <Alert variant="warning">{t('auth.idle.signedOut')}</Alert>
+        )}
         {errors.form && <Alert variant="error">{errors.form}</Alert>}
         <Field label={t('fields.email')} error={errors.fields.email}>
           <Input

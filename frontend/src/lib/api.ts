@@ -1,3 +1,5 @@
+import { idleMs } from './activity'
+
 /**
  * Same-origin API client. Session cookies are sent automatically; unsafe methods include
  * Django's CSRF token (fetched once from /auth/csrf/ when the cookie is missing).
@@ -45,6 +47,8 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const method = (init.method ?? 'GET').toUpperCase()
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
+  // Lets the server tell background refreshes from someone using the app (DEC-69).
+  headers.set('X-Idle-Seconds', String(Math.ceil(idleMs() / 1000)))
   if (!SAFE_METHODS.has(method)) {
     const csrf = await ensureCsrfToken()
     if (csrf) headers.set('X-CSRFToken', csrf)

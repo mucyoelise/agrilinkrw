@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
@@ -40,6 +41,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
     roles = RolesField(read_only=True)
     is_system_admin = serializers.BooleanField(source="is_superuser", read_only=True)
     portals = serializers.SerializerMethodField()
+    idle_timeout_seconds = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -56,6 +58,7 @@ class CurrentUserSerializer(serializers.ModelSerializer):
             "date_joined",
             "is_system_admin",
             "portals",
+            "idle_timeout_seconds",
         ]
         read_only_fields = ["id", "email", "date_joined"]
         extra_kwargs = {
@@ -87,6 +90,10 @@ class CurrentUserSerializer(serializers.ModelSerializer):
         if manages_any(user):
             portals.append("coop")
         return portals
+
+    def get_idle_timeout_seconds(self, user: User) -> int:
+        """When the app signs an inactive user out; the server enforces the same limit (DEC-69)."""
+        return settings.SESSION_IDLE_TIMEOUT
 
     def get_phone_verified(self, user: User) -> bool:
         return user.phone_verified_at is not None and bool(user.phone_number)
