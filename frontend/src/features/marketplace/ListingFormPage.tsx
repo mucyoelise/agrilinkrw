@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 
@@ -45,6 +46,8 @@ export function ListingFormPage() {
   const editing = Number.isInteger(id) && id > 0
   const profile = useMyProfile()
   const listing = useMyListing(id)
+  // The listing's buttons come after the stock and photos, at the end of the page.
+  const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null)
 
   if (profile.isPending || (editing && listing.isPending))
     return <LoadingState shape="form" label={t('common.loading')} />
@@ -84,14 +87,24 @@ export function ListingFormPage() {
         key={listing.data ? `${listing.data.id}:${listing.data.quantity}` : 'new'}
         profile={profile.data}
         listing={editing ? listing.data : undefined}
+        actionsSlot={actionsSlot}
       />
       {editing && listing.data && <StockPanel listing={listing.data} />}
       {editing && listing.data && <Photos listing={listing.data} />}
+      <div ref={setActionsSlot} />
     </div>
   )
 }
 
-function ListingForm({ profile, listing }: { profile: MyProfile; listing?: MyListing }) {
+type ListingFormProps = {
+  profile: MyProfile
+  listing?: MyListing
+  /** Where to show the buttons: outside the form, because the stock panel has its own form. */
+  actionsSlot: HTMLElement | null
+}
+
+function ListingForm({ profile, listing, actionsSlot }: ListingFormProps) {
+  const formId = useId()
   const { t } = useTranslation()
   const navigate = useNavigate()
   const save = useSaveListing()
@@ -162,214 +175,232 @@ function ListingForm({ profile, listing }: { profile: MyProfile; listing?: MyLis
   const hasSources = s && s.planting_cycles.length + s.batches.length + s.animals.length > 0
 
   return (
-    <form
-      onSubmit={(e: FormEvent) => {
-        e.preventDefault()
-        submit(status === 'published' ? 'published' : 'draft')
-      }}
-      noValidate
-      className="space-y-5"
-    >
-      <h1 className="text-2xl font-bold">
-        {listing ? t('market.form.editTitle') : t('market.selling.newListing')}
-      </h1>
-      {listing && (
-        <Alert variant={listing.status === 'published' ? 'success' : 'info'}>
-          {t(`market.form.statusNote.${listing.status}`)}
-          {listing.status === 'published' && (
-            <>
-              {' '}
-              <Link
-                to={`/market/listings/${listing.id}`}
-                className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
-              >
-                {t('market.form.viewPublic')}
-              </Link>
-            </>
-          )}
-        </Alert>
-      )}
-      {errors.form && <Alert variant="error">{errors.form}</Alert>}
-
-      {hasSources && (
-        <Field
-          label={t('market.form.source')}
-          optional={t('common.optional')}
-          hint={t('market.form.sourceHint')}
-          error={err('source_cycle') ?? err('source_batch') ?? err('source_animal')}
-        >
-          <Select value={source} onChange={(e) => setSource(e.target.value)}>
-            <option value="">{t('market.form.noSource')}</option>
-            {s.planting_cycles.length > 0 && (
-              <optgroup label={t('market.form.sourceCycles')}>
-                {s.planting_cycles.map((c) => (
-                  <option key={c.id} value={`planting_cycle:${c.id}`}>
-                    {c.label} — {c.farm}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {s.batches.length > 0 && (
-              <optgroup label={t('market.form.sourceBatches')}>
-                {s.batches.map((b) => (
-                  <option key={b.id} value={`batch:${b.id}`}>
-                    {b.label} — {b.farm}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {s.animals.length > 0 && (
-              <optgroup label={t('market.form.sourceAnimals')}>
-                {s.animals.map((a) => (
-                  <option key={a.id} value={`animal:${a.id}`}>
-                    {a.label} — {a.farm}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-          </Select>
-        </Field>
-      )}
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          label={t('market.form.title')}
-          hint={t('market.form.titleHint')}
-          error={err('title')}
-        >
-          <Input maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
-        </Field>
-        <Field label={t('market.form.category')} error={err('category')}>
-          <Select value={category} onChange={(e) => setCategory(e.target.value as ListingCategory)}>
-            <option value="">{t('common.choose')}</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {t(`listingCategories.${c}`)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Field
-          label={t('market.form.quantity')}
-          hint={listing ? t('market.stock.quantityHint') : undefined}
-          error={err('quantity')}
-        >
-          <Input
-            inputMode="decimal"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value.replace(',', '.'))}
-          />
-        </Field>
-        <Field label={t('market.form.unit')} error={err('unit')}>
-          <Select value={unit} onChange={(e) => setUnit(e.target.value as ListingUnit)}>
-            {LISTING_UNITS.map((u) => (
-              <option key={u} value={u}>
-                {t(`listingUnits.${u}`)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field
-          label={t('market.form.price', { unit: t(`listingUnits.${unit}`) })}
-          error={err('price_rwf')}
-        >
-          <Input
-            inputMode="decimal"
-            autoComplete="off"
-            value={price}
-            onChange={(e) => setPrice(e.target.value.replace(/[\s,]/g, ''))}
-          />
-        </Field>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('location.province')}>
-          <Select
-            value={province ?? ''}
-            onChange={(e) => {
-              setProvince(Number(e.target.value) || null)
-              setDistrict(null)
-            }}
-          >
-            <option value="">{t('common.choose')}</option>
-            {(provinces.data ?? []).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={t('location.district')} error={err('district')}>
-          <Select
-            value={district ?? ''}
-            disabled={!province}
-            onChange={(e) => setDistrict(Number(e.target.value) || null)}
-          >
-            <option value="">{t('common.choose')}</option>
-            {(districts.data ?? []).map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-      </div>
-      <Field
-        label={t('market.form.description')}
-        optional={t('common.optional')}
-        hint={t('market.form.descriptionHint')}
-        error={err('description')}
+    <>
+      <form
+        id={formId}
+        onSubmit={(e: FormEvent) => {
+          e.preventDefault()
+          submit(status === 'published' ? 'published' : 'draft')
+        }}
+        noValidate
+        className="space-y-5"
       >
-        <Textarea
-          maxLength={3000}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-      </Field>
+        <h1 className="text-2xl font-bold">
+          {listing ? t('market.form.editTitle') : t('market.selling.newListing')}
+        </h1>
+        {listing && (
+          <Alert variant={listing.status === 'published' ? 'success' : 'info'}>
+            {t(`market.form.statusNote.${listing.status}`)}
+            {listing.status === 'published' && (
+              <>
+                {' '}
+                <Link
+                  to={`/market/listings/${listing.id}`}
+                  className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
+                >
+                  {t('market.form.viewPublic')}
+                </Link>
+              </>
+            )}
+          </Alert>
+        )}
+        {hasSources && (
+          <Field
+            label={t('market.form.source')}
+            optional={t('common.optional')}
+            hint={t('market.form.sourceHint')}
+            error={err('source_cycle') ?? err('source_batch') ?? err('source_animal')}
+          >
+            <Select value={source} onChange={(e) => setSource(e.target.value)}>
+              <option value="">{t('market.form.noSource')}</option>
+              {s.planting_cycles.length > 0 && (
+                <optgroup label={t('market.form.sourceCycles')}>
+                  {s.planting_cycles.map((c) => (
+                    <option key={c.id} value={`planting_cycle:${c.id}`}>
+                      {c.label} — {c.farm}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {s.batches.length > 0 && (
+                <optgroup label={t('market.form.sourceBatches')}>
+                  {s.batches.map((b) => (
+                    <option key={b.id} value={`batch:${b.id}`}>
+                      {b.label} — {b.farm}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {s.animals.length > 0 && (
+                <optgroup label={t('market.form.sourceAnimals')}>
+                  {s.animals.map((a) => (
+                    <option key={a.id} value={`animal:${a.id}`}>
+                      {a.label} — {a.farm}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </Select>
+          </Field>
+        )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        {status !== 'published' && (
-          <Button type="button" disabled={save.isPending} onClick={() => submit('published')}>
-            {t('market.form.publish')}
-          </Button>
-        )}
-        <SubmitButton
-          variant={status === 'published' ? 'default' : 'outline'}
-          pending={save.isPending}
-          pendingLabel={t('common.saving')}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label={t('market.form.title')}
+            hint={t('market.form.titleHint')}
+            error={err('title')}
+          >
+            <Input maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
+          </Field>
+          <Field label={t('market.form.category')} error={err('category')}>
+            <Select
+              value={category}
+              onChange={(e) => setCategory(e.target.value as ListingCategory)}
+            >
+              <option value="">{t('common.choose')}</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {t(`listingCategories.${c}`)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field
+            label={t('market.form.quantity')}
+            hint={listing ? t('market.stock.quantityHint') : undefined}
+            error={err('quantity')}
+          >
+            <Input
+              inputMode="decimal"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value.replace(',', '.'))}
+            />
+          </Field>
+          <Field label={t('market.form.unit')} error={err('unit')}>
+            <Select value={unit} onChange={(e) => setUnit(e.target.value as ListingUnit)}>
+              {LISTING_UNITS.map((u) => (
+                <option key={u} value={u}>
+                  {t(`listingUnits.${u}`)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field
+            label={t('market.form.price', { unit: t(`listingUnits.${unit}`) })}
+            error={err('price_rwf')}
+          >
+            <Input
+              inputMode="decimal"
+              autoComplete="off"
+              value={price}
+              onChange={(e) => setPrice(e.target.value.replace(/[\s,]/g, ''))}
+            />
+          </Field>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t('location.province')}>
+            <Select
+              value={province ?? ''}
+              onChange={(e) => {
+                setProvince(Number(e.target.value) || null)
+                setDistrict(null)
+              }}
+            >
+              <option value="">{t('common.choose')}</option>
+              {(provinces.data ?? []).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={t('location.district')} error={err('district')}>
+            <Select
+              value={district ?? ''}
+              disabled={!province}
+              onChange={(e) => setDistrict(Number(e.target.value) || null)}
+            >
+              <option value="">{t('common.choose')}</option>
+              {(districts.data ?? []).map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        <Field
+          label={t('market.form.description')}
+          optional={t('common.optional')}
+          hint={t('market.form.descriptionHint')}
+          error={err('description')}
         >
-          {status === 'published' ? t('common.saveChanges') : t('market.form.saveDraft')}
-        </SubmitButton>
-        {status === 'published' && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={save.isPending}
-            onClick={() => submit('closed')}
-          >
-            {t('market.form.close')}
-          </Button>
+          <Textarea
+            maxLength={3000}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+        </Field>
+      </form>
+      {actionsSlot &&
+        createPortal(
+          <div className="space-y-3 border-t pt-5">
+            {errors.form && <Alert variant="error">{errors.form}</Alert>}
+            <div className="flex flex-wrap items-center gap-2">
+              {status !== 'published' && (
+                <Button
+                  type="button"
+                  form={formId}
+                  disabled={save.isPending}
+                  onClick={() => submit('published')}
+                >
+                  {t('market.form.publish')}
+                </Button>
+              )}
+              <SubmitButton
+                form={formId}
+                variant={status === 'published' ? 'default' : 'outline'}
+                pending={save.isPending}
+                pendingLabel={t('common.saving')}
+              >
+                {status === 'published' ? t('common.saveChanges') : t('market.form.saveDraft')}
+              </SubmitButton>
+              {status === 'published' && (
+                <Button
+                  type="button"
+                  form={formId}
+                  variant="outline"
+                  disabled={save.isPending}
+                  onClick={() => submit('closed')}
+                >
+                  {t('market.form.close')}
+                </Button>
+              )}
+              {listing && listing.inquiry_count === 0 && (
+                <Button
+                  type="button"
+                  form={formId}
+                  variant="ghost"
+                  disabled={remove.isPending}
+                  onClick={() => {
+                    if (window.confirm(t('market.form.deleteConfirm', { title: listing.title }))) {
+                      remove.mutate(listing.id, {
+                        onSuccess: () => navigate('/market/selling', { replace: true }),
+                      })
+                    }
+                  }}
+                >
+                  {t('common.delete')}
+                </Button>
+              )}
+            </div>
+            <p className="text-muted-foreground text-xs">{t('market.form.publicNote')}</p>
+          </div>,
+          actionsSlot,
         )}
-        {listing && listing.inquiry_count === 0 && (
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={remove.isPending}
-            onClick={() => {
-              if (window.confirm(t('market.form.deleteConfirm', { title: listing.title }))) {
-                remove.mutate(listing.id, {
-                  onSuccess: () => navigate('/market/selling', { replace: true }),
-                })
-              }
-            }}
-          >
-            {t('common.delete')}
-          </Button>
-        )}
-      </div>
-      <p className="text-muted-foreground text-xs">{t('market.form.publicNote')}</p>
-    </form>
+    </>
   )
 }
 

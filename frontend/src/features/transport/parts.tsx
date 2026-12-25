@@ -26,9 +26,12 @@ const STATUS_VARIANT: Record<
   cancelled: 'outline',
 }
 
-export function StatusBadge({ status }: { status: RequestStatus }) {
+/** The status in the viewer's words: a company sent the quote its customer received. */
+export function StatusBadge({ request }: { request: Pick<TransportRequest, 'status' | 'role'> }) {
   const { t } = useTranslation()
-  return <Badge variant={STATUS_VARIANT[status]}>{t(`transportStatuses.${status}`)}</Badge>
+  const { status, role } = request
+  const label = status === 'quoted' && role === 'provider' ? 'quote_sent' : status
+  return <Badge variant={STATUS_VARIANT[status]}>{t(`transportStatuses.${label}`)}</Badge>
 }
 
 /** Province then district, for one district value. */
@@ -206,7 +209,7 @@ export function RequestList({ requests }: { requests: TransportRequest[] }) {
                 {r.quote_rwf && ` · ${formatRWF(r.quote_rwf, i18n.language)}`}
               </p>
             </div>
-            <StatusBadge status={r.status} />
+            <StatusBadge request={r} />
           </Link>
         </li>
       ))}

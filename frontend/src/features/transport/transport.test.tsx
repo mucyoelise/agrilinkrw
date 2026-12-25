@@ -199,7 +199,7 @@ describe('transport requests', () => {
     )
   })
 
-  it('provider sends a quote', async () => {
+  it('company negotiates in the chat and sends its quote there', async () => {
     const user = userEvent.setup()
     const providerView = detail({
       role: 'provider',
@@ -208,16 +208,42 @@ describe('transport requests', () => {
       quote_rwf: null,
       quote_note: '',
       actions: ['quote', 'decline'],
+      chat: 5,
     })
     const { calls } = mockApi({
       ...signedIn(),
       'GET /transport/requests/8/': [200, providerView],
       'POST /transport/requests/8/quote/': [200, { ...providerView, status: 'quoted' }],
+      'GET /transport/chats/?role=provider&page_size=100': [200, paginated([])],
+      'GET /transport/chats/5/': [
+        200,
+        {
+          id: 5,
+          role: 'provider',
+          counterpart: 'Aline U.',
+          provider: {
+            id: 3,
+            business_name: 'Musanze Movers',
+            accepting_requests: true,
+            suspended: false,
+          },
+          unread: false,
+          last_message_at: '2026-11-23T09:00:00Z',
+          messages: [],
+          requests: [providerView],
+        },
+      ],
     })
-    renderRoute('/transport/requests/8')
+    const { router } = renderRoute('/transport/requests/8')
 
     expect(await screen.findByText('From Aline U.', { exact: false })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Send a quote' }))
+    expect(screen.queryByRole('button', { name: 'Send a quote' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Decline request' })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Negotiate in chat' }))
+    expect(router.state.location.pathname).toBe('/messages/transport/5')
+    expect(await screen.findByLabelText('Write a message')).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: 'Send a quote' }))
     await user.click(screen.getByRole('button', { name: 'Send quote' }))
     expect(screen.getByText(/Enter an amount/i)).toBeInTheDocument()
     await user.type(screen.getByLabelText('Price for the job (RWF)'), '25000')
@@ -229,6 +255,19 @@ describe('transport requests', () => {
         note: 'Leaves at 7:00',
       }),
     )
+  })
+
+  it.each([
+    ['requester', 'Quote received', 'Quote sent'],
+    ['provider', 'Quote sent', 'Quote received'],
+  ] as const)('labels a quoted request for the %s', async (role, shown, hidden) => {
+    mockApi({
+      ...signedIn(),
+      'GET /transport/requests/8/': [200, detail({ role, status: 'quoted', events: [] })],
+    })
+    renderRoute('/transport/requests/8')
+    expect(await screen.findByText(shown)).toBeInTheDocument()
+    expect(screen.queryByText(hidden)).not.toBeInTheDocument()
   })
 
   it('records a delivered job in an owned farm only', async () => {

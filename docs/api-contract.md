@@ -190,6 +190,9 @@ Paths above are relative to `/api/v1`. The authoritative contract is the generat
 
 Farm-record endpoints (Phase 2) resolve the farm through the caller's membership first, so non-members get 404 on every method, and record ids from other farms get 404 too. Workers get 403 on finance endpoints. Invalid filter values (unknown choice, malformed date, `date_from` after `date_to`) return 400.
 
+### Inactivity (DEC-69)
+A session ends after `idle_timeout_seconds` (in the `/auth/me/` profile, read-only) without activity; the next request is answered as signed out (403). Clients that refresh in the background send `X-Idle-Seconds`, the seconds since the user last did something, with every request. A request without it counts as activity.
+
 ### Error shape (stable from Phase 1)
 - Field validation: HTTP 400 `{"<field>": ["message", ...]}`. Cross-field or general errors use `{"detail": "message"}`.
 - 401/403: `{"detail": "..."}`. Signed-out requests to session endpoints return **403** (DRF session authentication has no `WWW-Authenticate` challenge).

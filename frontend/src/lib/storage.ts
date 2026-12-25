@@ -25,9 +25,10 @@ export function getSessionStored(key: string): string | null {
   }
 }
 
-export function setSessionStored(key: string, value: string): void {
+export function setSessionStored(key: string, value: string | null): void {
   try {
-    window.sessionStorage.setItem(key, value)
+    if (value === null) window.sessionStorage.removeItem(key)
+    else window.sessionStorage.setItem(key, value)
   } catch {
     // Not remembered; harmless.
   }

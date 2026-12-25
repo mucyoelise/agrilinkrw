@@ -64,6 +64,8 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Signs out inactive users (DEC-69); needs the session and request.user from above.
+    "apps.accounts.sessions.IdleSessionMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -226,6 +228,12 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 
 # --- Security -----------------------------------------------------------------------------
+# Sign out after this long without activity (DEC-69, apps/accounts/sessions.py). The cookie also
+# ends when the browser closes; the time limit covers browsers that restore their last session.
+SESSION_IDLE_TIMEOUT = 60 * int(env("DJANGO_SESSION_IDLE_MINUTES", default="30"))
+if SESSION_IDLE_TIMEOUT < 5 * 60:
+    raise ImproperlyConfigured("DJANGO_SESSION_IDLE_MINUTES must be at least 5.")
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"

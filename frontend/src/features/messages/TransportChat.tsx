@@ -152,7 +152,7 @@ function RequestCard({ request }: { request: TransportRequestDetail }) {
             to: request.dropoff_district.name,
           })}
         </p>
-        <StatusBadge status={request.status} />
+        <StatusBadge request={request} />
       </div>
       <p className="break-words">
         {request.load_description} · {formatCalendarDate(request.preferred_date, i18n.language)}

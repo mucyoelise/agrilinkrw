@@ -21,7 +21,7 @@ Scope: the code on branch `phase-7-quality` (Phases 0–6b). Method: reading the
 | Cross-object ids | Per-phase tests: records of farm B through farm A's URL; listings, photos, inquiries, offers, orders, transport requests and stock of other users | 404, as designed (existing tests, still passing) |
 | Roles | Worker restrictions (finance, prices, costs), owner/manager rules, last-owner protection, seller/buyer/provider/requester sides, expert/moderator gates | Existing tests pass (376 backend tests in total, 2026-11-23) |
 | CSRF | Session auth enforces CSRF on authenticated writes; login, registration and password endpoints are `csrf_protect`ed | Existing tests `test_login_requires_csrf_token`, `test_authenticated_writes_require_csrf_token` |
-| Sessions / cookies | HTTP-only, Secure (when `DEBUG` is off), SameSite=Lax; login rotates the session | Settings review; `check --deploy` |
+| Sessions / cookies | HTTP-only, Secure (when `DEBUG` is off), SameSite=Lax; login rotates the session; ends with the browser or after 30 minutes without activity (DEC-69) | Settings review; `check --deploy` |
 | Passwords | Django validators (similarity, length, common, numeric); PBKDF2; reset links expire after 2 h; same response for unknown emails | Settings and existing tests |
 | Uploads | Images only (JPEG/PNG/WebP), ≤ 5 MB, ≤ 40 MP (decompression bombs), re-encoded with random names, EXIF/GPS removed; proxy body limit 8 MB; `/media/` served with `CSP: sandbox` and `nosniff` | Phase 4 tests; Caddyfile |
 | XSS | React escapes output; no `dangerouslySetInnerHTML` in the codebase; community text rendered as plain text; strict CSP (`script-src 'self'`) | grep; `community.test.tsx` (a `<script>` text isn't executed) |

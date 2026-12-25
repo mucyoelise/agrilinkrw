@@ -127,6 +127,10 @@
   },
   "auth": {
     "backToLogin": "Back to sign in",
+    "idle": {
+      "warning": "You will be signed out in less than a minute because you have not been active. Tap the screen, press a key or move the mouse to stay signed in.",
+      "signedOut": "You were signed out because you were not active for a while. Please sign in again."
+    },
     "login": {
       "title": "Sign in",
       "description": "Welcome back. Sign in with your email address.",
@@ -1422,6 +1426,7 @@
   "transportStatuses": {
     "requested": "Waiting for a quote",
     "quoted": "Quote received",
+    "quote_sent": "Quote sent",
     "scheduled": "Scheduled",
     "picked_up": "Picked up",
     "delivered": "Delivered",
@@ -1538,8 +1543,8 @@
         "delivered": "The provider recorded the delivery."
       },
       "provider": {
-        "requested": "Send a quote or decline this request.",
-        "quoted": "Waiting for the requester to accept your quote. You can still change it.",
+        "requested": "Agree on the price with the customer in the chat and send your quote there, or decline this request.",
+        "quoted": "Waiting for the requester to accept your quote. You can still change it in the chat.",
         "scheduled": "Scheduled. Record the pickup when you have the load.",
         "picked_up": "Record the delivery when the load arrives.",
         "delivered": "Delivered."
@@ -1548,6 +1553,7 @@
       "cancelled": "Cancelled: {{reason}}"
     },
     "actions": {
+      "negotiate": "Negotiate in chat",
       "quote": "Send a quote",
       "requote": "Change the quote",
       "price": "Price for the job (RWF)",

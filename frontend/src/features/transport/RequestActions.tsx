@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { Field } from '@/components/ui/field'
 import { Input, Textarea } from '@/components/ui/input'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -12,8 +14,14 @@ import { formatRWF } from '@/lib/format'
 
 import { useRequestChange, type RequestAction, type TransportRequestDetail } from './api'
 
+type RequestActionsProps = {
+  request: TransportRequestDetail
+  /** Outside the chat: companies go there to negotiate, and send their quote there (DEC-70). */
+  negotiateIn?: string
+}
+
 /** What the viewer can do next with a request: on its page and inside the chat. */
-export function RequestActions({ request }: { request: TransportRequestDetail }) {
+export function RequestActions({ request, negotiateIn }: RequestActionsProps) {
   const { t, i18n } = useTranslation()
   const change = useRequestChange(request.id)
   const [form, setForm] = useState<'quote' | 'decline' | 'cancel' | null>(null)
@@ -30,7 +38,12 @@ export function RequestActions({ request }: { request: TransportRequestDetail })
 
       {!form && (
         <div className="flex flex-wrap gap-2">
-          {can('quote') && (
+          {can('quote') && negotiateIn && (
+            <Link to={negotiateIn} className={buttonVariants()}>
+              {t('transport.actions.negotiate')}
+            </Link>
+          )}
+          {can('quote') && !negotiateIn && (
             <Button onClick={() => setForm('quote')}>
               {t(request.quote_rwf ? 'transport.actions.requote' : 'transport.actions.quote')}
             </Button>

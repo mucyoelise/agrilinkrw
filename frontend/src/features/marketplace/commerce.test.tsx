@@ -382,8 +382,21 @@ describe('listing stock', () => {
     )
     expect(stock).toHaveTextContent('−40 kg')
 
+    // The listing's buttons are at the end of the page, after the stock and the photos.
+    const saveButton = screen.getByRole('button', { name: 'Save changes' })
+    const photos = screen.getByRole('heading', { name: 'Photos' })
+    for (const button of [saveButton, screen.getByRole('button', { name: 'Close listing' })]) {
+      for (const card of [stock, photos]) {
+        expect(card.compareDocumentPosition(button)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+      }
+    }
+
     const title = screen.getByLabelText('Title')
     await user.clear(title)
+    // A failed save from down there still leads back to the wrong field.
+    await user.click(saveButton)
+    expect(title).toHaveFocus()
+    expect(calls.some((c) => c.method === 'PATCH')).toBe(false)
     await user.type(title, 'Irish potatoes, sorted')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true))
