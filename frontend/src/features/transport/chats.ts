@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { toQuery } from '@/features/farms/records'
+import type { ChatMessage, MessageInput, ReactionInput } from '@/features/marketplace/api'
 import { api, type Paginated } from '@/lib/api'
 
 import { transportKeys, type TransportRequestDetail } from './api'
@@ -22,7 +23,7 @@ export type TransportChatListItem = TransportChat & {
 }
 
 export type TransportChatDetail = TransportChat & {
-  messages: { id: number; from_me: boolean; sender: string; body: string; created_at: string }[]
+  messages: ChatMessage[]
   /** The transport requests between these two, newest first. */
   requests: TransportRequestDetail[]
 }
@@ -60,10 +61,10 @@ export function useTransportChat(id: number) {
   })
 }
 
-function useChatMutation(path: string) {
+function useChatMutation<TInput>(fn: (input: TInput) => Promise<TransportChatDetail>) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (message: string) => api.post<TransportChatDetail>(path, { message }),
+    mutationFn: fn,
     onSuccess: async (chat) => {
       // A refresh that started earlier would put the old messages back.
       await queryClient.cancelQueries({ queryKey: transportKeys.chat(chat.id) })
@@ -74,7 +75,16 @@ function useChatMutation(path: string) {
 }
 
 export const useStartTransportChat = (providerId: number) =>
-  useChatMutation(`/transport/providers/${providerId}/messages/`)
+  useChatMutation((message: string) =>
+    api.post<TransportChatDetail>(`/transport/providers/${providerId}/messages/`, { message }),
+  )
 
 export const useSendTransportMessage = (chatId: number) =>
-  useChatMutation(`/transport/chats/${chatId}/messages/`)
+  useChatMutation((input: MessageInput) =>
+    api.post<TransportChatDetail>(`/transport/chats/${chatId}/messages/`, input),
+  )
+
+export const useTransportReact = (chatId: number) =>
+  useChatMutation(({ id, emoji }: ReactionInput) =>
+    api.post<TransportChatDetail>(`/transport/chats/${chatId}/messages/${id}/reaction/`, { emoji }),
+  )

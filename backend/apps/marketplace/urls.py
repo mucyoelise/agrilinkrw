@@ -44,6 +44,11 @@ urlpatterns = [
         name="market-inquiry-messages",
     ),
     path(
+        "inquiries/<int:inquiry_id>/messages/<int:message_id>/reaction/",
+        views.InquiryReactionView.as_view(),
+        name="market-inquiry-reaction",
+    ),
+    path(
         "inquiries/<int:inquiry_id>/close/",
         views.InquiryCloseView.as_view(),
         name="market-inquiry-close",

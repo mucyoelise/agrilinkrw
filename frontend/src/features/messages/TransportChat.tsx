@@ -6,10 +6,12 @@ import { Alert } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
+import type { ChatMessage } from '@/features/marketplace/api'
 import type { TransportRequestDetail } from '@/features/transport/api'
 import {
   useSendTransportMessage,
   useTransportChat,
+  useTransportReact,
   type TransportChatDetail,
 } from '@/features/transport/chats'
 import { StatusBadge } from '@/features/transport/parts'
@@ -18,13 +20,15 @@ import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 import { formatCalendarDate, formatRWF } from '@/lib/format'
 
-import { ChatEntry, ChatFrame, ChatLog, Composer, MessageBubble } from './ChatParts'
+import { ChatEntry, ChatFrame, ChatLog, Composer } from './ChatParts'
+import { ForwardDialog } from './ForwardDialog'
+import { MessageBubble } from './MessageBubble'
 
 export function TransportChat({ id, listSearch }: { id: number; listSearch: string }) {
   const { t } = useTranslation()
   const chat = useTransportChat(id)
 
-  if (chat.data) return <ChatView chat={chat.data} back={`/messages${listSearch}`} />
+  if (chat.data) return <ChatView chat={chat.data} listSearch={listSearch} />
   if (chat.isError) {
     return isApiError(chat.error, 404) ? (
       <Alert variant="error">{t('messages.notFound')}</Alert>
@@ -61,21 +65,38 @@ function timeline(chat: TransportChatDetail) {
   ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
 }
 
-function ChatView({ chat, back }: { chat: TransportChatDetail; back: string }) {
+function ChatView({ chat, listSearch }: { chat: TransportChatDetail; listSearch: string }) {
   const { t } = useTranslation()
   const send = useSendTransportMessage(chat.id)
+  const react = useTransportReact(chat.id)
   const [message, setMessage] = useState('')
-  const errors = toFormErrors(send.error, t)
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null)
+  const [forwarding, setForwarding] = useState<ChatMessage | null>(null)
+  const errors = toFormErrors(send.error ?? react.error, t)
   const problem = errors.form ?? errors.fields.message
   const isCustomer = chat.role === 'requester'
   const { provider } = chat
   const items = timeline(chat)
+
+  function sendMessage() {
+    // An error from an earlier reaction no longer matters.
+    react.reset()
+    send.mutate(
+      { message: message.trim(), reply_to: replyTo?.id },
+      {
+        onSuccess: () => {
+          setMessage('')
+          setReplyTo(null)
+        },
+      },
+    )
+  }
   const newest = items.at(-1)
 
   return (
     <ChatFrame
       label={t('messages.chatWith', { name: chat.counterpart })}
-      back={back}
+      back={`/messages${listSearch}`}
       header={
         <>
           <div className="min-w-0 flex-1">
@@ -116,7 +137,19 @@ function ChatView({ chat, back }: { chat: TransportChatDetail; back: string }) {
             {'request' in item ? (
               <RequestCard request={item.request} />
             ) : (
-              <MessageBubble message={item.message} />
+              <MessageBubble
+                message={item.message}
+                onReact={
+                  provider.suspended
+                    ? undefined
+                    : (emoji) => {
+                        send.reset()
+                        react.mutate({ id: item.message.id, emoji })
+                      }
+                }
+                onReply={provider.suspended ? undefined : () => setReplyTo(item.message)}
+                onForward={() => setForwarding(item.message)}
+              />
             )}
           </ChatEntry>
         ))}
@@ -130,11 +163,22 @@ function ChatView({ chat, back }: { chat: TransportChatDetail; back: string }) {
             value={message}
             onChange={setMessage}
             pending={send.isPending}
-            onSend={() => send.mutate(message.trim(), { onSuccess: () => setMessage('') })}
+            replyTo={replyTo}
+            onCancelReply={() => setReplyTo(null)}
+            onSend={sendMessage}
           />
         )}
         <p className="text-muted-foreground text-xs">{t('messages.transport.note')}</p>
       </div>
+      {forwarding && (
+        <ForwardDialog
+          message={forwarding}
+          chat="transport"
+          chatId={chat.id}
+          listSearch={listSearch}
+          onClose={() => setForwarding(null)}
+        />
+      )}
     </ChatFrame>
   )
 }

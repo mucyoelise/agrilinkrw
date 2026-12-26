@@ -244,3 +244,6 @@ export function makeBatch(overrides: Partial<Batch> = {}): Batch {
     ...overrides,
   }
 }
+
+/** The parts of a chat message that most tests don't care about. */
+export const plainMessage = { forwarded: false, reply_to: null, reactions: [] }

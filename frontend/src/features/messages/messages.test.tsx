@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { InquiryDetail, InquiryListItem, PublicListing } from '@/features/marketplace/api'
-import { makeUser } from '@/test/fixtures'
+import { makeUser, plainMessage } from '@/test/fixtures'
 import { mockApi, paginated, type Routes } from '@/test/mockApi'
 import { renderRoute } from '@/test/render'
 
@@ -48,6 +48,7 @@ function chat(overrides: Partial<InquiryDetail> = {}): InquiryDetail {
         from_me: true,
         sender: 'Aline U.',
         body: 'Can you deliver it?',
+        ...plainMessage,
         created_at: '2026-12-24T08:00:00Z',
       },
     ],
@@ -140,6 +141,7 @@ describe('an open chat', () => {
           from_me: true,
           sender: 'Aline U.',
           body: 'Hello\nthere',
+          ...plainMessage,
           created_at: '2026-12-24T09:00:00Z',
         },
       ],
@@ -177,6 +179,7 @@ describe('an open chat', () => {
         from_me: false,
         sender: "Jean's Fresh Farm",
         body: 'Yes, tomorrow',
+        ...plainMessage,
         created_at: '2026-12-24T09:00:00Z',
       }
       routes['GET /marketplace/inquiries/9/'] = [
@@ -217,6 +220,7 @@ describe('an open chat', () => {
               from_me: false,
               sender: "Jean's Fresh Farm",
               body: 'Take it today',
+              ...plainMessage,
               created_at: '2026-12-24T10:00:00Z',
             },
           ],

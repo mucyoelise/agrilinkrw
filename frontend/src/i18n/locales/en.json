@@ -1102,6 +1102,41 @@
     "wants": "Wants {{amount}}",
     "write": "Write a message",
     "send": "Send",
+    "actions": "Message actions",
+    "reply": "Reply",
+    "replyingTo": "Replying to {{name}}",
+    "yourself": "yourself",
+    "cancelReply": "Cancel reply",
+    "inReplyTo": "In reply to",
+    "forwarded": "Forwarded",
+    "reactions": {
+      "label": "Reactions",
+      "mine": "You reacted: {{name}}",
+      "theirs": "They reacted: {{name}}",
+      "names": {
+        "thumbsUp": "Thumbs up",
+        "heart": "Heart",
+        "laugh": "Laughing",
+        "surprised": "Surprised",
+        "sad": "Sad",
+        "thanks": "Thank you"
+      }
+    },
+    "forward": {
+      "action": "Forward",
+      "title": "Forward message",
+      "done": "Done",
+      "privacy": "They see this text marked as forwarded, not who wrote it or which chat it came from.",
+      "search": "Search people, products or companies",
+      "searchHint": "Search to forward to a seller or transport company you have not written to yet.",
+      "noChats": "No other chats to show.",
+      "newContacts": "Start a new chat",
+      "noContacts": "No other sellers or transport companies match.",
+      "sendTo": "Send to {{name}}, {{detail}}",
+      "sentTo": "Sent to {{name}}, {{detail}}",
+      "sent": "Sent",
+      "success": "Forwarded to {{name}}"
+    },
     "newHint": "Ask about the product below. The seller sees it together with your first message.",
     "starters": {
       "available": "Is this still available?",

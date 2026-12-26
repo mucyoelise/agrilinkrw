@@ -927,3 +927,15 @@ Requested by the product owner. Frontend only; no new dependencies.
 - Transport request page: companies get "Negotiate in chat" instead of the quote button; quotes are sent from the request's card in the chat (DEC-70). Their label for a quoted request is now "Quote sent" instead of "Quote received".
 
 **Checks executed (actual results)**: frontend format, lint, types and build pass, 280 tests passed. Saving a listing (also without a title), and a message and quote sent from the chat, checked in a browser on a throwaway database.
+
+## React, reply and forward in chats (2026-12-26)
+Requested by the product owner (DEC-71). Two additive migrations (`marketplace.0003_message_actions`, `transport.0004_message_actions`: two new columns on each message table and one reactions table each); no new dependencies.
+
+- Backend: `reply_to` and `forward` when sending a message, a reaction endpoint for each kind of chat, shared rules in `apps/marketplace/messaging.py`. The marketplace search also matches shop names, so a seller can be found by name.
+- Frontend: "⋯" next to every message opens six reactions, Reply and Forward. Replies quote the original, and tapping the quote goes to it. The forward window lists the user's open chats and finds sellers and transport companies to start a new chat with.
+
+**Caveats**: forwarding reaches only people the user may already write to; there is no directory of people. From the company portal, a company forwards only to its customers. A reaction shows up within about 5 seconds and isn't announced. New text is English only.
+
+**Before deploying**: nothing by hand; the API's start script runs the migrations.
+
+**Checks executed (actual results)**: ruff, format, migrations check and OpenAPI validation clean; migrations forward, back and forward on a scratch database; backend 531 passed; frontend format, lint, types and build pass, 287 tests passed. Reacting, replying, and forwarding to an existing chat and to a new seller checked in a browser (also at phone width) on a throwaway database, since removed.

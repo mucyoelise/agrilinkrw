@@ -55,6 +55,7 @@ from apps.marketplace.serializers import (
     PhotoSerializer,
     PublicListingSerializer,
     PublicSellerSerializer,
+    ReactionInputSerializer,
 )
 
 
@@ -106,7 +107,9 @@ class ListingSearchView(MarketView):
     @extend_schema(
         summary="Search published listings (public)",
         parameters=[
-            OpenApiParameter("q", OpenApiTypes.STR, description="Words in title or description"),
+            OpenApiParameter(
+                "q", OpenApiTypes.STR, description="Words in title, description or shop"
+            ),
             OpenApiParameter("category", OpenApiTypes.STR, enum=CATEGORY_FILTERS),
             OpenApiParameter("province", OpenApiTypes.INT),
             OpenApiParameter("district", OpenApiTypes.INT),
@@ -121,7 +124,11 @@ class ListingSearchView(MarketView):
         qs = services.public_listings().select_related(*PUBLIC_RELATED).prefetch_related("photos")
         if q := request.query_params.get("q", "").strip()[:100]:
             for word in q.split()[:5]:
-                qs = qs.filter(Q(title__icontains=word) | Q(description__icontains=word))
+                qs = qs.filter(
+                    Q(title__icontains=word)
+                    | Q(description__icontains=word)
+                    | Q(seller__shop_name__icontains=word)
+                )
         category = choice_param(request, "category", CATEGORY_FILTERS)
         if category == PRODUCE_GROUP:
             qs = qs.filter(category__in=sorted(PRODUCE_CATEGORIES))
@@ -471,6 +478,7 @@ class StartInquiryView(MarketView):
             request.user,
             serializer.validated_data["message"],
             serializer.validated_data.get("quantity_wanted"),
+            forwarded=serializer.validated_data["forwarded"],
         )
         return Response(
             InquiryDetailSerializer(inquiry, context=self.get_serializer_context()).data,
@@ -535,16 +543,46 @@ class InquiryMessageView(InquiryQuerysetMixin, MarketView):
     serializer_class = MessageInputSerializer
     throttle_scope = "messages"
 
-    @extend_schema(summary="Reply in an inquiry", responses=InquiryDetailSerializer)
+    @extend_schema(
+        summary="Reply in an inquiry",
+        description="Send ``message``, or ``forward`` a message from one of my own chats.",
+        responses=InquiryDetailSerializer,
+    )
     def post(self, request: Request, inquiry_id: int) -> Response:
         inquiry = self._inquiry(inquiry_id)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        services.add_message(inquiry, request.user, serializer.validated_data["message"])
+        data = serializer.validated_data
+        services.add_message(
+            inquiry,
+            request.user,
+            data["message"],
+            reply_to=data.get("reply_to"),
+            forwarded=data["forwarded"],
+        )
         inquiry = self._inquiry(inquiry_id)
         return Response(
             InquiryDetailSerializer(inquiry, context=self.get_serializer_context()).data,
             status=status.HTTP_201_CREATED,
+        )
+
+
+class InquiryReactionView(InquiryQuerysetMixin, MarketView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = ReactionInputSerializer
+    throttle_scope = "messages"
+
+    @extend_schema(
+        summary="React to a message in an inquiry, or remove my reaction",
+        responses={200: InquiryDetailSerializer},
+    )
+    def post(self, request: Request, inquiry_id: int, message_id: int) -> Response:
+        inquiry = self._inquiry(inquiry_id)
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.react(inquiry, request.user, message_id, serializer.validated_data["emoji"])
+        return Response(
+            InquiryDetailSerializer(inquiry, context=self.get_serializer_context()).data
         )
 
 

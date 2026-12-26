@@ -115,6 +115,7 @@ The uploaded scope describes *features*, not a schema. Every entity here is a pr
 - `farms.TransactionSource` gained `transport`. There's no location or GPS column anywhere (task 06 §2).
 - §6's `TransportProvider`/`TransportRequest` match; `Vehicle` is a list of types on the provider (no per-vehicle register), and `TransportStatusUpdate` is `TransportEvent`.
 - `TransportChat` (DEC-68): customer and provider (unique pair), `last_sender`, `last_message_at`, one read time per side. `TransportMessage`: chat, sender, body ≤ 2,000. Migrations `transport.0002` (tables) and `transport.0003` (opens a read chat for each customer and company that already had requests).
+- Chat messages of both kinds (DEC-71): `InquiryMessage` and `TransportMessage` have `reply_to` (self, SET NULL) and `forwarded`; `InquiryReaction` and `TransportReaction` hold message, user and emoji (unique per message and user, fixed set of emoji). Migrations `marketplace.0003` and `transport.0004`, checked forward → back → forward on a scratch database.
 - Migrations: `farms.0007`, `transport.0001`, checked forward → back → forward on a scratch database.
 
 ## 7h. Implemented in Phase 6b (community)

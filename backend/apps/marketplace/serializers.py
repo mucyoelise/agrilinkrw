@@ -12,6 +12,7 @@ from rest_framework import serializers
 from apps.crops.models import PlantingCycle
 from apps.livestock.models import Animal, AnimalBatch
 from apps.locations.models import AdministrativeArea, AreaLevel
+from apps.marketplace.messaging import CHAT_KINDS, forwarded_text
 from apps.marketplace.models import (
     CATEGORIES_FOR_SELLER,
     Inquiry,
@@ -20,6 +21,7 @@ from apps.marketplace.models import (
     ListingCategory,
     ListingPhoto,
     ListingStatus,
+    ReactionEmoji,
     ReviewStatus,
     SellerProfile,
 )
@@ -285,15 +287,48 @@ class MyListingSerializer(serializers.ModelSerializer):
 
 
 # --- Inquiries --------------------------------------------------------------------------------
-class InquiryStartSerializer(serializers.Serializer):
-    message = serializers.CharField(max_length=2000, trim_whitespace=True)
+class ForwardSerializer(serializers.Serializer):
+    chat = serializers.ChoiceField(choices=CHAT_KINDS)
+    message = serializers.IntegerField(min_value=1)
+
+
+class FirstMessageSerializer(serializers.Serializer):
+    """Either a typed ``message`` or a message to ``forward``.
+
+    A forwarded text is copied on the server, so the "Forwarded" label can be trusted.
+    """
+
+    message = serializers.CharField(max_length=2000, trim_whitespace=True, required=False)
+    forward = ForwardSerializer(required=False)
+
+    def validate(self, attrs):
+        forward = attrs.pop("forward", None)
+        if (forward is None) == ("message" not in attrs):
+            raise serializers.ValidationError({"message": "Write a message or forward one."})
+        attrs["forwarded"] = forward is not None
+        if forward:
+            attrs["message"] = forwarded_text(
+                self.context["request"].user, forward["chat"], forward["message"]
+            )
+        return attrs
+
+
+class InquiryStartSerializer(FirstMessageSerializer):
     quantity_wanted = serializers.DecimalField(
         max_digits=12, decimal_places=3, min_value=Decimal("0.001"), required=False, allow_null=True
     )
 
 
-class MessageInputSerializer(serializers.Serializer):
-    message = serializers.CharField(max_length=2000, trim_whitespace=True)
+class MessageInputSerializer(FirstMessageSerializer):
+    reply_to = serializers.IntegerField(
+        min_value=1, required=False, allow_null=True, help_text="A message in the same chat"
+    )
+
+
+class ReactionInputSerializer(serializers.Serializer):
+    emoji = serializers.ChoiceField(
+        choices=ReactionEmoji.choices, allow_null=True, help_text="null removes my reaction"
+    )
 
 
 def buyer_label(user) -> str:
@@ -368,16 +403,48 @@ class InquiryListSerializer(InquirySerializer):
         }
 
 
-class InquiryMessageSerializer(serializers.ModelSerializer):
+class ChatMessageBase(serializers.ModelSerializer):
+    """Subclasses add ``get_sender``. Needs ``reply_to`` and ``reactions`` loaded."""
+
     from_me = serializers.SerializerMethodField()
     sender = serializers.SerializerMethodField()
+    reply_to = serializers.SerializerMethodField()
+    reactions = serializers.SerializerMethodField()
 
     class Meta:
-        model = InquiryMessage
-        fields = ["id", "from_me", "sender", "body", "created_at"]
+        fields = [
+            "id",
+            "from_me",
+            "sender",
+            "body",
+            "forwarded",
+            "reply_to",
+            "reactions",
+            "created_at",
+        ]
 
     def get_from_me(self, message) -> bool:
         return message.sender_id == self.context["request"].user.pk
+
+    def get_reply_to(self, message) -> dict | None:
+        original = message.reply_to
+        if original is None:
+            return None
+        return {
+            "id": original.pk,
+            "from_me": self.get_from_me(original),
+            "sender": self.get_sender(original),
+            "body": original.body[:140],
+        }
+
+    def get_reactions(self, message) -> list[dict]:
+        me = self.context["request"].user.pk
+        return [{"emoji": r.emoji, "from_me": r.user_id == me} for r in message.reactions.all()]
+
+
+class InquiryMessageSerializer(ChatMessageBase):
+    class Meta(ChatMessageBase.Meta):
+        model = InquiryMessage
 
     def get_sender(self, message) -> str:
         inquiry = self.context["inquiry"]
@@ -405,8 +472,9 @@ class InquiryDetailSerializer(InquirySerializer):
 
     def get_messages(self, inquiry) -> list[dict]:
         context = {**self.context, "inquiry": inquiry}
+        messages = inquiry.messages.select_related("sender", "reply_to__sender")
         return InquiryMessageSerializer(
-            inquiry.messages.select_related("sender"), many=True, context=context
+            messages.prefetch_related("reactions"), many=True, context=context
         ).data
 
 

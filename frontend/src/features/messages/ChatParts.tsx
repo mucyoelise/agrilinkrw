@@ -5,9 +5,8 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
 import { SubmitButton } from '@/components/ui/submit-button'
-import type { ListingUnit, Photo } from '@/features/marketplace/api'
+import type { ChatMessage, ListingUnit, Photo } from '@/features/marketplace/api'
 import { PhotoBox, Price } from '@/features/marketplace/parts'
-import { formatKigaliDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 export type ChatProduct = {
@@ -94,34 +93,6 @@ export function ChatEntry({ fromMe, children }: { fromMe: boolean; children: Rea
   return <li className={cn('flex', fromMe ? 'justify-end' : 'justify-start')}>{children}</li>
 }
 
-export function MessageBubble({
-  message,
-  children,
-}: {
-  message: { from_me: boolean; sender: string; body: string; created_at: string }
-  /** Shown above the text, such as the product being asked about. */
-  children?: ReactNode
-}) {
-  const { t, i18n } = useTranslation()
-  return (
-    <div
-      className={cn(
-        'max-w-[85%] space-y-2 rounded-2xl border px-3 py-2 text-sm sm:max-w-[70%]',
-        message.from_me ? 'bg-accent rounded-br-sm' : 'bg-card rounded-bl-sm',
-      )}
-    >
-      {children}
-      <p className="break-words whitespace-pre-line">
-        <span className="sr-only">{message.from_me ? t('messages.you') : message.sender}: </span>
-        {message.body}
-      </p>
-      <p className="text-muted-foreground text-right text-xs">
-        {formatKigaliDateTime(message.created_at, i18n.language)}
-      </p>
-    </div>
-  )
-}
-
 /** The product a chat is about, quoted like a message being replied to. */
 export function ProductQuote({ product, note }: { product: ChatProduct; note?: string | null }) {
   const { t } = useTranslation()
@@ -158,24 +129,56 @@ export function Composer({
   onChange,
   onSend,
   pending,
+  replyTo,
+  onCancelReply,
 }: {
   value: string
   onChange: (value: string) => void
   onSend: () => void
   pending: boolean
+  /** The message being answered, shown above the text box. */
+  replyTo?: ChatMessage | null
+  onCancelReply?: () => void
 }) {
   const { t } = useTranslation()
+  const box = useRef<HTMLTextAreaElement>(null)
+  const replyId = replyTo?.id
+  useEffect(() => {
+    if (replyId) box.current?.focus()
+  }, [replyId])
   function submit(event: FormEvent) {
     event.preventDefault()
     if (value.trim() && !pending) onSend()
   }
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Escape' && replyTo) onCancelReply?.()
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
     submit(event)
   }
   return (
-    <form onSubmit={submit} noValidate className="flex items-end gap-2">
+    <form onSubmit={submit} noValidate className="flex flex-wrap items-end gap-2">
+      {replyTo && (
+        <div className="border-l-primary bg-background flex w-full items-center gap-2 rounded-md border border-l-4 py-1 pl-3 text-sm">
+          <p className="min-w-0 flex-1">
+            <span className="text-primary block truncate text-xs font-semibold">
+              {t('messages.replyingTo', {
+                name: replyTo.from_me ? t('messages.yourself') : replyTo.sender,
+              })}
+            </span>
+            <span className="text-muted-foreground block truncate">{replyTo.body}</span>
+          </p>
+          <button
+            type="button"
+            onClick={onCancelReply}
+            aria-label={t('messages.cancelReply')}
+            className="hover:bg-accent flex size-10 shrink-0 items-center justify-center rounded-md text-xl"
+          >
+            ×
+          </button>
+        </div>
+      )}
       <Textarea
+        ref={box}
         aria-label={t('messages.write')}
         placeholder={t('messages.write')}
         rows={value.includes('\n') || value.length > 80 ? 3 : 1}
@@ -183,7 +186,7 @@ export function Composer({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
-        className="min-h-11 flex-1 resize-none py-2.5"
+        className="min-h-11 min-w-0 flex-1 resize-none py-2.5"
       />
       <SubmitButton
         pending={pending}

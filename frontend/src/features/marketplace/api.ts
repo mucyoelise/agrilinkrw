@@ -157,13 +157,28 @@ export type Offer = {
   created_at: string
   responded_at: string | null
 }
+/** A message in a product chat or a transport chat. */
+export type ChatMessage = {
+  id: number
+  from_me: boolean
+  sender: string
+  body: string
+  forwarded: boolean
+  /** The message this one answers, shortened. */
+  reply_to: { id: number; from_me: boolean; sender: string; body: string } | null
+  reactions: { emoji: string; from_me: boolean }[]
+  created_at: string
+}
+export type MessageInput = { message: string; reply_to?: number }
+/** No emoji removes the user's reaction. */
+export type ReactionInput = { id: number; emoji: string | null }
 export type InquiryListItem = Inquiry & {
   /** The newest thing in the chat; offers carry no text. */
   preview: { kind: 'message' | 'offer'; from_me: boolean; text: string }
 }
 export type InquiryDetail = Inquiry & {
   available_quantity: string
-  messages: { id: number; from_me: boolean; sender: string; body: string; created_at: string }[]
+  messages: ChatMessage[]
   offers: Offer[]
 }
 
@@ -439,8 +454,16 @@ export function useStartInquiry(listingId: number) {
 }
 
 export function useSendMessage(inquiryId: number) {
-  return useChatMutation((message: string) =>
-    api.post<InquiryDetail>(`/marketplace/inquiries/${inquiryId}/messages/`, { message }),
+  return useChatMutation((input: MessageInput) =>
+    api.post<InquiryDetail>(`/marketplace/inquiries/${inquiryId}/messages/`, input),
+  )
+}
+
+export function useReact(inquiryId: number) {
+  return useChatMutation(({ id, emoji }: ReactionInput) =>
+    api.post<InquiryDetail>(`/marketplace/inquiries/${inquiryId}/messages/${id}/reaction/`, {
+      emoji,
+    }),
   )
 }
 
