@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PublicProvider, TransportRequestDetail } from '@/features/transport/api'
 import type { TransportChatDetail, TransportChatListItem } from '@/features/transport/chats'
-import { makeUser } from '@/test/fixtures'
+import { makeUser, plainMessage } from '@/test/fixtures'
 import { mockApi, paginated, type Routes } from '@/test/mockApi'
 import { renderRoute } from '@/test/render'
 
@@ -96,6 +96,7 @@ function chat(overrides: Partial<TransportChatDetail> = {}): TransportChatDetail
         from_me: true,
         sender: 'Aline U.',
         body: 'How much would you charge?',
+        ...plainMessage,
         created_at: '2026-12-24T08:00:00Z',
       },
     ],

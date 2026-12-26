@@ -230,6 +230,13 @@ def test_other_users_cannot_touch_my_listing(
     assert Listing.objects.get().price_rwf == Decimal("450")
 
 
+def test_search_finds_shop_names(api, client_for, seller_user, shop, district) -> None:
+    listing = publish(client_for(seller_user), district)
+    found = api.get(u("market-listings") + "?q=jean potatoes").json()["results"]
+    assert [row["id"] for row in found] == [listing["id"]]
+    assert api.get(u("market-listings") + "?q=nobody").json()["results"] == []
+
+
 def test_search_filters_and_ordering(
     api, client_for, seller_user, shop, district, other_district, make_user
 ) -> None:

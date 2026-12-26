@@ -119,8 +119,9 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | GET | `/marketplace/me/listing-sources/` | Session | Own farms' planting cycles, batches and active animals (owner/manager farms) |
 | POST | `/marketplace/listings/{id}/inquiries/` | Session + confirmed email | `{message, quantity_wanted?}`; 400 on own listing or if an open inquiry exists (returns its id in `inquiry`) |
 | GET | `/marketplace/inquiries/?role=buying\|selling&status=&listing=` | Session | Participant's inquiries: `{id, listing{id, title, photo, unit, price_rwf, status}, role, counterpart, status, quantity_wanted, unread, last_message_at, preview{kind: message\|offer, from_me, text}, …}`. `preview` is in the list only (DEC-67) |
-| GET | `/marketplace/inquiries/{id}/` | Participants | Adds `messages[{id, from_me, sender, body, created_at}]`; marks it read. Others: 404 |
-| POST | `/marketplace/inquiries/{id}/messages/`, `/close/` | Participants | Reply (`{message}` ≤ 2,000 characters) / close. Closing records no sale |
+| GET | `/marketplace/inquiries/{id}/` | Participants | Adds `messages[{id, from_me, sender, body, forwarded, reply_to{id, from_me, sender, body}\|null, reactions[{emoji, from_me}], created_at}]`; marks it read. Others: 404 |
+| POST | `/marketplace/inquiries/{id}/messages/`, `/close/` | Participants | Reply (`{message}` ≤ 2,000 characters, optional `reply_to`: a message id in this chat) / close. Closing records no sale. Instead of `message`, `forward: {chat: product\|transport, message: id}` copies a message the user can read (400 otherwise); the endpoints that start an inquiry or a transport chat accept it too (DEC-71) |
+| POST | `/marketplace/inquiries/{id}/messages/{id}/reaction/`, `/transport/chats/{id}/messages/{id}/reaction/` | Participants | `{emoji}`: 👍 ❤️ 😂 😮 😢 🙏, or `null` to remove one's own. Returns the chat. 400 if the inquiry is closed, 403 if the company is suspended |
 | GET | `/marketplace/notifications/` | Session | `{buying, selling, total}` unread inquiries, plus `orders{buying, selling, total}`: orders waiting for the user (seller: confirmed, to hand over; buyer: handed over, to confirm) |
 | GET | `/marketplace/inquiries/{id}/` (Phase 5 additions) | Participants | Adds `available_quantity` and `offers[{id, from_me, proposed_by, quantity, unit_price_rwf, total_rwf, note, status, can_respond, order, created_at, responded_at}]` |
 | POST | `/marketplace/inquiries/{id}/offers/` | Participants + confirmed email | `{quantity, unit_price_rwf, note?}`. 400 if more than available; 409 if the inquiry is closed or the listing isn't published. Returns the inquiry |
@@ -149,7 +150,7 @@ These are **proposed resource shapes and paths**, not built endpoints. Finalize 
 | GET | `/transport/chats/?role=requester\|provider&provider=` | Session | My chats (DEC-68): `{id, role, counterpart, provider{id, business_name, accepting_requests, suspended}, unread, last_message_at, preview{kind: message\|request, from_me, text}, …}` |
 | GET | `/transport/chats/{id}/` | Customer and company | Adds `messages[]` and `requests[]` (the newest 50 between the two, as in the request detail); marks it read. Others: 404 |
 | POST | `/transport/providers/{id}/messages/` | Session + confirmed email | `{message}`: starts the chat or continues it. 400 for the own company, 404 if suspended |
-| POST | `/transport/chats/{id}/messages/` | Customer and company | `{message}` ≤ 2,000 characters. 403 while the company is suspended |
+| POST | `/transport/chats/{id}/messages/` | Customer and company | `{message, reply_to?}` or `{forward}`, as for inquiries. 403 while the company is suspended |
 | GET | `/transport/me/dashboard/` | Signed in | My transport business: profile, job counts, last 30 days, next jobs. 404 without a profile (DEC-62) |
 | GET | `/transport/requests/?order={id}` | Signed in | Only the requests I sent for that marketplace order |
 

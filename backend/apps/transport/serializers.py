@@ -13,7 +13,7 @@ from rest_framework import serializers
 from apps.commerce.models import Order, OrderStatus
 from apps.locations.models import AdministrativeArea, AreaLevel
 from apps.marketplace.models import ReviewStatus
-from apps.marketplace.serializers import buyer_label
+from apps.marketplace.serializers import ChatMessageBase, buyer_label
 from apps.transport import chats
 from apps.transport.models import (
     TransportChat,
@@ -415,16 +415,9 @@ class ChatListSerializer(ChatSerializer):
         }
 
 
-class ChatMessageSerializer(serializers.ModelSerializer):
-    from_me = serializers.SerializerMethodField()
-    sender = serializers.SerializerMethodField()
-
-    class Meta:
+class ChatMessageSerializer(ChatMessageBase):
+    class Meta(ChatMessageBase.Meta):
         model = TransportMessage
-        fields = ["id", "from_me", "sender", "body", "created_at"]
-
-    def get_from_me(self, message) -> bool:
-        return message.sender_id == self.context["request"].user.pk
 
     def get_sender(self, message) -> str:
         chat = self.context["chat"]
@@ -444,7 +437,8 @@ class ChatDetailSerializer(ChatSerializer):
 
     def get_messages(self, chat) -> list[dict]:
         context = {**self.context, "chat": chat}
-        return ChatMessageSerializer(chat.messages.all(), many=True, context=context).data
+        messages = chat.messages.select_related("reply_to").prefetch_related("reactions")
+        return ChatMessageSerializer(messages, many=True, context=context).data
 
     def get_requests(self, chat) -> list[dict]:
         context = {**self.context, "chat_id": chat.pk}

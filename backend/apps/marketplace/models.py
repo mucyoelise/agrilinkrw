@@ -293,10 +293,39 @@ class Inquiry(models.Model):
         return f"Inquiry {self.pk} on {self.listing}"
 
 
+class ReactionEmoji(models.TextChoices):
+    THUMBS_UP = "👍", "Thumbs up"
+    HEART = "❤️", "Heart"
+    LAUGH = "😂", "Laughing"
+    SURPRISED = "😮", "Surprised"
+    SAD = "😢", "Sad"
+    THANKS = "🙏", "Thank you"
+
+
+class MessageReaction(models.Model):
+    """One person's reaction to a chat message; choosing another replaces it (DEC-71)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    emoji = models.CharField(max_length=8, choices=ReactionEmoji.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        abstract = True
+        ordering = ["created_at", "id"]
+
+    def __str__(self) -> str:
+        return f"Reaction {self.pk} to message {self.message_id}"
+
+
 class InquiryMessage(models.Model):
     inquiry = models.ForeignKey(Inquiry, on_delete=models.CASCADE, related_name="messages")
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     body = models.TextField(max_length=2000)
+    reply_to = models.ForeignKey(
+        "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    # Copied from another chat; the original writer is never shown (DEC-71).
+    forwarded = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -304,3 +333,17 @@ class InquiryMessage(models.Model):
 
     def __str__(self) -> str:
         return f"Message {self.pk} in inquiry {self.inquiry_id}"
+
+
+class InquiryReaction(MessageReaction):
+    message = models.ForeignKey(InquiryMessage, on_delete=models.CASCADE, related_name="reactions")
+
+    class Meta(MessageReaction.Meta):
+        constraints = [
+            models.UniqueConstraint(
+                fields=["message", "user"], name="marketplace_reaction_one_each"
+            ),
+            models.CheckConstraint(
+                condition=Q(emoji__in=ReactionEmoji.values), name="marketplace_reaction_emoji"
+            ),
+        ]
