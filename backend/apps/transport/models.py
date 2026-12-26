@@ -15,7 +15,7 @@ from django.db.models import Q
 from django.db.models.functions import Lower
 
 from apps.locations.models import AdministrativeArea
-from apps.marketplace.models import ReviewStatus
+from apps.marketplace.models import MessageReaction, ReactionEmoji, ReviewStatus
 
 MONEY = {"max_digits": 14, "decimal_places": 2}
 
@@ -263,6 +263,11 @@ class TransportMessage(models.Model):
     chat = models.ForeignKey(TransportChat, on_delete=models.CASCADE, related_name="messages")
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     body = models.TextField(max_length=2000)
+    reply_to = models.ForeignKey(
+        "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    # Copied from another chat; the original writer is never shown (DEC-71).
+    forwarded = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -270,3 +275,17 @@ class TransportMessage(models.Model):
 
     def __str__(self) -> str:
         return f"Message {self.pk} in transport chat {self.chat_id}"
+
+
+class TransportReaction(MessageReaction):
+    message = models.ForeignKey(
+        TransportMessage, on_delete=models.CASCADE, related_name="reactions"
+    )
+
+    class Meta(MessageReaction.Meta):
+        constraints = [
+            models.UniqueConstraint(fields=["message", "user"], name="transport_reaction_one_each"),
+            models.CheckConstraint(
+                condition=Q(emoji__in=ReactionEmoji.values), name="transport_reaction_emoji"
+            ),
+        ]

@@ -6,85 +6,16 @@ import { buttonVariants } from '@/components/ui/button-variants'
 import { TransportIcon } from '@/components/ui/icons'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
-import { useInquiries, type Photo } from '@/features/marketplace/api'
 import { PhotoBox } from '@/features/marketplace/parts'
-import { usePortal } from '@/features/portals/portal'
-import { useTransportChats } from '@/features/transport/chats'
 import { formatKigaliDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-const FILTERS = ['all', 'buying', 'selling', 'transport'] as const
-type Filter = (typeof FILTERS)[number]
-
-type Row = {
-  path: string
-  group: Exclude<Filter, 'all'>
-  counterpart: string
-  subject: string
-  photo?: Photo
-  text: string
-  fromMe: boolean
-  at: string
-  unread: boolean
-  closed: boolean
-}
-
-/** Product chats and transport chats, newest first, as the current portal shows them. */
-function useRows() {
-  const { t } = useTranslation()
-  const { portal, portals } = usePortal()
-  const isCompany = portal === 'transport'
-  // A company that also has the user portal keeps its private chats there.
-  const companyOnly = isCompany && portals.includes('user')
-  const market = useInquiries(!companyOnly)
-  const role = companyOnly ? 'provider' : isCompany ? undefined : 'requester'
-  const transport = useTransportChats({ role })
-
-  const rows: Row[] = [
-    ...(market.data?.results ?? []).map((chat) => ({
-      path: `/messages/${chat.id}`,
-      group: chat.role === 'buyer' ? ('buying' as const) : ('selling' as const),
-      counterpart: chat.counterpart,
-      subject: chat.listing.title,
-      photo: chat.listing.photo ?? undefined,
-      text: chat.preview.kind === 'offer' ? t('messages.offerPreview') : chat.preview.text,
-      fromMe: chat.preview.from_me,
-      at: chat.last_message_at,
-      unread: chat.unread,
-      closed: chat.status === 'closed',
-    })),
-    ...(transport.data?.results ?? []).map((chat) => ({
-      path: `/messages/transport/${chat.id}`,
-      group: 'transport' as const,
-      counterpart: chat.counterpart,
-      subject: t(
-        chat.role === 'requester' ? 'messages.transport.company' : 'messages.transport.customer',
-      ),
-      text:
-        chat.preview.kind === 'request'
-          ? t('messages.transport.requestPreview')
-          : chat.preview.text,
-      fromMe: chat.preview.from_me,
-      at: chat.last_message_at,
-      unread: chat.unread,
-      closed: false,
-    })),
-  ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
-
-  const queries = companyOnly ? [transport] : [market, transport]
-  return {
-    rows,
-    isCompany,
-    isPending: queries.some((q) => q.isPending),
-    isError: queries.some((q) => q.isError),
-    refetch: () => queries.forEach((q) => void q.refetch()),
-  }
-}
+import { FILTERS, useRows, type Filter, type Row } from './rows'
 
 export function ChatList({ activePath }: { activePath: string | null }) {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
-  const { rows, isCompany, ...chats } = useRows()
+  const { rows, isCompany, isPending, isError, refetch } = useRows()
   const wanted = params.get('show')
   const filter: Filter = isCompany ? 'all' : (FILTERS.find((f) => f === wanted) ?? 'all')
   const inFilter = (value: Filter) => rows.filter((c) => value === 'all' || c.group === value)
@@ -127,9 +58,9 @@ export function ChatList({ activePath }: { activePath: string | null }) {
           })}
         </div>
       )}
-      {chats.isPending && <LoadingState label={t('common.loading')} />}
-      {chats.isError && <LoadError onRetry={chats.refetch} />}
-      {!chats.isPending && !chats.isError && shown.length === 0 && (
+      {isPending && <LoadingState label={t('common.loading')} />}
+      {isError && <LoadError onRetry={refetch} />}
+      {!isPending && !isError && shown.length === 0 && (
         <EmptyState
           title={t('messages.empty.title')}
           body={t(`messages.empty.${isCompany ? 'company' : filter}`)}

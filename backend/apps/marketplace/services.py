@@ -11,6 +11,7 @@ from rest_framework.exceptions import NotFound, PermissionDenied, ValidationErro
 from apps.core.emails import frontend_link, send_to_user
 from apps.farms.access import EDITORS
 from apps.farms.models import FarmMembership
+from apps.marketplace.messaging import replied_message, set_reaction
 from apps.marketplace.models import (
     Inquiry,
     InquiryMessage,
@@ -70,7 +71,9 @@ def notify(user, subject: str, line: str, path: str = "/messages") -> None:
 
 # --- Inquiries --------------------------------------------------------------------------------
 @transaction.atomic
-def start_inquiry(listing: Listing, buyer, body: str, quantity) -> Inquiry:
+def start_inquiry(
+    listing: Listing, buyer, body: str, quantity, *, forwarded: bool = False
+) -> Inquiry:
     if listing.seller.user_id == buyer.pk:
         raise ValidationError({"detail": "You cannot send an inquiry about your own listing."})
     now = timezone.now()
@@ -95,7 +98,7 @@ def start_inquiry(listing: Listing, buyer, body: str, quantity) -> Inquiry:
                 "inquiry": existing.values_list("pk", flat=True).first(),
             }
         ) from None
-    InquiryMessage.objects.create(inquiry=inquiry, sender=buyer, body=body)
+    InquiryMessage.objects.create(inquiry=inquiry, sender=buyer, body=body, forwarded=forwarded)
     audit.info("inquiry.created inquiry=%s listing=%s buyer=%s", inquiry.pk, listing.pk, buyer.pk)
     transaction.on_commit(
         lambda: notify(
@@ -144,13 +147,18 @@ def should_email(conversation, sender, recipient_role: str) -> bool:
 
 
 @transaction.atomic
-def add_message(inquiry: Inquiry, user, body: str) -> InquiryMessage:
+def add_message(
+    inquiry: Inquiry, user, body: str, *, reply_to: int | None = None, forwarded: bool = False
+) -> InquiryMessage:
     inquiry = Inquiry.objects.select_for_update().get(pk=inquiry.pk)
     if inquiry.status == InquiryStatus.CLOSED:
         raise ValidationError({"detail": "This inquiry is closed."})
+    answered = replied_message(inquiry, reply_to)
     role = role_in(inquiry, user)
     send_email = should_email(inquiry, user, "seller" if role == "buyer" else "buyer")
-    message = InquiryMessage.objects.create(inquiry=inquiry, sender=user, body=body)
+    message = InquiryMessage.objects.create(
+        inquiry=inquiry, sender=user, body=body, reply_to=answered, forwarded=forwarded
+    )
     inquiry.status = InquiryStatus.ANSWERED if role == "seller" else InquiryStatus.OPEN
     inquiry.last_sender = user
     inquiry.last_message_at = message.created_at
@@ -168,6 +176,17 @@ def add_message(inquiry: Inquiry, user, body: str) -> InquiryMessage:
             )
         )
     return message
+
+
+@transaction.atomic
+def react(inquiry: Inquiry, user, message_id: int, emoji: str | None) -> None:
+    inquiry = Inquiry.objects.select_for_update().get(pk=inquiry.pk)
+    message = inquiry.messages.filter(pk=message_id).first()
+    if message is None:
+        raise NotFound
+    if inquiry.status == InquiryStatus.CLOSED:
+        raise ValidationError({"detail": "This inquiry is closed."})
+    set_reaction(message, user, emoji)
 
 
 @transaction.atomic

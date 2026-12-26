@@ -17,7 +17,11 @@ from rest_framework.response import Response
 
 from apps.accounts.roles import require_transport_role
 from apps.farms.scoped import choice_param, int_param
-from apps.marketplace.serializers import MessageInputSerializer
+from apps.marketplace.serializers import (
+    FirstMessageSerializer,
+    MessageInputSerializer,
+    ReactionInputSerializer,
+)
 from apps.marketplace.services import require_confirmed_email
 from apps.marketplace.views import MarketView
 from apps.transport import chats, services
@@ -415,7 +419,7 @@ class ChatListView(MarketView):
 
 class StartChatView(MarketView):
     permission_classes = [IsAuthenticated]
-    serializer_class = MessageInputSerializer
+    serializer_class = FirstMessageSerializer
     throttle_scope = "inquiries"
 
     @extend_schema(
@@ -430,7 +434,10 @@ class StartChatView(MarketView):
             raise Http404
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        chat = chats.start_chat(provider, request.user, serializer.validated_data["message"])
+        data = serializer.validated_data
+        chat = chats.start_chat(
+            provider, request.user, data["message"], forwarded=data["forwarded"]
+        )
         return _chat_detail(self, _chat(self, chat.pk), status.HTTP_201_CREATED)
 
 
@@ -457,5 +464,29 @@ class ChatMessageView(MarketView):
         chat = _chat(self, chat_id)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        chats.add_message(chat, request.user, serializer.validated_data["message"])
+        data = serializer.validated_data
+        chats.add_message(
+            chat,
+            request.user,
+            data["message"],
+            reply_to=data.get("reply_to"),
+            forwarded=data["forwarded"],
+        )
         return _chat_detail(self, _chat(self, chat_id), status.HTTP_201_CREATED)
+
+
+class ChatReactionView(MarketView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = ReactionInputSerializer
+    throttle_scope = "messages"
+
+    @extend_schema(
+        summary="React to a message in a transport chat, or remove my reaction",
+        responses={200: ChatDetailSerializer},
+    )
+    def post(self, request: Request, chat_id: int, message_id: int) -> Response:
+        chat = _chat(self, chat_id)
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        chats.react(chat, request.user, message_id, serializer.validated_data["emoji"])
+        return _chat_detail(self, chat)

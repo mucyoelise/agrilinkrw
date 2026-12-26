@@ -10,14 +10,18 @@ import {
   unitAmount,
   useCloseInquiry,
   useInquiry,
+  useReact,
   useSendMessage,
+  type ChatMessage,
   type InquiryDetail,
   type InquiryStatus,
 } from '@/features/marketplace/api'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 
-import { ChatEntry, ChatFrame, ChatLog, Composer, MessageBubble, ProductQuote } from './ChatParts'
+import { ChatEntry, ChatFrame, ChatLog, Composer, ProductQuote } from './ChatParts'
+import { ForwardDialog } from './ForwardDialog'
+import { MessageBubble } from './MessageBubble'
 import { OfferForm, OfferItem } from './Offers'
 
 const STATUS_VARIANT: Record<InquiryStatus, 'warning' | 'success' | 'outline'> = {
@@ -30,7 +34,7 @@ export function Chat({ id, listSearch }: { id: number; listSearch: string }) {
   const { t } = useTranslation()
   const chat = useInquiry(id)
 
-  if (chat.data) return <ChatView chat={chat.data} back={`/messages${listSearch}`} />
+  if (chat.data) return <ChatView chat={chat.data} listSearch={listSearch} />
   if (chat.isError) {
     return isApiError(chat.error, 404) ? (
       <Alert variant="error">{t('messages.notFound')}</Alert>
@@ -49,18 +53,35 @@ function timeline(chat: InquiryDetail) {
   ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
 }
 
-function ChatView({ chat, back }: { chat: InquiryDetail; back: string }) {
+function ChatView({ chat, listSearch }: { chat: InquiryDetail; listSearch: string }) {
   const { t, i18n } = useTranslation()
   const send = useSendMessage(chat.id)
   const close = useCloseInquiry(chat.id)
+  const react = useReact(chat.id)
   const [message, setMessage] = useState('')
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null)
+  const [forwarding, setForwarding] = useState<ChatMessage | null>(null)
   const [offering, setOffering] = useState(false)
-  const errors = toFormErrors(send.error ?? close.error, t)
+  const errors = toFormErrors(send.error ?? react.error ?? close.error, t)
   const problem = errors.form ?? errors.fields.message
   const closed = chat.status === 'closed'
   const listingOpen = chat.listing.status === 'published'
   const pendingOffer = chat.offers.some((o) => o.status === 'pending')
   const items = timeline(chat)
+
+  function sendMessage() {
+    // An error from an earlier reaction no longer matters.
+    react.reset()
+    send.mutate(
+      { message: message.trim(), reply_to: replyTo?.id },
+      {
+        onSuccess: () => {
+          setMessage('')
+          setReplyTo(null)
+        },
+      },
+    )
+  }
   const firstMessageId = chat.messages[0]?.id
 
   const newest = items.at(-1)
@@ -80,7 +101,7 @@ function ChatView({ chat, back }: { chat: InquiryDetail; back: string }) {
   return (
     <ChatFrame
       label={t('messages.chatWith', { name: chat.counterpart })}
-      back={back}
+      back={`/messages${listSearch}`}
       header={
         <>
           <div className="min-w-0 flex-1">
@@ -127,7 +148,26 @@ function ChatView({ chat, back }: { chat: InquiryDetail; back: string }) {
             </ChatEntry>
           ) : (
             <ChatEntry key={item.key} fromMe={item.message.from_me}>
-              <MessageBubble message={item.message}>
+              <MessageBubble
+                message={item.message}
+                onReact={
+                  closed
+                    ? undefined
+                    : (emoji) => {
+                        send.reset()
+                        react.mutate({ id: item.message.id, emoji })
+                      }
+                }
+                onReply={
+                  closed
+                    ? undefined
+                    : () => {
+                        setOffering(false)
+                        setReplyTo(item.message)
+                      }
+                }
+                onForward={() => setForwarding(item.message)}
+              >
                 {item.message.id === firstMessageId && product}
               </MessageBubble>
             </ChatEntry>
@@ -147,7 +187,9 @@ function ChatView({ chat, back }: { chat: InquiryDetail; back: string }) {
               value={message}
               onChange={setMessage}
               pending={send.isPending}
-              onSend={() => send.mutate(message.trim(), { onSuccess: () => setMessage('') })}
+              replyTo={replyTo}
+              onCancelReply={() => setReplyTo(null)}
+              onSend={sendMessage}
             />
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               {listingOpen && (
@@ -162,6 +204,15 @@ function ChatView({ chat, back }: { chat: InquiryDetail; back: string }) {
           </>
         )}
       </div>
+      {forwarding && (
+        <ForwardDialog
+          message={forwarding}
+          chat="product"
+          chatId={chat.id}
+          listSearch={listSearch}
+          onClose={() => setForwarding(null)}
+        />
+      )}
     </ChatFrame>
   )
 }

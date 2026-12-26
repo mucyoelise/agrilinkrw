@@ -9,8 +9,9 @@ import logging
 from django.db import transaction
 from django.db.models import F, OuterRef, Q, Subquery
 from django.utils import timezone
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
+from apps.marketplace.messaging import replied_message, set_reaction
 from apps.marketplace.services import notify, should_email
 from apps.transport.models import TransportChat, TransportMessage, TransportProvider
 
@@ -69,28 +70,47 @@ def record_request_activity(req, user) -> None:
 
 
 @transaction.atomic
-def start_chat(provider: TransportProvider, customer, body: str) -> TransportChat:
+def start_chat(
+    provider: TransportProvider, customer, body: str, *, forwarded: bool = False
+) -> TransportChat:
     if provider.user_id == customer.pk:
         raise ValidationError({"detail": "You cannot send a message to your own company."})
     chat, created = _open_chat(customer, provider, customer)
-    _send(chat, customer, body, first=created)
+    _send(chat, customer, body, first=created, forwarded=forwarded)
     if created:
         audit.info("transport.chat_created chat=%s by=%s", chat.pk, customer.pk)
     return chat
 
 
 @transaction.atomic
-def add_message(chat: TransportChat, user, body: str) -> None:
+def add_message(
+    chat: TransportChat, user, body: str, *, reply_to: int | None = None, forwarded: bool = False
+) -> None:
     chat = TransportChat.objects.select_for_update().get(pk=chat.pk)
     if chat.provider.suspended_at is not None:
         raise PermissionDenied(SUSPENDED)
-    _send(chat, user, body)
+    _send(chat, user, body, reply_to=replied_message(chat, reply_to), forwarded=forwarded)
 
 
-def _send(chat: TransportChat, user, body: str, first: bool = False) -> None:
+@transaction.atomic
+def react(chat: TransportChat, user, message_id: int, emoji: str | None) -> None:
+    chat = TransportChat.objects.select_for_update().get(pk=chat.pk)
+    message = chat.messages.filter(pk=message_id).first()
+    if message is None:
+        raise NotFound
+    if chat.provider.suspended_at is not None:
+        raise PermissionDenied(SUSPENDED)
+    set_reaction(message, user, emoji)
+
+
+def _send(
+    chat: TransportChat, user, body: str, *, first=False, reply_to=None, forwarded=False
+) -> None:
     other = "provider" if side_of(chat, user) == "customer" else "customer"
     send_email = first or should_email(chat, user, other)
-    message = TransportMessage.objects.create(chat=chat, sender=user, body=body)
+    message = TransportMessage.objects.create(
+        chat=chat, sender=user, body=body, reply_to=reply_to, forwarded=forwarded
+    )
     _touch(chat, user, message.created_at)
     if send_email:
         recipient = chat.provider.user if other == "provider" else chat.customer
