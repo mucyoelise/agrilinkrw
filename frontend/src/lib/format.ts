@@ -5,9 +5,55 @@
 export const DISPLAY_TIME_ZONE = 'Africa/Kigali'
 export const CURRENCY = 'RWF'
 
-/** Map app language codes to BCP 47 locales that Intl understands for Rwanda. */
+/**
+ * Map app language to the locale numbers are written in. Kinyarwanda uses the same style
+ * ("15,000.5"): Chrome has no Kinyarwanda data, and Safari writes "15.000", which is easily
+ * misread for money.
+ */
 export function intlLocale(language: string): string {
-  return language === 'rw' ? 'rw-RW' : 'en-RW'
+  return NUMBER_LOCALES[language] ?? NUMBER_LOCALES.en
+}
+const NUMBER_LOCALES: Record<string, string> = { en: 'en-RW', rw: 'en-RW' }
+
+const RW_MONTHS = [
+  'Mutarama',
+  'Gashyantare',
+  'Werurwe',
+  'Mata',
+  'Gicurasi',
+  'Kamena',
+  'Nyakanga',
+  'Kanama',
+  'Nzeri',
+  'Ukwakira',
+  'Ugushyingo',
+  'Ukuboza',
+]
+const RW_WEEKDAYS: Record<string, string> = {
+  Mon: 'Kuwa Mbere',
+  Tue: 'Kuwa Kabiri',
+  Wed: 'Kuwa Gatatu',
+  Thu: 'Kuwa Kane',
+  Fri: 'Kuwa Gatanu',
+  Sat: 'Kuwa Gatandatu',
+  Sun: 'Ku Cyumweru',
+}
+
+/** Dates are written as in English, with our own Kinyarwanda month and day names. */
+function formatDate(date: Date, language: string, options: Intl.DateTimeFormatOptions): string {
+  const format = new Intl.DateTimeFormat('en-RW', options)
+  if (language !== 'rw') return format.format(date)
+  const { timeZone } = options
+  const part = (only: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('en-US', { ...only, timeZone }).format(date)
+  return format
+    .formatToParts(date)
+    .map(({ type, value }) => {
+      if (type === 'month') return RW_MONTHS[Number(part({ month: 'numeric' })) - 1]
+      if (type === 'weekday') return RW_WEEKDAYS[part({ weekday: 'short' })]
+      return value
+    })
+    .join('')
 }
 
 /**
@@ -67,16 +113,16 @@ export function formatCalendarDate(
 ): string {
   const date = parseIsoDate(isoDate)
   if (!date) return '—'
-  return new Intl.DateTimeFormat(intlLocale(language), { ...options, timeZone: 'UTC' }).format(date)
+  return formatDate(date, language, { ...options, timeZone: 'UTC' })
 }
 
 /** Format an ISO timestamp for display in Africa/Kigali time. */
 export function formatKigaliDateTime(iso: string | Date, language = 'en'): string {
   const date = iso instanceof Date ? iso : new Date(iso)
   if (Number.isNaN(date.getTime())) return '—'
-  return new Intl.DateTimeFormat(intlLocale(language), {
+  return formatDate(date, language, {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: DISPLAY_TIME_ZONE,
-  }).format(date)
+  })
 }

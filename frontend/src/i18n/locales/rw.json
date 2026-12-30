@@ -1,15 +1,59 @@
 {
   "app": {
+    "name": "AgriLink Rwanda",
     "tagline": "Gucunga ubuhinzi n'ubworozi",
     "skipToContent": "Jya ku bikubiye ku rupapuro"
   },
-  "language": { "label": "Ururimi", "rw": "Ikinyarwanda", "en": "English" },
+  "language": {
+    "label": "Ururimi",
+    "en": "English",
+    "rw": "Ikinyarwanda",
+    "rwPending": "Aya magambo y'Ikinyarwanda ni imbanzirizamushinga; aracyategereje gusuzumwa n'abakizi neza."
+  },
   "home": {
     "title": "Murakaza neza kuri AgriLink Rwanda",
     "intro": "Ahantu hamwe abahinzi, aborozi, abaguzi n'abacuruza inyongeramusaruro bo mu Rwanda babika amakuru yabo kandi bagahura.",
+    "foundationNotice": "Hari ibitabo by'umurima, ibihingwa, ubworozi no kwita ku matungo, imari y'ibanze, n'isoko ry'umusaruro n'inyongeramusaruro ririmo ibyifuzo by'igiciro, ibyatumijwe n'ububiko. Muri iyi verisiyo nta kwishyurana, kugeza ibintu ku baguzi cyangwa ubutumwa bwa SMS birimo.",
+    "plannedTitle": "Ibiteganyijwe",
+    "planned": {
+      "commerce": "Ibiciro n'ibyatumijwe",
+      "logistics": "Ubwikorezi no kugeza ibintu aho bijya",
+      "community": "Ubumenyi ku buhinzi n'umuryango w'abahinzi"
+    },
+    "plannedBadge": "Biteganyijwe",
+    "conventionsTitle": "Amahame y'urubuga",
+    "currency": "Ifaranga",
+    "timezone": "Isaha ikoreshwa",
+    "currencyExample": "Urugero rw'amafaranga",
     "ctaRegister": "Fungura konti",
     "ctaLogin": "Injira",
     "ctaMarket": "Reba isoko"
+  },
+  "health": {
+    "title": "Imiterere ya sisitemu",
+    "checking": "Turimo kugenzura API…",
+    "ok": "API n'ububiko bw'amakuru birakora.",
+    "degraded": "API irakora ariko ububiko bw'amakuru ntibuboneka.",
+    "unreachable": "Ntitwabashije kugera kuri API. Ese seriveri irakora?",
+    "checkedAt": "Byagenzuwe {{time}} (isaha y'i Kigali)",
+    "version": "Verisiyo ya API {{version}}",
+    "retry": "Ongera ugenzure",
+    "statusOk": "Birakora",
+    "statusDegraded": "Birakora nabi",
+    "statusDown": "Ntibiboneka"
+  },
+  "notFound": {
+    "title": "Urupapuro ntirubonetse",
+    "body": "Urupapuro ushaka ntirubaho.",
+    "home": "Jya ahabanza"
+  },
+  "error": {
+    "title": "Habaye ikibazo",
+    "body": "Habaye ikosa ritari ryitezwe. Ongera ufungure uru rupapuro.",
+    "home": "Jya ahabanza"
+  },
+  "footer": {
+    "notice": "Verisiyo ikiri kubakwa. Nta kwishyurana, SMS cyangwa amakuru y'abakoresha nyayo birimo."
   },
   "common": {
     "loading": "Birimo gufunguka…",
@@ -23,7 +67,8 @@
     "edit": "Hindura",
     "delete": "Siba",
     "cancel": "Reka",
-    "choose": "Hitamo…"
+    "choose": "Hitamo…",
+    "slowStart": "AgriLink irimo gutangira. Bishobora gufata nk'umunota iyo hashize igihe idakoreshwa."
   },
   "nav": {
     "label": "Ibanze",
@@ -50,9 +95,45 @@
     "currentPassword": "Ijambobanga risanzwe",
     "firstName": "Izina rya mbere",
     "lastName": "Irindi zina",
-    "phone": "Nimero ya telefone"
+    "phone": "Nimero ya telefone",
+    "phoneHint": "Nimero ya telefone yo mu Rwanda. Ntiragenzurwa; kuyigenzura hakoreshejwe SMS bizaza nyuma.",
+    "passwordHint": "Nibura inyuguti 8. Irinde ijambobanga rizwi na benshi cyangwa risa n'izina ryawe cyangwa imeyili yawe."
+  },
+  "errors": {
+    "network": "Ntitwabashije kugera kuri seriveri. Reba interineti yawe, wongere ugerageze.",
+    "throttled": "Wagerageje inshuro nyinshi. Tegereza umunota, wongere ugerageze.",
+    "server": "Habaye ikibazo ku ruhande rwacu. Ongera ugerageze mu kanya.",
+    "forbidden": "Nta burenganzira ufite bwo gukora ibi.",
+    "unexpected": "Habaye ikibazo. Reba ibyo wujuje, wongere ugerageze.",
+    "passwordMismatch": "Amagambobanga ntahura.",
+    "required": "Aha hagomba kuzuzwa.",
+    "loadFailed": "Ntitwabashije kuzana aya makuru."
+  },
+  "roles": {
+    "legend": "Uzakoresha AgriLink ute?",
+    "hint": "Hitamo ibikureba byose. Nyuma yo kwiyandikisha, umuyobozi agomba kwemeza inshingano nshya yose.",
+    "farmer": {
+      "label": "Umuhinzi-mworozi",
+      "hint": "Gucunga imirima cyangwa ubworozi"
+    },
+    "buyer": {
+      "label": "Umuguzi",
+      "hint": "Gushaka umusaruro w'ubuhinzi n'ubworozi"
+    },
+    "supplier": {
+      "label": "Umucuruzi w'inyongeramusaruro",
+      "hint": "Gutanga inyongeramusaruro na serivisi"
+    },
+    "transporter": {
+      "label": "Ikigo cy'ubwikorezi",
+      "hint": "Gutwara ibintu hagati y'uturere"
+    }
   },
   "auth": {
+    "idle": {
+      "warning": "Urasohorwa muri konti mu gihe kitageze ku munota kuko hashize igihe nta cyo ukora. Kora kuri ekaran, kanda buto cyangwa nyeganyeza imbeba kugira ngo ugumemo.",
+      "signedOut": "Wasohowe muri konti kuko hashize igihe nta cyo ukora. Ongera winjire."
+    },
     "login": {
       "title": "Injira",
       "description": "Murakaza neza. Injira ukoresheje imeyili yawe.",
@@ -61,6 +142,1971 @@
       "forgot": "Wibagiwe ijambobanga?",
       "noAccount": "Uri mushya kuri AgriLink?",
       "createAccount": "Fungura konti"
+    },
+    "register": {
+      "title": "Fungura konti yawe",
+      "description": "Iyandikishe ukoresheje imeyili yawe. Bifata umunota umwe.",
+      "submit": "Fungura konti",
+      "pending": "Konti irimo gufungurwa…",
+      "haveAccount": "Usanzwe ufite konti?",
+      "signIn": "Injira",
+      "received": "Kwiyandikisha kwawe kwakiriwe",
+      "receivedBody": "Murakoze. Umuyobozi azasuzuma ubusabe bwawe, akwandikire kuri {{email}} bumaze kwemezwa. Hagati aho, emeza imeyili yawe ukoresheje umurongo twakoherereje.",
+      "home": "Subira ahabanza"
+    },
+    "forgot": {
+      "title": "Hindura ijambobanga wibagiwe",
+      "description": "Andika imeyili yawe, tukoherereze umurongo wo guhitamo ijambobanga rishya.",
+      "submit": "Ohereza umurongo",
+      "sent": "Niba hari konti ikoresha iyi meyili, twohereje umurongo wo guhindura ijambobanga. Umara amasaha 2."
+    },
+    "reset": {
+      "title": "Hitamo ijambobanga rishya",
+      "description": "Andika ijambobanga rishya rya konti yawe.",
+      "submit": "Shyiraho ijambobanga rishya",
+      "done": "Ijambobanga ryawe ryahinduwe. Ubu ushobora kwinjira.",
+      "invalidLink": "Uyu murongo ntiwuzuye. Saba undi mushya.",
+      "requestNew": "Saba undi murongo"
+    },
+    "verify": {
+      "title": "Emeza imeyili yawe",
+      "checking": "Imeyili yawe irimo kwemezwa…",
+      "done": "Murakoze! Imeyili yawe yemejwe.",
+      "missingToken": "Uyu murongo wo kwemeza ntiwuzuye.",
+      "resendHint": "Injira kugira ngo usabe undi murongo."
+    },
+    "banner": {
+      "unverified": "Emeza imeyili yawe ({{email}}) ukoresheje umurongo twakoherereje.",
+      "resend": "Ongera wohereze imeyili",
+      "sent": "Imeyili yo kwemeza yoherejwe."
+    }
+  },
+  "welcome": {
+    "title": "Murakaza neza, {{name}}",
+    "intro": "Intambwe nke zo gutangira.",
+    "done": "Byakozwe",
+    "todo": "Bisigaye",
+    "nonFarmer": "Koresha menyu urebe isoko, ugurishe ibyawe cyangwa ushake ubwikorezi.",
+    "steps": {
+      "email": {
+        "title": "Emeza imeyili yawe",
+        "done": "Imeyili yawe yemejwe.",
+        "todo": "Fungura umurongo twohereje kuri {{email}}."
+      },
+      "roles": {
+        "title": "Uko ukoresha AgriLink",
+        "todo": "Nta nshingano ufite. Yisabe umuyobozi.",
+        "action": "Saba inshingano"
+      },
+      "farm": {
+        "title": "Andikisha umurima wawe wa mbere",
+        "action": "Andikisha umurima",
+        "done": "Reba imirima yawe"
+      }
+    }
+  },
+  "account": {
+    "title": "Konti",
+    "profile": "Umwirondoro",
+    "saved": "Umwirondoro wawe wabitswe.",
+    "verified": "Yemejwe",
+    "unverified": "Ntiremezwa",
+    "emailReadonly": "Guhindura imeyili ntibirashoboka.",
+    "phoneUnverified": "Si ngombwa. Kugenzura telefone hakoreshejwe SMS ntibirashoboka, ni yo mpamvu iyi nimero igaragara nk'itaragenzurwa.",
+    "language": "Ururimi wifuza",
+    "password": {
+      "title": "Hindura ijambobanga",
+      "description": "Ibindi bikoresho winjiriyemo bizasohoka umaze guhindura ijambobanga.",
+      "submit": "Hindura ijambobanga",
+      "done": "Ijambobanga ryawe ryahinduwe."
+    }
+  },
+  "farmTypes": {
+    "crop": {
+      "label": "Umurima w'ibihingwa",
+      "hint": "Imirima no gutera"
+    },
+    "livestock": {
+      "label": "Ahantu h'ubworozi",
+      "hint": "Amatungo n'imikumbi"
+    },
+    "mixed": {
+      "label": "Ibihingwa n'amatungo",
+      "hint": "Byombi mu murima umwe"
+    }
+  },
+  "farmRoles": {
+    "owner": "Nyir'umurima",
+    "manager": "Umucungamurima",
+    "worker": "Umukozi"
+  },
+  "location": {
+    "province": "Intara",
+    "district": "Akarere",
+    "sector": "Umurenge",
+    "cell": "Akagari",
+    "village": "Umudugudu",
+    "choose": "Hitamo: {{level}}"
+  },
+  "farms": {
+    "title": "Imirima yanjye",
+    "add": "Andikisha umurima",
+    "loading": "Imirima yawe irimo gufunguka…",
+    "notFound": "Uyu murima ntubonetse, cyangwa nta burenganzira uwufiteho.",
+    "empty": {
+      "title": "Nta murima ufite",
+      "body": "Andikisha umurima utangire kubika amakuru yawo. Niba hari uwakongeye ku murima we, uzagaragara hano.",
+      "cta": "Andikisha umurima wawe wa mbere"
+    },
+    "switcher": {
+      "all": "Imirima yose"
+    },
+    "create": {
+      "title": "Andikisha umurima",
+      "firstTitle": "Andikisha umurima wawe wa mbere",
+      "description": "Uzaba nyir'uyu murima, kandi ushobora kongeraho abacungamurima n'abakozi.",
+      "submit": "Andikisha umurima"
+    },
+    "edit": {
+      "title": "Hindura {{name}}",
+      "forbidden": "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora guhindura uyu murima."
+    },
+    "form": {
+      "name": "Izina ry'umurima",
+      "type": "Ubwoko bw'umurima",
+      "chooseType": "Hitamo ubwoko bw'umurima.",
+      "location": "Aho uherereye",
+      "locationHint": "Intara n'akarere ni ngombwa. Umurenge, akagari n'umudugudu bigaragara iyo amakuru yabyo ahari.",
+      "locationDetails": "Uko bahagera cyangwa ikihegereye kizwi",
+      "locationDetailsHint": "Urugero: hafi y'ikigo nderabuzima.",
+      "area": "Ubuso bw'umurima (hegitari)",
+      "areaHint": "Ubuso bwose ugereranyije. Hegitari 1 = ari 100.",
+      "areaPositive": "Andika ubuso burenze zeru.",
+      "description": "Ibisobanuro"
+    },
+    "detail": {
+      "edit": "Hindura umurima",
+      "profile": "Umwirondoro w'umurima",
+      "yourRole": "Inshingano yawe: {{role}}",
+      "hectares": "ha {{value}}"
+    },
+    "archive": {
+      "title": "Bika umurima mu bitagikoreshwa",
+      "body": "Umurima ubitswe gutya ntugaragarira abanyamuryango bawo bose. Amakuru yawo arabikwa, ntasibwa.",
+      "submit": "Bika mu bitagikoreshwa",
+      "confirm": "Gushyira {{name}} mu bitagikoreshwa? Ntizongera kugaragarira abanyamuryango bose."
+    }
+  },
+  "members": {
+    "title": "Abagize itsinda",
+    "description": "Abashobora kugera kuri uyu murima n'inshingano zabo.",
+    "you": "wowe",
+    "role": "Inshingano",
+    "roleFor": "Inshingano ya {{name}}",
+    "leave": "Vamo",
+    "remove": "Kuramo",
+    "confirmLeave": "Kuva muri {{farm}}? Ntuzongera kuyigeraho.",
+    "confirmRemove": "Gukura {{name}} muri uyu murima?",
+    "add": {
+      "title": "Ongeraho umuntu",
+      "hint": "Uwo muntu agomba kuba afite konti ya AgriLink ifite imeyili yemejwe.",
+      "submit": "Ongeraho umuntu",
+      "done": "Umuntu yongeweho."
+    }
+  },
+  "pager": {
+    "label": "Impapuro",
+    "previous": "Ibibanza",
+    "next": "Ibikurikira",
+    "status": "Urupapuro rwa {{page}} kuri {{pages}}"
+  },
+  "farmNav": {
+    "label": "Ibice bya {{name}}",
+    "overview": "Incamake",
+    "plots": "Ibibanza",
+    "activities": "Ibikorwa",
+    "settings": "Umurima n'itsinda",
+    "crops": "Ibihingwa",
+    "animals": "Amatungo",
+    "batches": "Amatsinda y'amatungo",
+    "care": "Kwita ku matungo"
+  },
+  "records": {
+    "notFound": "Iyi nyandiko ntibonetse. Ishobora kuba yarakuweho.",
+    "archivedPlot": "{{name}} (ntigikoreshwa)"
+  },
+  "areaUnits": {
+    "hectare": {
+      "label": "Hegitari (ha)",
+      "value_one": "ha {{value}}",
+      "value_other": "ha {{value}}"
+    },
+    "are": {
+      "label": "Ari (a)",
+      "value_one": "ari {{value}}",
+      "value_other": "ari {{value}}"
+    },
+    "square_metre": {
+      "label": "Metero kare (m²)",
+      "value_one": "m² {{value}}",
+      "value_other": "m² {{value}}"
+    }
+  },
+  "plots": {
+    "title": "Ibibanza",
+    "description": "Ibibanza by'uyu murima n'ubuso bwabyo.",
+    "add": "Ongeraho ikibanza",
+    "viewActivities": "Ibikorwa",
+    "editNamed": "Hindura {{name}}",
+    "archive": "Bika mu bitagikoreshwa",
+    "archiveNamed": "Bika {{name}} mu bitagikoreshwa",
+    "archiveConfirm": "Gushyira {{name}} mu bitagikoreshwa? Ntikizongera kugaragara ku rutonde. Ibikorwa byacyo n'inyandiko z'imari birabikwa.",
+    "forbidden": "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora kongera cyangwa guhindura ibibanza.",
+    "empty": {
+      "title": "Nta kibanza kirimo",
+      "body": "Ongeraho ibibanza uhinga n'ubuso bwabyo, kugira ngo ukurikirane imirimo n'amafaranga kuri buri kibanza.",
+      "bodyWorker": "Nyir'umurima cyangwa umucungamurima ntarongeraho ikibanza.",
+      "cta": "Ongeraho ikibanza cya mbere"
+    },
+    "form": {
+      "editTitle": "Hindura {{name}}",
+      "name": "Izina ry'ikibanza",
+      "nameHint": "Urugero: Ikibanza cy'ibishyimbo cyo mu gishanga, cyangwa Ikibanza cya 3.",
+      "area": "Ubuso",
+      "areaPositive": "Andika ubuso burenze zeru.",
+      "unit": "Igipimo",
+      "unitHint": "Hegitari 1 = ari 100 = m² 10,000.",
+      "notes": "Icyitonderwa",
+      "submit": "Ongeraho ikibanza"
+    }
+  },
+  "activityCategories": {
+    "land_preparation": "Gutegura ubutaka",
+    "planting": "Gutera",
+    "fertilizing": "Gufumbira",
+    "crop_protection": "Kurinda ibihingwa",
+    "weeding": "Kubagara",
+    "irrigation": "Kuhira",
+    "harvesting": "Gusarura",
+    "animal_care": "Kwita ku matungo",
+    "maintenance": "Gusana no kubungabunga",
+    "other": "Ibindi"
+  },
+  "activities": {
+    "title": "Ibikorwa",
+    "description": "Imirimo yakozwe mu murima n'iteganyijwe mu minsi iri imbere.",
+    "recordDone": "Andika umurimo wakozwe",
+    "plan": "Teganya umurimo",
+    "viewLabel": "Erekana",
+    "views": {
+      "todo": "Ibisigaye",
+      "done": "Ibyakozwe",
+      "all": "Byose"
+    },
+    "filterPlot": "Ikibanza",
+    "allPlots": "Ibibanza byose",
+    "empty": {
+      "todo": {
+        "title": "Nta gisigaye gukorwa",
+        "body": "Imirimo iteganyijwe igaragara hano kugeza yemejwe ko yakozwe."
+      },
+      "done": {
+        "title": "Nta murimo uranditswe",
+        "body": "Andika imirimo uko ikorwa, ubike amateka y'umurima."
+      },
+      "all": {
+        "title": "Nta gikorwa kirimo",
+        "body": "Andika umurimo wakozwe cyangwa uteganye undi kugira ngo utangire."
+      }
+    },
+    "overdue": "Byarengeje igihe",
+    "markDone": "Emeza ko “{{title}}” byakozwe",
+    "markPlanned": "Emeza ko “{{title}}” bitarakorwa",
+    "editNamed": "Hindura “{{title}}”",
+    "deleteNamed": "Siba “{{title}}”",
+    "deleteConfirm": "Gusiba “{{title}}”? Ntibishobora gusubizwaho.",
+    "forbidden": "Abakozi bashobora guhindura gusa ibikorwa banditse ubwabo.",
+    "form": {
+      "editTitle": "Hindura igikorwa",
+      "status": "Uko bimeze",
+      "statusOptions": {
+        "done": "Byarakozwe",
+        "planned": "Biteganyijwe (umurimo uzakorwa)"
+      },
+      "title": "Ni iki cyakozwe cyangwa kigomba gukorwa?",
+      "titleHint": "Urugero: Kubagara ibishyimbo, cyangwa Gutera umuti wa nkongwa mu bigori.",
+      "category": "Ubwoko bw'umurimo",
+      "date": "Itariki",
+      "plot": "Ikibanza",
+      "noPlot": "Umurima wose",
+      "details": "Ibisobanuro birambuye",
+      "submit": "Bika igikorwa"
+    }
+  },
+  "transactionCategories": {
+    "crop_sale": "Kugurisha umusaruro w'ibihingwa",
+    "livestock_sale": "Kugurisha amatungo",
+    "animal_product_sale": "Amata, amagi n'ibindi bikomoka ku matungo",
+    "service_income": "Serivisi zatanzwe",
+    "other_income": "Andi mafaranga yinjiye",
+    "seeds": "Imbuto n'ingemwe",
+    "fertilizer": "Ifumbire",
+    "pesticides": "Imiti yica udukoko no kurinda ibihingwa",
+    "feed": "Ibiryo by'amatungo",
+    "veterinary": "Ubuvuzi bw'amatungo n'imiti",
+    "labour": "Abakozi",
+    "equipment": "Ibikoresho",
+    "transport": "Ubwikorezi",
+    "land_rent": "Ubukode bw'ubutaka",
+    "utilities": "Amazi n'amashanyarazi",
+    "other_expense": "Andi mafaranga yasohotse",
+    "livestock_purchase": "Kugura amatungo"
+  },
+  "finance": {
+    "title": "Imari",
+    "description": "Ayinjiye n'ayasohotse mu mafaranga y'u Rwanda. Igiteranyo kibarwa hashingiwe ku byanditswe hano.",
+    "forbidden": "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora kureba cyangwa kwandika imari y'umurima.",
+    "recordExpense": "Andika ayasohotse",
+    "recordIncome": "Andika ayinjiye",
+    "period": "Igihe",
+    "periods": {
+      "last30": "Iminsi 30 ishize",
+      "thisMonth": "Uku kwezi",
+      "lastMonth": "Ukwezi gushize",
+      "thisYear": "Uyu mwaka"
+    },
+    "rangeLabel": "{{from}} – {{to}}",
+    "income": "Ayinjiye",
+    "expense": "Ayasohotse",
+    "net": "Asigaye (ayinjiye − ayasohotse)",
+    "byCategory": {
+      "income": "Ayinjiye hakurikijwe icyiciro",
+      "expense": "Ayasohotse hakurikijwe icyiciro",
+      "none": "Nta cyanditswe muri iki gihe."
+    },
+    "kindLabel": "Ubwoko bw'inyandiko",
+    "kinds": {
+      "all": "Byose",
+      "income": "Ayinjiye",
+      "expense": "Ayasohotse"
+    },
+    "empty": {
+      "title": "Nta nyandiko ziri muri iki gihe",
+      "body": "Andika ibyo wagurishije, umufuka w'ibiryo by'amatungo cyangwa ayo wishyuye veterineri, urebe imibare y'umurima wawe."
+    },
+    "edit": "Hindura",
+    "void": "Tesha agaciro",
+    "editNamed": "Hindura inyandiko ya {{amount}}",
+    "voidNamed": "Tesha agaciro inyandiko ya {{amount}}",
+    "voidConfirm": "Gutesha agaciro iyi nyandiko ya {{amount}}? Ntizongera kubarwa mu giteranyo, ariko izakomeza kubikwa.",
+    "form": {
+      "editTitle": "Hindura inyandiko",
+      "kind": "Ubwoko",
+      "category": "Icyiciro",
+      "amount": "Amafaranga (RWF)",
+      "amountHint": "Amafaranga y'u Rwanda, urugero 15000.",
+      "amountInvalid": "Andika amafaranga arenze zeru, afite imibare itarenze 2 nyuma y'akadomo.",
+      "date": "Itariki",
+      "plot": "Ikibanza",
+      "noPlot": "Umurima wose",
+      "description": "Icyitonderwa",
+      "descriptionHint": "Urugero: imifuka 2 ya NPK, cyangwa kg 40 z'ibishyimbo zajyanywe ku isoko rya Kimironko.",
+      "submit": "Bika inyandiko",
+      "cycle": "Icyiciro cyo guhinga",
+      "cycleHint": "Huza ayinjiye cyangwa ayasohotse n'igihingwa, urebe inyungu yacyo yanditswe.",
+      "noCycle": "Nta cyiciro cyo guhinga cyihariye"
+    },
+    "linked": {
+      "locked": "Iyi nyandiko yashyizweho na sisitemu ivuye ku nyongeramusaruro, ku kugura cyangwa kugurisha amatungo, ku kwita ku matungo, ku cyatumijwe ku isoko cyangwa ku bwikorezi. Yihindurire cyangwa uyikurire aho yavuye.",
+      "open": "Fungura {{label}}"
+    },
+    "sources": {
+      "crop_input": "Bivuye ku nyongeramusaruro",
+      "livestock": "Bivuye ku matungo",
+      "marketplace": "Bivuye ku cyatumijwe ku isoko",
+      "transport": "Bivuye ku bwikorezi"
+    },
+    "all": {
+      "title": "Imari y'umurima",
+      "description": "Ayinjiye n'ayasohotse mu mirima yose utunze cyangwa ucunga, mu mafaranga y'u Rwanda.",
+      "type": "Ubwoko bw'umurima",
+      "allTypes": "Ubwoko bwose",
+      "mixedIncluded": "Imirima irimo ibihingwa n'amatungo ibarwa hano n'ayinjiye n'ayasohotse yayo yose, kandi ikabarwa no mu bundi bwoko.",
+      "farm": "Umurima",
+      "chooseFarm": "Hitamo umurima hejuru kugira ngo wandike ayinjiye cyangwa ayasohotse.",
+      "emptyTitle": "Nta mari y'umurima ihari",
+      "emptyBody": "Imari igaragara hano ku mirima utunze cyangwa ucunga.",
+      "farmUnavailable": "Uyu murima ntubonetse, cyangwa ntushobora kureba imari yawo.",
+      "showAll": "Erekana imirima yanjye yose"
+    }
+  },
+  "dashboard": {
+    "today": "Uyu munsi ni",
+    "greeting": "Muraho, {{name}}.",
+    "stats": {
+      "plots": "Ibibanza",
+      "plotsArea": "ha {{value}} zose hamwe",
+      "dueToday": "Imirimo y'uyu munsi",
+      "upcoming_one": "Undi {{count}} mu minsi 6 ikurikira",
+      "upcoming_other": "Indi {{count}} mu minsi 6 ikurikira",
+      "overdue": "Imirimo yarengeje igihe",
+      "doneRecently_one": "Igikorwa {{count}} cyakozwe mu minsi 30 ishize",
+      "doneRecently_other": "Ibikorwa {{count}} byakozwe mu minsi 30 ishize",
+      "net": "Asigaye, iminsi 30 ishize",
+      "incomeExpense": "{{income}} yinjiye · {{expense}} yasohotse",
+      "totalActivities": "Ibikorwa byanditswe",
+      "totalActivitiesHint": "Ibiteganyijwe n'ibyakozwe, kuva mu ntangiriro",
+      "growing_one": "Igihingwa {{count}} kirimo gukura",
+      "growing_other": "Ibihingwa {{count}} birimo gukura",
+      "animals": "Amatungo",
+      "noAnimals": "Nta tungo riranditswe",
+      "produced": "{{product}} {{value}} (iminsi 7)"
+    },
+    "overdue": {
+      "title": "Ibikeneye kwitabwaho",
+      "description": "Imirimo no kwita ku matungo byarengeje itariki.",
+      "was": "Byari biteganyijwe ku wa {{date}}"
+    },
+    "week": {
+      "title": "Iki cyumweru",
+      "all": "Ibikorwa byose",
+      "empty": "Nta giteganyijwe mu minsi 7 iri imbere. Imirimo uteganya izagaragara hano.",
+      "today": "Uyu munsi"
+    },
+    "quick": {
+      "title": "Andika ikintu"
+    },
+    "start": {
+      "title": "Uko watangira",
+      "description": "Tegura umurima wawe mu ntambwe nke.",
+      "progress": "Hakozwe {{done}} kuri {{total}}",
+      "steps": {
+        "farm": {
+          "title": "Andikisha umurima wawe",
+          "body": "Byarakozwe. Ushobora guhindura umwirondoro w'umurima muri Umurima n'itsinda."
+        },
+        "plot": {
+          "title": "Ongeraho ikibanza cya mbere",
+          "body": "Ita ibibanza byawe amazina kandi wandike ubuso bwabyo."
+        },
+        "cycle": {
+          "title": "Tangira icyiciro cyo guhinga",
+          "body": "Andika icyo wateye, aho wagiteye n'igihe."
+        },
+        "livestock": {
+          "title": "Andika amatungo yawe",
+          "body": "Itungo rimwe rimwe n'akamenyetso karyo, cyangwa imikumbi n'andi matsinda."
+        },
+        "activity": {
+          "title": "Teganya cyangwa wandike igikorwa",
+          "body": "Kubagara, gutera, kugaburira: teganya imirimo kandi wandike ibyakozwe."
+        },
+        "finance": {
+          "title": "Andika ayinjiye cyangwa ayasohotse",
+          "body": "Ibyagurishijwe, umufuka w'ibiryo by'amatungo, ayishyuwe veterineri."
+        },
+        "team": {
+          "title": "Ongeraho umucungamurima cyangwa umukozi",
+          "body": "Abantu basanzwe bafite konti ya AgriLink ifite imeyili yemejwe."
+        }
+      }
+    }
+  },
+  "cycleStatuses": {
+    "planned": "Biteganyijwe",
+    "growing": "Birimo gukura",
+    "harvested": "Byarasaruwe / byararangiye",
+    "failed": "Byarapfuye / byarahombye"
+  },
+  "cropCategories": {
+    "cereal": "Ibinyampeke",
+    "legume": "Ibinyamisogwe",
+    "root_tuber": "Ibinyabijumba",
+    "fruit": "Imbuto n'ibitoki",
+    "vegetable": "Imboga",
+    "cash_crop": "Ibihingwa ngengabukungu",
+    "fodder": "Ubwatsi bw'amatungo",
+    "other": "Ibindi"
+  },
+  "seasons": {
+    "A": "Igihembwe A (Nzeri–Gashyantare)",
+    "B": "Igihembwe B (Werurwe–Nyakanga)",
+    "C": "Igihembwe C (Nyakanga–Nzeri)"
+  },
+  "harvestUnits": {
+    "kg_one": "kg {{value}}",
+    "kg_other": "kg {{value}}",
+    "kg_label": "kg",
+    "tonne_one": "toni {{value}}",
+    "tonne_other": "toni {{value}}",
+    "tonne_label": "toni",
+    "bag_one": "umufuka {{value}}",
+    "bag_other": "imifuka {{value}}",
+    "bag_label": "imifuka",
+    "crate_one": "isanduku {{value}}",
+    "crate_other": "amasanduku {{value}}",
+    "crate_label": "amasanduku",
+    "bunch_one": "igitoki/umuba {{value}}",
+    "bunch_other": "ibitoki/imiba {{value}}",
+    "bunch_label": "ibitoki/imiba",
+    "piece_one": "{{value}} (kimwe kimwe)",
+    "piece_other": "{{value}} (kimwe kimwe)",
+    "piece_label": "kimwe kimwe"
+  },
+  "inputTypes": {
+    "seed": "Imbuto n'ingemwe",
+    "fertilizer": "Ifumbire mvaruganda",
+    "manure": "Ifumbire y'imborera",
+    "pesticide": "Umuti wica udukoko cyangwa uduhumyo",
+    "herbicide": "Umuti wica ibyatsi",
+    "other": "Indi nyongeramusaruro"
+  },
+  "inputUnits": {
+    "kg": "kg",
+    "g": "g",
+    "litre": "litiro",
+    "ml": "ml",
+    "bag": "imifuka",
+    "sachet": "udupaki",
+    "piece": "kimwe kimwe"
+  },
+  "crops": {
+    "title": "Ibihingwa",
+    "description": "Ibyiciro byo guhinga: igihinzwe kuri buri kibanza, inyongeramusaruro zakoreshejwe n'umusaruro.",
+    "start": "Tangira icyiciro cyo guhinga",
+    "statusLabel": "Uko bimeze",
+    "allStatuses": "Byose",
+    "forbidden": "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora gutangiza cyangwa guhindura ibyiciro byo guhinga n'urutonde rw'ibihingwa.",
+    "empty": {
+      "title": "Nta cyiciro cyo guhinga kirimo",
+      "body": "Tangira icyiciro cyo guhinga igihe uteye igihingwa mu kibanza. Andikamo inyongeramusaruro n'umusaruro uko igihembwe kigenda.",
+      "bodyWorker": "Nyir'umurima cyangwa umucungamurima ntaratangiza icyiciro cyo guhinga."
+    },
+    "fields": {
+      "planted": "Byatewe ku wa",
+      "harvested": "Byasaruwe",
+      "crop": "Igihingwa",
+      "variety": "Ubwoko bw'imbuto",
+      "plot": "Ikibanza",
+      "season": "Igihembwe",
+      "expectedHarvest": "Igihe cyo gusarura giteganyijwe",
+      "status": "Uko bimeze",
+      "endedOn": "Byarangiye ku wa",
+      "notes": "Icyitonderwa"
+    },
+    "form": {
+      "editTitle": "Hindura icyiciro cyo guhinga",
+      "needPlot": "Banza wongereho ikibanza: buri cyiciro cyo guhinga kigira ikibanza.",
+      "cropMissing": "Igihingwa ntikiri ku rutonde? Kongereho.",
+      "seasonName": "Igihembwe",
+      "noSeason": "Nta gihembwe (urugero igihingwa kimara imyaka)",
+      "seasonYear": "Umwaka",
+      "yearInvalid": "Andika umwaka w'imibare 4.",
+      "beforePlanting": "Iyi tariki ntishobora kubanziriza iyo gutera.",
+      "submit": "Tangira icyiciro",
+      "quantityInvalid": "Andika ingano irenze zeru (imibare itarenze 3 nyuma y'akadomo)."
+    },
+    "money": {
+      "title": "Amafaranga yanditswe",
+      "explain": "Bibarwa gusa hashingiwe ku nyandiko z'imari zihujwe n'iki cyiciro: inyongeramusaruro, andi mafaranga yasohotse n'ibyagurishijwe. Ibitanditswe ntibirimo, bityo inyungu yifate nk'ikigereranyo.",
+      "cost": "Ayasohotse yanditswe",
+      "income": "Ayinjiye yanditswe",
+      "profit": "Inyungu yanditswe",
+      "recordSale": "Andika ibyagurishijwe",
+      "recordCost": "Andika andi yasohotse"
+    },
+    "detail": {
+      "deleteConfirm": "Gusiba icyiciro cyo guhinga “{{title}}”? Nta nyandiko kirimo.",
+      "totalHarvested": "Umusaruro wose"
+    },
+    "harvests": {
+      "title": "Isarura",
+      "description": "Buri sarura ry'iki cyiciro. Ibipimo bitandukanye bibarwa ukwabyo.",
+      "empty": "Nta sarura riranditswe.",
+      "deleteNamed": "Siba isarura ryo ku wa {{date}}",
+      "deleteConfirm": "Gusiba iyi nyandiko y'isarura?",
+      "add": "Andika isarura",
+      "date": "Itariki y'isarura",
+      "quantity": "Ingano",
+      "unit": "Igipimo",
+      "submit": "Bika isarura"
+    },
+    "inputs": {
+      "title": "Inyongeramusaruro zakoreshejwe",
+      "description": "Imbuto, ifumbire, imiti… Ikiguzi cyanditswe hano gihita gishyirwa mu Mari, inshuro imwe.",
+      "descriptionWorker": "Imbuto, ifumbire, imiti… byakoreshejwe muri iki cyiciro.",
+      "empty": "Nta nyongeramusaruro iranditswe.",
+      "noCost": "Nta kiguzi",
+      "deleteNamed": "Siba {{name}}",
+      "deleteConfirm": "Gusiba inyongeramusaruro “{{name}}”?",
+      "deleteConfirmCost": "Gusiba inyongeramusaruro “{{name}}”? Inyandiko yayo y'imari izateshwa agaciro (irabikwa ariko ntizongera kubarwa).",
+      "add": "Andika inyongeramusaruro",
+      "type": "Ubwoko",
+      "product": "Izina ryayo",
+      "quantity": "Ingano",
+      "unit": "Igipimo",
+      "date": "Itariki",
+      "cost": "Ikiguzi (RWF)",
+      "costHint": "Gishyirwa mu Mari nk'ayasohotse y'iki cyiciro.",
+      "submit": "Bika inyongeramusaruro"
+    },
+    "types": {
+      "title": "Urutonde rw'ibihingwa",
+      "description": "Urutonde rusange rw'ibihingwa bikunze guhingwa mu Rwanda, hamwe n'ibyo umurima wawe wongeyeho.",
+      "own": "Ibihingwa by'umurima wawe",
+      "noneOwn": "Umurima wawe nta gihingwa wongeyeho.",
+      "deleteNamed": "Siba {{name}}",
+      "name": "Izina ry'igihingwa",
+      "category": "Icyiciro",
+      "add": "Ongeraho igihingwa",
+      "catalog_one": "Urutonde rusange (igihingwa {{count}})",
+      "catalog_other": "Urutonde rusange (ibihingwa {{count}})"
+    },
+    "summary": {
+      "title": "Incamake y'igihembwe",
+      "allSeasons": "Ibihembwe byose",
+      "empty": "Nta cyiciro cyo guhinga kiri muri iki gihembwe.",
+      "harvested": "Umusaruro",
+      "tableCaption": "Ibyiciro byo guhinga n'ayasohotse, ayinjiye n'inyungu byanditswe",
+      "explain": "Bibarwa gusa hashingiwe ku nyandiko z'imari zihujwe n'ibyiciro byo guhinga. Ayasohotse cyangwa ibyagurishijwe bidahujwe n'icyiciro, n'ibitanditswe, ntibirimo, bityo inyungu yifate nk'ikigereranyo."
+    }
+  },
+  "sexes": {
+    "female": "Ingore",
+    "male": "Ingabo",
+    "unknown": "Ntibizwi"
+  },
+  "animalStatuses": {
+    "active": "Riri mu murima",
+    "sold": "Ryaragurishijwe",
+    "dead": "Ryarapfuye",
+    "slaughtered": "Ryarabazwe",
+    "transferred": "Ryimuriwe ahandi",
+    "all": "Amatungo yose"
+  },
+  "movementTypes": {
+    "purchase": "Yaguzwe",
+    "birth": "Yavukiye / yaturagiwe hano",
+    "transfer_in": "Yavuye ahandi",
+    "sale": "Yagurishijwe",
+    "death": "Yapfuye",
+    "slaughter": "Yabazwe ngo akoreshwe",
+    "transfer_out": "Yatanzwe cyangwa yimuriwe ahandi",
+    "correction": "Gukosora umubare"
+  },
+  "livestock": {
+    "title": "Ubworozi",
+    "description": "Amatungo abikwa rimwe rimwe, n'amatsinda nk'imikumbi abarirwa hamwe. Umubare uva ku yinjiye n'asohotse yanditswe.",
+    "forbidden": "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora kwandika cyangwa guhindura amatungo n'amatsinda.",
+    "tabs": {
+      "animals": "Itungo rimwe rimwe",
+      "batches": "Amatsinda n'imikumbi"
+    },
+    "summary": {
+      "title": "Ari mu murima ubu",
+      "head_one": "itungo {{count}}",
+      "head_other": "amatungo {{count}}",
+      "split": "{{animals}} rimwe rimwe, {{batches}} mu matsinda"
+    },
+    "fields": {
+      "species": "Ubwoko bw'itungo",
+      "usuallyIndividual": "Akenshi yororwa rimwe rimwe",
+      "usuallyBatch": "Akenshi yororwa mu matsinda",
+      "tag": "Akamenyetso cyangwa nimero",
+      "tagHint": "Iherena ryo ku gutwi cyangwa nimero yo mu murima, urugero 015. Ntigomba gusubirwamo muri uyu murima.",
+      "name": "Izina",
+      "breed": "Icyororo",
+      "sex": "Igitsina",
+      "birthDate": "Itariki yavukiyeho",
+      "estimated": "Itariki yavukiyeho ni ikigereranyo",
+      "approx": "hafi",
+      "age": "Imyaka",
+      "ageValue": "imyaka {{years}}, amezi {{months}}",
+      "mother": "Nyina",
+      "noMother": "Ntizwi / ntiri muri uyu murima",
+      "arrival": "Ryaje rite?",
+      "arrivedOn": "Ryageze hano ku wa",
+      "notes": "Icyitonderwa",
+      "batchName": "Izina ry'itsinda",
+      "batchNameHint": "Urugero: Inzu ya 1 y'inkoko zitera, cyangwa Inkoko z'inyama Ugushyingo 2026.",
+      "purpose": "Intego",
+      "purposeHint": "Urugero: amagi, inyama, kororoka.",
+      "firstArrival": "Ayageze hano bwa mbere",
+      "startedOn": "Itariki",
+      "initialCount": "Umubare w'amatungo"
+    },
+    "animals": {
+      "add": "Andika itungo",
+      "editTitle": "Hindura itungo",
+      "submit": "Andika itungo",
+      "show": "Erekana",
+      "search": "Shaka",
+      "history": "Uko ryaje n'uko ryagiye",
+      "recordDeparture": "Andika ko ryagiye",
+      "bought": "Ryaguzwe {{price}}.",
+      "undoHint": "Wanditse ko ryagiye wibeshye? Bikure hejuru, itungo rigaruke.",
+      "deleteConfirm": "Gusiba {{title}}? Bikore gusa niba itungo ryaranditswe ku bw'ikosa.",
+      "empty": {
+        "title": "Nta tungo riranditswe",
+        "body": "Andika amatungo worora rimwe rimwe, nk'inka, ihene cyangwa ingurube, n'utumenyetso twayo.",
+        "bodyWorker": "Nyir'umurima cyangwa umucungamurima ntarandika itungo."
+      }
+    },
+    "batches": {
+      "add": "Tangiza itsinda",
+      "editTitle": "Hindura itsinda",
+      "submit": "Tangiza itsinda",
+      "formHint": "Itsinda ni amatungo abarirwa hamwe, nk'umukumbi w'inkoko zitera. Umubare wayo uhinduka gusa iyo wanditse ayinjiye n'asohotse.",
+      "count_one": "itungo {{count}}",
+      "count_other": "amatungo {{count}}",
+      "since": "kuva ku wa {{date}}",
+      "current": "Amatungo ari muri iri tsinda ubu",
+      "countExplain": "Bibarwa hashingiwe ku mpinduka ziri hasi; ntibishobora kujya munsi ya zeru.",
+      "recordChange": "Andika impinduka",
+      "history": "Impinduka",
+      "deleteConfirm": "Gusiba itsinda {{name}}? Bikore gusa niba ryaratangijwe ku bw'ikosa.",
+      "empty": {
+        "title": "Nta tsinda rirahari",
+        "body": "Tangiza itsinda ry'amatungo ubarira hamwe, nk'inkoko, inkwavu cyangwa amafi.",
+        "bodyWorker": "Nyir'umurima cyangwa umucungamurima ntaratangiza itsinda."
+      }
+    },
+    "movements": {
+      "type": "Byagenze bite?",
+      "date": "Itariki",
+      "count": "Angahe",
+      "countInvalid": "Andika umubare wuzuye, 1 cyangwa urenga.",
+      "direction": "Gukosora",
+      "increase": "Ongeraho amatungo (umubare wari muto)",
+      "decrease": "Kuramo amatungo (umubare wari munini)",
+      "salePrice": "Igiciro yagurishijweho (RWF)",
+      "purchasePrice": "Igiciro yaguzweho (RWF)",
+      "priceHint": "Bihita bishyirwa mu Mari.",
+      "notes": "Icyitonderwa",
+      "submit": "Bika",
+      "remove": "Kuramo",
+      "removeNamed": "Kuramo “{{type}}” yo ku wa {{date}}",
+      "removeConfirm": "Gukuramo iyi mpinduka? Umubare urongera kubarwa.",
+      "removeConfirmPrice": "Gukuramo iyi mpinduka? Umubare urongera kubarwa, kandi inyandiko yayo y'imari iteshwe agaciro (irabikwa)."
+    }
+  },
+  "careUnits": {
+    "kg_one": "kg {{value}}",
+    "kg_other": "kg {{value}}",
+    "kg_label": "kg",
+    "bag_one": "umufuka {{value}}",
+    "bag_other": "imifuka {{value}}",
+    "bag_label": "imifuka",
+    "litre_one": "litiro {{value}}",
+    "litre_other": "litiro {{value}}",
+    "litre_label": "litiro",
+    "bale_one": "umuba uhambiriye {{value}}",
+    "bale_other": "imiba ihambiriye {{value}}",
+    "bale_label": "imiba ihambiriye",
+    "bundle_one": "umuba {{value}}",
+    "bundle_other": "imiba {{value}}",
+    "bundle_label": "imiba",
+    "egg_one": "igi {{value}}",
+    "egg_other": "amagi {{value}}",
+    "egg_label": "amagi",
+    "tray_one": "purato {{value}}",
+    "tray_other": "purato {{value}}",
+    "tray_label": "purato (amagi 30)"
+  },
+  "healthKinds": {
+    "vaccination": "Gukingira",
+    "deworming": "Guha umuti w'inzoka",
+    "treatment": "Kuvura",
+    "illness": "Uburwayi cyangwa ibimenyetso",
+    "injury": "Igikomere",
+    "checkup": "Isuzuma",
+    "other": "Ibindi"
+  },
+  "products": {
+    "milk": "Amata",
+    "eggs": "Amagi",
+    "meat": "Inyama",
+    "manure": "Ifumbire",
+    "other": "Ibindi"
+  },
+  "breedingMethods": {
+    "natural": "Kubangurira bisanzwe",
+    "ai": "Gutera intanga"
+  },
+  "breedingOutcomes": {
+    "pending": "Bitegerejwe",
+    "born": "Ryarabyaye",
+    "not_pregnant": "Ntirihaka",
+    "lost": "Ryararamburuye"
+  },
+  "care": {
+    "title": "Inyandiko zo kwita ku matungo",
+    "description": "Ubuzima, kugaburira n'umusaruro. Ikiguzi gihita gishyirwa mu Mari.",
+    "tabs": {
+      "health": "Ubuzima",
+      "feeding": "Kugaburira",
+      "production": "Umusaruro",
+      "breeding": "Kororoka"
+    },
+    "totals": {
+      "title": "Iminsi 30 ishize",
+      "production": "Umusaruro",
+      "feed": "Ibiryo byatanzwe",
+      "costs": "Ikiguzi cyo kwita ku matungo cyanditswe",
+      "costsValue": "Ibiryo {{feed}} · Ubuzima {{health}}"
+    },
+    "deleteNamed": "Siba inyandiko yo ku wa {{date}}",
+    "deleteConfirm": "Gusiba iyi nyandiko?",
+    "deleteConfirmCost": "Gusiba iyi nyandiko? Inyandiko yayo y'imari izateshwa agaciro (irabikwa ariko ntizongera kubarwa).",
+    "save": "Bika",
+    "fields": {
+      "date": "Itariki",
+      "cost": "Ikiguzi (RWF)",
+      "quantity": "Ingano",
+      "unit": "Igipimo"
+    },
+    "health": {
+      "add": "Andika ibijyanye n'ubuzima",
+      "kind": "Ubwoko",
+      "title": "Urukingo, umuti cyangwa indwara",
+      "titleHint": "Urugero: Urukingo rw'indwara y'ibibyimba by'uruhu (LSD), cyangwa Ivermectin.",
+      "nextDueLabel": "Ubutaha",
+      "nextDueHint": "Urwibutso rugaragara uko itariki yegereza.",
+      "givenBy": "Byakozwe cyangwa byabonywe na",
+      "costHint": "Bishyirwa mu Mari nk'ayishyuwe ubuvuzi bw'amatungo.",
+      "empty": "Nta nyandiko z'ubuzima ziriho.",
+      "nextDue": "ubutaha ku wa {{date}}",
+      "resolved": "Byakozwe",
+      "dueAfter": "Itariki y'ubutaha igomba kuba nyuma y'itariki y'iyi nyandiko."
+    },
+    "feeding": {
+      "add": "Andika ibyo wagaburiye",
+      "feed": "Ibiryo",
+      "feedHint": "Urugero: Ibiryo by'inkoko zitera, cyangwa urubingo.",
+      "costHint": "Bishyirwa mu Mari nk'ayaguze ibiryo by'amatungo.",
+      "empty": "Nta kugaburira kuranditswe."
+    },
+    "production": {
+      "add": "Andika umusaruro",
+      "product": "Ikivuyemo",
+      "empty": "Nta musaruro uranditswe."
+    },
+    "breeding": {
+      "add": "Andika kubangurira cyangwa gutera intanga",
+      "method": "Uburyo",
+      "sire": "Isekurume yo muri uyu murima",
+      "noSire": "Ntiri muri uyu murima / ntizwi",
+      "sireDetails": "Ibisobanuro ku isekurume cyangwa intanga",
+      "sireDetailsHint": "Urugero: izina ry'imfizi cyangwa kode y'intanga.",
+      "expectedLabel": "Itariki yo kubyara iteganyijwe",
+      "expectedHint": "Hasige ubusa niba ushaka ko hakoreshwa igihe gisanzwe iryo tungo rimara rihaka.",
+      "expectedAfter": "Itariki yo kubyara igomba kuba nyuma y'iyo kubangurira.",
+      "empty": "Nta kororoka kuranditswe.",
+      "expected": "Rizabyara ku wa {{date}}",
+      "offspring_one": "umwana {{count}}",
+      "offspring_other": "abana {{count}}",
+      "recordOutcome": "Andika uko byagenze",
+      "outcome": "Uko byagenze",
+      "outcomeDate": "Itariki byabereyeho",
+      "offspringLabel": "Umubare w'abavutse",
+      "saveOutcome": "Bika uko byagenze"
+    },
+    "reminders": {
+      "title": "Ibyo kwita ku matungo biri imbere",
+      "overdue": "Byarengeje igihe",
+      "dismiss": "Kuraho",
+      "dismissNamed": "Kuraho {{title}} ya {{target}}",
+      "expectedBirth": "Kubyara biteganyijwe"
+    },
+    "page": {
+      "title": "Kwita ku matungo",
+      "description": "Inkingo, ibikurikiranwa no kubyara biteganyijwe mu minsi 30 iri imbere, n'ibyarengeje igihe.",
+      "emptyTitle": "Nta giteganyijwe",
+      "emptyBody": "Fungura itungo cyangwa itsinda wandike inkingo, kugaburira, umusaruro cyangwa kororoka. Inzibutso zizagaragara hano."
+    }
+  },
+  "listingCategories": {
+    "crop_produce": "Umusaruro w'ibihingwa",
+    "livestock": "Amatungo mazima",
+    "animal_product": "Amata, amagi n'ibikomoka ku matungo",
+    "seeds": "Imbuto n'ingemwe",
+    "fertilizer": "Ifumbire",
+    "pesticide": "Kurinda ibihingwa",
+    "feed": "Ibiryo by'amatungo",
+    "veterinary": "Imiti y'amatungo",
+    "equipment": "Ibikoresho",
+    "other_input": "Izindi nyongeramusaruro"
+  },
+  "listingUnits": {
+    "kg": "kg",
+    "tonne": "toni",
+    "bag": "umufuka",
+    "crate": "isanduku",
+    "bunch": "umuba",
+    "piece": "kimwe",
+    "litre": "litiro",
+    "egg": "igi",
+    "tray": "purato (amagi 30)",
+    "head": "itungo",
+    "packet": "ipaki",
+    "bottle": "icupa"
+  },
+  "listingStatuses": {
+    "draft": "Imbanzirizamushinga",
+    "published": "Kiragaragara",
+    "closed": "Cyarafunzwe"
+  },
+  "sellerTypes": {
+    "producer": "Umusaruro n'amatungo",
+    "supplier": "Inyongeramusaruro",
+    "both": "Umusaruro, amatungo n'inyongeramusaruro"
+  },
+  "inquiryStatuses": {
+    "buyer": {
+      "open": "Hategerejwe ugurisha",
+      "answered": "Ugurisha yasubije",
+      "closed": "Byarafunzwe"
+    },
+    "seller": {
+      "open": "Bitegereje igisubizo cyawe",
+      "answered": "Warasubije",
+      "closed": "Byarafunzwe"
+    }
+  },
+  "messages": {
+    "title": "Ubutumwa",
+    "description": "Ibiganiro byihariye n'abaguzi, abagurisha n'ibigo by'ubwikorezi.",
+    "list": "Ibiganiro byawe",
+    "filter": "Erekana ibiganiro",
+    "filters": {
+      "all": "Byose",
+      "buying": "Kugura",
+      "selling": "Kugurisha",
+      "transport": "Ubwikorezi"
+    },
+    "unread": "butarasomwa",
+    "pick": "Hitamo ikiganiro ugisomere hano.",
+    "empty": {
+      "title": "Nta kiganiro kirahari",
+      "all": "Shaka igicuruzwa ku isoko, uhitemo Andikira ugurisha.",
+      "buying": "Shaka igicuruzwa ku isoko, uhitemo Andikira ugurisha.",
+      "selling": "Ubutumwa bw'abaguzi ku bicuruzwa byawe bugaragara hano.",
+      "transport": "Hitamo ikigo cy'ubwikorezi ucyandikire.",
+      "company": "Ubutumwa bw'abakiriya bugaragara hano."
+    },
+    "fromYou": "Wowe: {{text}}",
+    "offerPreview": "Icyifuzo cy'igiciro",
+    "back": "Subira inyuma",
+    "chatWith": "Ikiganiro na {{name}}",
+    "conversation": "Ikiganiro",
+    "you": "Wowe",
+    "seller": "Ugurisha",
+    "buyer": "Umuguzi",
+    "aboutProduct": "Ibyerekeye iki gicuruzwa",
+    "wants": "Arashaka {{amount}}",
+    "write": "Andika ubutumwa",
+    "send": "Ohereza",
+    "actions": "Ibyakorwa kuri ubu butumwa",
+    "reply": "Subiza",
+    "replyingTo": "Urasubiza {{name}}",
+    "yourself": "wowe ubwawe",
+    "cancelReply": "Reka gusubiza",
+    "inReplyTo": "Igisubizo kuri",
+    "forwarded": "Bwavuye ahandi",
+    "reactions": {
+      "label": "Uko babyakiriye",
+      "mine": "Wabyakiriye utya: {{name}}",
+      "theirs": "Yabyakiriye atya: {{name}}",
+      "names": {
+        "thumbsUp": "Ndabyemeye",
+        "heart": "Umutima",
+        "laugh": "Guseka",
+        "surprised": "Gutangara",
+        "sad": "Kubabara",
+        "thanks": "Murakoze"
+      }
+    },
+    "forward": {
+      "action": "Ohereza ahandi",
+      "title": "Ohereza ubu butumwa ahandi",
+      "done": "Birangiye",
+      "privacy": "Abwakira abona ko bwavuye ahandi, ariko ntabona uwabwanditse cyangwa ikiganiro bwavuyemo.",
+      "search": "Shaka abantu, ibicuruzwa cyangwa ibigo",
+      "searchHint": "Shaka kugira ngo woherereze ugurisha cyangwa ikigo cy'ubwikorezi utarandikira.",
+      "noChats": "Nta bindi biganiro bihari.",
+      "newContacts": "Tangira ikiganiro gishya",
+      "noContacts": "Nta bandi bagurisha cyangwa ibigo by'ubwikorezi bihuye n'ibyo ushaka.",
+      "sendTo": "Ohereza kuri {{name}}, {{detail}}",
+      "sentTo": "Bwoherejwe kuri {{name}}, {{detail}}",
+      "sent": "Bwoherejwe",
+      "success": "Bwoherejwe kuri {{name}}"
+    },
+    "newHint": "Baza ku gicuruzwa kiri hasi. Ugurisha akibonana n'ubutumwa bwawe bwa mbere.",
+    "starters": {
+      "available": "Ese kiracyahari?",
+      "price": "Ese igiciro cyaganirwaho?",
+      "delivery": "Ese mwakingezaho?"
+    },
+    "quantity": "Ingano ushaka ({{unit}})",
+    "privacy": "Wowe n'ugurisha ni mwe mwenyine mushobora gusoma iki kiganiro. Imeyili yawe ntitangwa.",
+    "notFound": "Iki kiganiro ntikibonetse.",
+    "close": "Funga ikiganiro",
+    "closeConfirm": "Gufunga iki kiganiro? Nyuma yaho nta n'umwe muri mwe uzashobora gusubiza.",
+    "closedNote": "Iki kiganiro cyarafunzwe.",
+    "offerNote": "Icyifuzo cy'igiciro cyemewe gihinduka icyatumijwe. Kwishyurana no kugeza ibintu ku muguzi murabyumvikanaho ubwanyu, hanze ya AgriLink.",
+    "unlisted": "Iki gicuruzwa ntikikiri ku isoko, ku buryo nta bindi byifuzo by'igiciro byatangwa.",
+    "transport": {
+      "contact": "Andikira ikigo",
+      "company": "Ikigo cy'ubwikorezi",
+      "customer": "Umukiriya",
+      "description": "Ibiganiro byihariye n'abakiriya bawe.",
+      "request": "Saba ubwikorezi",
+      "requestPreview": "Ubusabe bw'ubwikorezi",
+      "details": "Fungura ubusabe",
+      "open": "Fungura ikiganiro",
+      "newHint": "Baza igiciro, amatariki cyangwa imodoka. Numara kwitegura, wohereze ubusabe bw'ubwikorezi.",
+      "starters": {
+        "price": "Mwanca amafaranga angahe?",
+        "available": "Ese muraboneka muri iki cyumweru?",
+        "livestock": "Ese mutwara amatungo?"
+      },
+      "privacy": "Wowe n'ikigo ni mwe mwenyine mushobora gusoma iki kiganiro. Imeyili yawe ntitangwa.",
+      "note": "Ubusabe bw'ubwikorezi n'ibiciro hagati yanyu bigaragara muri iki kiganiro. Kwishyurana murabyumvikanaho hanze ya AgriLink.",
+      "own": "Iki ni ikigo cyawe. Ubutumwa bw'abakiriya bugera mu Butumwa.",
+      "suspended": "Iki kigo cy'ubwikorezi cyarahagaritswe, ku buryo nta butumwa bushya bwoherezwa."
+    }
+  },
+  "market": {
+    "title": "Isoko",
+    "description": "Umusaruro, amatungo n'inyongeramusaruro bigurishwa hirya no hino mu Rwanda. Fungura igicuruzwa wandikire ukigurisha.",
+    "sell": "Gurisha kuri AgriLink",
+    "reviewed": "Byasuzumwe na AgriLink",
+    "reviewedHint": "Abakozi ba AgriLink basuzumye amakuru y'iri duka. Si icyemezo cya Leta.",
+    "available": "Hari {{amount}}",
+    "photos": "Amafoto",
+    "showPhoto": "Erekana ifoto ya {{n}}",
+    "publishedOn": "Cyashyizwe ku isoko ku wa {{date}}",
+    "soldBy": "Kigurishwa na",
+    "listingNotFound": "Iki gicuruzwa ntikiboneka. Gishobora kuba cyarafunzwe.",
+    "sellerNotFound": "Iri duka ntiriboneka.",
+    "memberSince": "kuri AgriLink kuva ku wa {{date}}",
+    "contactViaInquiry": "Kugira ngo wandikire uyu ugurisha, fungura kimwe mu bicuruzwa bye uhitemo Andikira ugurisha.",
+    "sellerListings_one": "igicuruzwa {{count}}",
+    "sellerListings_other": "ibicuruzwa {{count}}",
+    "sellerNoListings": "Nta gicuruzwa gihari ubu.",
+    "resultCount_one": "igicuruzwa {{count}}",
+    "resultCount_other": "ibicuruzwa {{count}}",
+    "disclaimer": "AgriLink ntikora ibyo kwishyurana cyangwa kugeza ibintu ku baguzi. Mbere yo kwishyura, banza wumvikane n'ugurisha ku giciro, ubwiza n'uko bizakugeraho.",
+    "search": {
+      "label": "Shaka ku isoko",
+      "placeholder": "Urugero: ibirayi, imbuto y'ibigori, inkoko zitera",
+      "submit": "Shaka"
+    },
+    "filters": {
+      "category": "Icyiciro",
+      "all": "Byose",
+      "produce": "Umusaruro n'amatungo",
+      "inputs": "Inyongeramusaruro",
+      "allRwanda": "Hose",
+      "allDistricts": "Uturere twose",
+      "maxPrice": "Igiciro ntarengwa (RWF)",
+      "sort": "Tondeka",
+      "orderings": {
+        "newest": "Ibishya mbere",
+        "price": "Ibihendutse mbere",
+        "-price": "Ibihenze mbere"
+      }
+    },
+    "empty": {
+      "title": "Nta gicuruzwa kibonetse",
+      "body": "Gerageza andi magambo cyangwa ubundi buryo bwo gushungura, cyangwa uzagaruke vuba."
+    },
+    "contact": {
+      "button": "Andikira ugurisha",
+      "signIn": "Urabanza gusabwa kwinjira cyangwa gufungura konti.",
+      "ownListing": "Iki ni igicuruzwa cyawe. Ubutumwa bw'abaguzi bugera mu Butumwa.",
+      "confirmEmail": "Emeza imeyili yawe kugira ngo wandikire abagurisha."
+    },
+    "selling": {
+      "title": "Kugurisha",
+      "confirmEmail": "Emeza imeyili yawe mbere yo kugurisha kuri AgriLink.",
+      "suspended": "Iduka ryawe ryarahagaritswe, bityo ibicuruzwa byawe ntibigaragara. Andikira ubufasha bwa AgriLink.",
+      "profile": "Iduka ryawe",
+      "createProfile": "Fungura iduka ryawe",
+      "profileHint": "Abaguzi babona izina ry'iduka, ubwoko, akarere n'ibisobanuro. Izina ryawe, imeyili na telefone ntibigaragara na rimwe.",
+      "shopName": "Izina ry'iduka",
+      "sellerType": "Ibyo ugurisha",
+      "about": "Ibyerekeye iduka ryawe",
+      "publicNote": "Ikimenyetso \"Byasuzumwe na AgriLink\" gishyirwaho n'abakozi ba AgriLink bamaze gusuzuma amakuru yawe.",
+      "saved": "Iduka ryabitswe.",
+      "viewPublic": "Reba uko abandi baribona",
+      "listings": "Ibicuruzwa byawe",
+      "newListing": "Igicuruzwa gishya",
+      "noListings": "Nta gicuruzwa kirahari.",
+      "inquiryCount_one": "ikiganiro {{count}}",
+      "inquiryCount_other": "ibiganiro {{count}}",
+      "profileFirst": {
+        "title": "Banza ufungure iduka",
+        "body": "Fungura iduka ryawe utangire gushyira ibicuruzwa ku isoko."
+      }
+    },
+    "form": {
+      "editTitle": "Hindura igicuruzwa",
+      "viewPublic": "Reba uko abandi bakibona",
+      "source": "Bivuye mu makuru y'umurima wawe",
+      "sourceHint": "Ni ibanga: bigufasha gukurikirana ibyo ugurisha. Abaguzi ntibabona umurima wawe cyangwa amakuru yawo.",
+      "noSource": "Ntibihujwe",
+      "sourceCycles": "Ibyiciro byo guhinga",
+      "sourceBatches": "Amatsinda y'amatungo",
+      "sourceAnimals": "Amatungo",
+      "title": "Umutwe",
+      "titleHint": "Urugero: Ibirayi (Kinigi), imifuka ya kg 100.",
+      "category": "Icyiciro",
+      "quantity": "Ingano ihari",
+      "unit": "Igipimo",
+      "price": "Igiciro kuri {{unit}} (RWF)",
+      "description": "Ibisobanuro",
+      "descriptionHint": "Ubwiza, ubwoko, uko bipfunyitse, igihe bizabonekera.",
+      "publish": "Shyira ku isoko",
+      "saveDraft": "Bika nk'imbanzirizamushinga",
+      "close": "Funga igicuruzwa",
+      "deleteConfirm": "Gusiba imbanzirizamushinga “{{title}}”?",
+      "publicNote": "Ibicuruzwa biri ku isoko bibonwa na bose, n'abadafite konti.",
+      "statusNote": {
+        "draft": "Imbanzirizamushinga: ni wowe wenyine ubona iki gicuruzwa.",
+        "published": "Kiri ku isoko: buri wese ashobora kukibona.",
+        "closed": "Cyarafunzwe: abaguzi ntibakibona. Ongera ugishyire ku isoko kugira ngo gifunguke."
+      }
+    },
+    "photosCard": {
+      "title": "Amafoto",
+      "hint": "Amafoto atarenze 5 (JPEG, PNG cyangwa WebP, atarenze MB 5). Aho ifoto yafatiwe n'amakuru ya kamera bikurwaho iyo uyishyizeho.",
+      "add": "Ongeraho ifoto",
+      "full": "Iki gicuruzwa gifite amafoto 5.",
+      "uploading": "Irimo koherezwa…",
+      "remove": "Kuramo",
+      "removeN": "Kuramo ifoto ya {{n}}",
+      "photoN": "Ifoto ya {{n}}",
+      "tooBig": "Iyi foto irengeje MB 5.",
+      "wrongType": "Koresha ifoto ya JPEG, PNG cyangwa WebP."
+    },
+    "soldOut": "Byashize",
+    "offers": {
+      "title": "Ibyifuzo by'igiciro",
+      "description": "Tanga ingano n'igiciro wifuza. Iyo undi abyemeye, AgriLink ikora icyatumijwe kandi ikabika iyo ngano.",
+      "available": "Ibihari ubu: {{amount}}",
+      "fromYou": "Icyifuzo cyawe",
+      "fromBuyer": "Icyifuzo cy'umuguzi",
+      "fromSeller": "Icyifuzo cy'ugurisha",
+      "summary": "{{amount}}, kimwe {{price}} · yose hamwe {{total}}",
+      "make": "Tanga icyifuzo cy'igiciro",
+      "counter": "Tanga ikindi cyifuzo",
+      "quantity": "Ingano ({{unit}})",
+      "unitPrice": "Igiciro kuri {{unit}} (RWF)",
+      "note": "Ibyo mwumvikanaho (gufata, kugeza ku muguzi, igihe)",
+      "noteHint": "Undi arabibona. Ntushyire hano amakuru yo kwishyura.",
+      "total": "Yose hamwe: {{total}}",
+      "send": "Ohereza icyifuzo",
+      "replacesNote": "Kohereza icyifuzo gishya bisimbura icyari gihari.",
+      "accept": "Emera, ukore icyatumijwe",
+      "acceptConfirm": "Kwemera iki cyifuzo? Harakorwa icyatumijwe cya {{total}} kandi iyo ngano ibikwe.",
+      "decline": "Anga",
+      "withdraw": "Kuramo icyifuzo",
+      "viewOrder": "Reba icyatumijwe #{{id}}",
+      "quantityTooHigh": "Hari {{amount}} gusa.",
+      "counterShort": "Ikindi cyifuzo"
+    },
+    "orders": {
+      "title": "Ibyatumijwe",
+      "description": "Ibyatumijwe biva ku byifuzo by'igiciro byemewe. Kwishyurana no kugeza ibintu ku muguzi bikorerwa hanze ya AgriLink.",
+      "buying": "Kugura",
+      "selling": "Kugurisha",
+      "needsAction": "bigusaba kugira icyo ukora",
+      "notFound": "Iki cyatumijwe ntikibonetse.",
+      "number": "Icyatumijwe #{{id}}",
+      "withSeller": "Bivuye kwa {{name}}",
+      "withBuyer": "Bigenewe {{name}}",
+      "quantity": "Ingano",
+      "unitPrice": "Igiciro cya kimwe",
+      "total": "Yose hamwe",
+      "terms": "Ibyumvikanyweho",
+      "noTerms": "Nta bindi byumvikanyweho.",
+      "paidOffline": "Byanditswe ko byishyuwe (hanze ya AgriLink)",
+      "notPaid": "Kwishyura ntikurandikwa",
+      "conversation": "Fungura ikiganiro",
+      "history": "Amateka",
+      "fulfil": "Emeza ko wabitanze",
+      "fulfilConfirm": "Kwemeza ko ibi byatumijwe wabihaye umuguzi?",
+      "complete": "Emeza ko nabibonye",
+      "completeConfirm": "Kwemeza ko wabonye ibyo watumije? Birahita birangira.",
+      "markPaid": "Emeza ko wishyuwe",
+      "unmarkPaid": "Kuraho ko byishyuwe",
+      "cancel": "Hagarika icyatumijwe",
+      "cancelReason": "Impamvu yo guhagarika",
+      "cancelHint": "Undi abona iyi mpamvu. Ingano yari yabitswe isubira ku gicuruzwa.",
+      "cancelSubmit": "Hagarika icyatumijwe",
+      "keep": "Kigumeho",
+      "cancelPaidNote": "Icyatumijwe cyishyuwe ntigihagarikwa. Ugurisha agomba kubanza gukuraho ko cyishyuwe (amaze gusubiza amafaranga hanze ya AgriLink).",
+      "awaitingSeller": "Hategerejwe ko ugurisha abitanga.",
+      "awaitingBuyer": "Hategerejwe ko umuguzi yemeza ko yabibonye.",
+      "handOverNow": "Tanga ibicuruzwa, hanyuma wemeze ko wabitanze.",
+      "confirmNow": "Ugurisha yemeje ko yabitanze. Byemeze umaze kubibona.",
+      "cancelledNote": "Byahagaritswe: {{reason}}",
+      "noPaymentNote": "AgriLink ntikora ibyo kwishyurana. \"Byishyuwe\" ni icyo ugurisha yandika gusa kugira ngo yibuke.",
+      "finance": {
+        "title": "Imari y'umurima",
+        "income": "Andika iri gurisha nk'ayinjiye mu murima wawe umwe.",
+        "expense": "Andika iki waguze nk'ayasohotse mu murima wawe umwe.",
+        "farm": "Umurima",
+        "post": "Andika mu Mari",
+        "posted": "Byanditswe muri {{farm}} ku wa {{date}}: {{amount}}.",
+        "open": "Fungura imari",
+        "remove": "Kura mu Mari",
+        "removeConfirm": "Gukura iyi nyandiko mu mari y'umurima wawe? Izateshwa agaciro.",
+        "noFarms": "Ugomba kuba utunze cyangwa ucunga umurima kugira ngo wandike iki cyatumijwe mu mari.",
+        "afterComplete": "Ushobora kucyandika mu mari y'umurima kimaze kurangira.",
+        "optional": "Si ngombwa. Nta cyandikwa utahisemo umurima."
+      },
+      "empty": {
+        "buying": {
+          "title": "Nta cyatumijwe kirahari",
+          "body": "Emera icyifuzo cy'ugurisha, cyangwa icyawe cyemerwe, mu kiganiro."
+        },
+        "selling": {
+          "title": "Nta cyatumijwe kirahari",
+          "body": "Ibyatumijwe bigaragara hano iyo wowe n'umuguzi mwumvikanye ku giciro."
+        }
+      }
+    },
+    "stock": {
+      "title": "Ububiko",
+      "description": "Ingano ihari ihinduka gusa binyuze muri izi nyandiko. Ibyatumijwe bihita bibika ingano; ibyahagaritswe birayirekura.",
+      "available": "Ibihari: {{amount}}",
+      "kind": "Ubwoko",
+      "change": "Impinduka ({{unit}})",
+      "changeHint": "Kongera ububiko: ingano yongeweho. Gukosora: koresha akamenyetso ko gukuramo, urugero -5.",
+      "note": "Icyitonderwa",
+      "record": "Andika",
+      "empty": "Nta nyandiko z'ububiko zirahari.",
+      "order": "icyatumijwe #{{id}}",
+      "quantityHint": "Guhindura ibi byandika ikosora ry'ububiko. Ibyatumijwe bihita bibika ingano."
+    }
+  },
+  "listingUnitCount": {
+    "kg_one": "kg {{value}}",
+    "kg_other": "kg {{value}}",
+    "tonne_one": "toni {{value}}",
+    "tonne_other": "toni {{value}}",
+    "bag_one": "umufuka {{value}}",
+    "bag_other": "imifuka {{value}}",
+    "crate_one": "isanduku {{value}}",
+    "crate_other": "amasanduku {{value}}",
+    "bunch_one": "umuba {{value}}",
+    "bunch_other": "imiba {{value}}",
+    "piece_one": "{{value}} (kimwe kimwe)",
+    "piece_other": "{{value}} (kimwe kimwe)",
+    "litre_one": "litiro {{value}}",
+    "litre_other": "litiro {{value}}",
+    "egg_one": "igi {{value}}",
+    "egg_other": "amagi {{value}}",
+    "tray_one": "purato {{value}}",
+    "tray_other": "purato {{value}}",
+    "head_one": "itungo {{value}}",
+    "head_other": "amatungo {{value}}",
+    "packet_one": "ipaki {{value}}",
+    "packet_other": "amapaki {{value}}",
+    "bottle_one": "icupa {{value}}",
+    "bottle_other": "amacupa {{value}}"
+  },
+  "offerStatuses": {
+    "pending": "Gitegereje igisubizo",
+    "accepted": "Cyaremewe",
+    "declined": "Cyaranzwe",
+    "countered": "Hatanzwe ikindi cyifuzo",
+    "withdrawn": "Cyakuweho"
+  },
+  "orderStatuses": {
+    "confirmed": "Cyemejwe",
+    "fulfilled": "Cyatanzwe",
+    "completed": "Cyarangiye",
+    "cancelled": "Cyahagaritswe"
+  },
+  "orderEvents": {
+    "created": "Icyatumijwe cyavuye ku cyifuzo cyemewe",
+    "fulfilled": "Byemejwe ko byatanzwe",
+    "completed": "Byemejwe ko byakiriwe",
+    "cancelled": "Byahagaritswe",
+    "marked_paid": "Byanditswe ko byishyuwe (hanze ya AgriLink)",
+    "unmarked_paid": "Hakuweho ko byishyuwe",
+    "finance_posted": "Byanditswe mu mari y'umurima",
+    "finance_removed": "Byakuwe mu mari y'umurima"
+  },
+  "orderEventBy": {
+    "me": "Wowe",
+    "buyer": "Umuguzi",
+    "seller": "Ugurisha"
+  },
+  "stockKinds": {
+    "initial": "Ingano yo gutangiriraho",
+    "restock": "Kongera ububiko",
+    "adjustment": "Gukosora",
+    "order_reserved": "Byabikiwe icyatumijwe",
+    "order_released": "Byarekuwe (icyatumijwe cyahagaritswe)"
+  },
+  "vehicleTypes": {
+    "motorbike": "Moto",
+    "car": "Imodoka nto cyangwa pikapu",
+    "small_truck": "Ikamyo nto (itarenza toni 3.5)",
+    "large_truck": "Ikamyo nini",
+    "refrigerated": "Imodoka ikonjesha",
+    "livestock": "Imodoka itwara amatungo"
+  },
+  "transportStatuses": {
+    "requested": "Hategerejwe igiciro",
+    "quoted": "Igiciro cyabonetse",
+    "quote_sent": "Igiciro cyoherejwe",
+    "scheduled": "Byateganyijwe",
+    "picked_up": "Byafashwe",
+    "delivered": "Byagejejweyo",
+    "declined": "Byaranzwe",
+    "cancelled": "Byahagaritswe"
+  },
+  "transportEvents": {
+    "requested": "Ubusabe bwoherejwe",
+    "quoted": "Igiciro cyoherejwe",
+    "accepted": "Igiciro cyemewe",
+    "picked_up": "Byemejwe ko byafashwe",
+    "delivered": "Byemejwe ko byagejejweyo",
+    "declined": "Byaranzwe",
+    "cancelled": "Byahagaritswe",
+    "finance_posted": "Byanditswe mu mari y'umurima",
+    "finance_removed": "Byakuwe mu mari y'umurima"
+  },
+  "transportEventBy": {
+    "me": "Wowe",
+    "requester": "Uwasabye",
+    "provider": "Utwara"
+  },
+  "transport": {
+    "title": "Ubwikorezi",
+    "description": "Shaka abatwara umusaruro, inyongeramusaruro n'amatungo hagati y'uturere, uboherereze ubusabe.",
+    "offer": "Tanga serivisi z'ubwikorezi",
+    "noTracking": "Uko bigeze (byateganyijwe, byafashwe, byagejejweyo) byandikwa n'utwara. AgriLink ntikurikirana imodoka hakoreshejwe GPS, kandi ntikora ibyo kwishyurana.",
+    "notAccepting": "Ntakira ubusabe",
+    "notAcceptingLong": "Uyu utwara ntiyakira ubusabe bushya muri iki gihe.",
+    "servesCount_one": "Akorera mu karere {{count}}",
+    "servesCount_other": "Akorera mu turere {{count}}",
+    "basedIn": "ukorera mu karere ka {{district}}",
+    "providerNotFound": "Uyu utwara ntabonetse.",
+    "filters": {
+      "anywhere": "Ahantu hose",
+      "serves": "Akorera mu karere ka",
+      "anyDistrict": "Akarere kose",
+      "vehicle": "Ikinyabiziga",
+      "anyVehicle": "Ikinyabiziga cyose"
+    },
+    "empty": {
+      "title": "Nta utwara ubonetse",
+      "body": "Gerageza akandi karere cyangwa ubundi bwoko bw'ikinyabiziga."
+    },
+    "profile": {
+      "title": "Umwirondoro wanjye w'ubwikorezi",
+      "description": "Umwirondoro ubonwa na bose ugaragaza izina ry'ikigo, uturere n'ibinyabiziga. Telefone, imeyili n'izina ryawe ntibigaragara na rimwe.",
+      "name": "Izina ry'ikigo",
+      "about": "Ibyerekeye serivisi yawe",
+      "aboutHint": "Amasaha, inzira ukunda gucamo, ibyo utwara.",
+      "baseDistrict": "Aho ikigo kiri",
+      "serviceDistricts": "Uturere ukoreramo",
+      "serviceHint": "Ubusabe bwoherezwa iyo aho bifatwa cyangwa aho bigezwa ari hamwe muri utu turere.",
+      "serviceRequired": "Hitamo nibura akarere kamwe.",
+      "vehicles": "Ibinyabiziga",
+      "vehicleRequired": "Hitamo nibura ikinyabiziga kimwe.",
+      "maxLoad": "Uburemere ntarengwa (kg)",
+      "accepting": "Nakira ubusabe bushya",
+      "create": "Kora umwirondoro w'ubwikorezi",
+      "saved": "Byabitswe.",
+      "notReviewed": "Ntibirasuzumwa na AgriLink.",
+      "viewPublic": "Reba uko abandi bakibona",
+      "suspended": "Uyu mwirondoro warahagaritswe kandi ntugaragara. Andikira ubufasha bwa AgriLink.",
+      "confirmEmail": "Emeza imeyili yawe mbere yo gutanga serivisi z'ubwikorezi."
+    },
+    "request": {
+      "title": "Saba ubwikorezi",
+      "signIn": "Injira kugira ngo wohereze ubusabe bw'ubwikorezi.",
+      "own": "Uyu ni umwirondoro wawe w'ubwikorezi.",
+      "confirmEmail": "Emeza imeyili yawe mbere yo kohereza ubusabe.",
+      "servedHint": "Aho bifatwa cyangwa aho bigezwa hagomba kuba mu karere uyu utwara akoreramo.",
+      "pickup": "Aho bifatwa",
+      "dropoff": "Aho bigezwa",
+      "pickupDetails": "Ibisobanuro by'aho bifatwa",
+      "dropoffDetails": "Ibisobanuro by'aho bigezwa",
+      "detailsHint": "Uyu utwara ni we wenyine ubona ibi bisobanuro. Ntushyiremo amakuru yo kwishyura.",
+      "date": "Itariki wifuza",
+      "dateInPast": "Hitamo uyu munsi cyangwa itariki iri imbere.",
+      "weight": "Uburemere ugereranyije (kg)",
+      "load": "Ibigomba gutwarwa",
+      "order": "Ku cyatumijwe ku isoko",
+      "orderHint": "Ni wowe wenyine ubona iri huriro; utwara ntabona icyatumijwe.",
+      "noOrder": "Nta cyatumijwe kijyanye na byo",
+      "send": "Ohereza ubusabe"
+    },
+    "requests": {
+      "title": "Ubusabe bw'ubwikorezi",
+      "mine": "Ubusabe bwanjye",
+      "jobs": "Akazi kanjye",
+      "route": "{{from}} → {{to}}",
+      "number": "Ubusabe #{{id}}",
+      "from": "Buvuye kwa {{name}}",
+      "with": "Hamwe na {{name}}",
+      "quote": "Igiciro",
+      "noQuote": "Nta giciro kiratangwa.",
+      "notFound": "Ubu busabe bw'ubwikorezi ntibubonetse.",
+      "empty": {
+        "requester": {
+          "title": "Nta busabe bw'ubwikorezi burahari",
+          "body": "Shaka utwara muri Ubwikorezi, umwoherereze ubusabe."
+        },
+        "provider": {
+          "title": "Nta kazi karahari",
+          "body": "Ubusabe bw'abahinzi n'abaguzi bugaragara hano umaze kugira umwirondoro w'ubwikorezi."
+        }
+      }
+    },
+    "next": {
+      "requester": {
+        "requested": "Hategerejwe igiciro cy'utwara.",
+        "quoted": "Utwara yohereje igiciro. Cyemere kugira ngo akazi gateganywe, cyangwa uhagarike.",
+        "scheduled": "Byateganyijwe. Utwara yandika ko yabifashe n'uko yabigejejeyo.",
+        "picked_up": "Utwara yanditse ko yabifashe.",
+        "delivered": "Utwara yanditse ko yabigejejeyo."
+      },
+      "provider": {
+        "requested": "Umvikana n'umukiriya ku giciro mu kiganiro, ukihamwoherereze, cyangwa wange ubu busabe.",
+        "quoted": "Hategerejwe ko uwasabye yemera igiciro cyawe. Uracyashobora kugihindura mu kiganiro.",
+        "scheduled": "Byateganyijwe. Andika ko wabifashe umaze kubyakira.",
+        "picked_up": "Andika ko wabigejejeyo nibihagera.",
+        "delivered": "Byagejejweyo."
+      },
+      "declined": "Byaranzwe: {{reason}}",
+      "cancelled": "Byahagaritswe: {{reason}}"
+    },
+    "actions": {
+      "negotiate": "Mwumvikanire mu kiganiro",
+      "quote": "Ohereza igiciro",
+      "requote": "Hindura igiciro",
+      "price": "Igiciro cy'akazi (RWF)",
+      "quoteNote": "Icyitonderwa ku giciro",
+      "quoteNoteHint": "Urugero isaha yo kubifata cyangwa ibirimo.",
+      "sendQuote": "Ohereza igiciro",
+      "accept": "Emera igiciro",
+      "acceptConfirm": "Kwemera igiciro cya {{price}}? Akazi karahita gateganywa.",
+      "pickup": "Emeza ko wabifashe",
+      "pickupConfirm": "Kwandika ko wafashe ibyo utwara?",
+      "deliver": "Emeza ko wabigejejeyo",
+      "deliverConfirm": "Kwandika ko ibyo watwaye byagejejweyo?",
+      "decline": "Anga ubusabe",
+      "cancel": "Hagarika ubusabe",
+      "cancelSubmit": "Hagarika ubusabe",
+      "keep": "Bugumeho",
+      "reason": "Impamvu",
+      "reasonHint": "Undi abona iyi mpamvu."
+    },
+    "finance": {
+      "expense": "Andika ubu bwikorezi nk'ayasohotse mu murima wawe umwe.",
+      "income": "Andika aka kazi nk'ayinjiye ya serivisi mu murima wawe umwe."
+    },
+    "upTo": "Kugeza kuri kg {{value}}",
+    "deliveries": "Ibyagejejweyo kuri AgriLink",
+    "districtsServed": "Uturere akoreramo",
+    "completedJobs_zero": "Nta kiragezwayo",
+    "completedJobs_one": "Inshuro {{count}} yagejejeyo ibintu",
+    "completedJobs_other": "Inshuro {{count}} yagejejeyo ibintu",
+    "company": {
+      "portal": "Ikigo cy'ubwikorezi",
+      "register": "Andikisha ikigo cyawe cy'ubwikorezi",
+      "nav": {
+        "dashboard": "Incamake",
+        "jobs": "Akazi",
+        "profile": "Umwirondoro w'ikigo"
+      },
+      "title": "Incamake y'ubwikorezi",
+      "setupTitle": "Uzuza umwirondoro w'ikigo cyawe",
+      "setupBody": "Andika izina ry'ikigo, uturere ukoreramo n'ibinyabiziga byawe. Abahinzi n'abaguzi bazakubona bakoherereze akazi.",
+      "setupAction": "Kora umwirondoro w'ikigo",
+      "stats": {
+        "requested": "Ubusabe bushya",
+        "requestedDetail": "Ohereza igiciro cyangwa wange",
+        "quoted": "Hategerejwe abakiriya",
+        "quotedDetail": "Ibiciro wohereje",
+        "scheduled": "Byateganyijwe",
+        "scheduledDetail": "Bitegereje gufatwa",
+        "picked_up": "Biri mu nzira",
+        "picked_upDetail": "Byafashwe, ntibiragezwayo",
+        "delivered": "Byagejejweyo mu minsi 30",
+        "deliveredDetail": "{{count}} byose hamwe",
+        "value": "Agaciro mu minsi 30",
+        "valueDetail": "Ibiciro byumvikanyweho by'akazi karangiye; wishyurwa n'umukiriya ubwe"
+      },
+      "toDo": "Akazi gakurikira",
+      "toDoEmpty": "Nta kintu kigutegereje ubu.",
+      "allJobs": "Reba akazi kose",
+      "accepting": "Urimo kwakira ubusabe bushya. Abakiriya bashobora kuguhitamo.",
+      "notAccepting": "Ntiwakira ubusabe bushya. Abakiriya barakubona ariko ntibashobora kukoherereza akazi.",
+      "pause": "Hagarika ubusabe bushya",
+      "resume": "Akira ubusabe bushya"
+    },
+    "choose": {
+      "banner": "Urimo guhitamo ubwikorezi bw'icyatumijwe #{{id}}. Hitamo ikigo ukibaze igiciro.",
+      "back": "Subira ku cyatumijwe",
+      "title": "Ubwikorezi bw'iki cyatumijwe",
+      "body": "Ukeneye ko bikugeraho? Hitamo ikigo cy'ubwikorezi ukibaze igiciro. Ushobora kubaza ibirenze kimwe, ukemera icyiza kurusha ibindi.",
+      "action": "Hitamo ikigo cy'ubwikorezi",
+      "another": "Baza ikindi kigo"
+    }
+  },
+  "topics": {
+    "crops": "Guhinga",
+    "soil": "Ubutaka n'uburumbuke",
+    "pests": "Ibyonnyi n'indwara z'ibihingwa",
+    "livestock": "Korora",
+    "animal_health": "Ubuzima bw'amatungo",
+    "post_harvest": "Gusarura no guhunika",
+    "markets": "Amasoko n'ibiciro",
+    "equipment": "Ibikoresho",
+    "farm_business": "Inyandiko z'umurima n'amafaranga",
+    "climate": "Ikirere n'imihindagurikire yacyo",
+    "other": "Ibindi"
+  },
+  "languages": {
+    "en": "Icyongereza",
+    "rw": "Ikinyarwanda"
+  },
+  "expertFields": {
+    "agronomist": "Agoronome",
+    "veterinarian": "Veterineri",
+    "extension": "Ushinzwe iyamamazabuhinzi",
+    "other": "Inzobere"
+  },
+  "reportReasons": {
+    "spam": "Ubutumwa budakenewe cyangwa kwamamaza",
+    "harmful": "Inama ziteje akaga",
+    "wrong": "Amakuru atari yo cyangwa ayobya",
+    "abuse": "Ibitutsi cyangwa gutesha agaciro",
+    "private": "Kugaragaza amakuru bwite y'umuntu",
+    "other": "Ikindi"
+  },
+  "articleStatuses": {
+    "draft": "Imbanzirizamushinga",
+    "published": "Yasohotse"
+  },
+  "contentKinds": {
+    "article": "Inyandiko",
+    "question": "Ikibazo",
+    "answer": "Igisubizo"
+  },
+  "moderationActions": {
+    "hide": "Byahishwe",
+    "restore": "Byagaruwe",
+    "dismiss": "Ibimenyeshejwe byirengagijwe",
+    "language_reviewed": "Ikinyarwanda cyasuzumwe"
+  },
+  "community": {
+    "title": "Umuryango",
+    "description": "Inyandiko ku buhinzi n'ubworozi z'inzobere za AgriLink, n'ibibazo bisubizwa n'abahinzi n'inzobere.",
+    "adviceNote": "Inyandiko n'ibisubizo bisangiza ubumenyi n'uburambe. Si isuzuma ry'indwara. Ku matungo arwaye, indwara z'ibihingwa cyangwa ingano y'imiti, vugana na veterineri cyangwa agoronome w'aho utuye.",
+    "expertBadge": "Inzobere ya AgriLink · {{field}}",
+    "expertHint": "AgriLink yasuzumye ubunararibonye bw'uyu muntu. Si icyemezo cya Leta.",
+    "tabs": {
+      "questions": "Ibibazo",
+      "articles": "Inyandiko"
+    },
+    "search": "Shaka mu muryango",
+    "searchButton": "Shaka",
+    "allTopics": "Ingingo zose",
+    "allLanguages": "Indimi zose",
+    "ask": "Baza ikibazo",
+    "myArticles": "Inyandiko zanjye",
+    "writeArticle": "Andika inyandiko",
+    "editArticle": "Hindura inyandiko",
+    "answerCount_one": "igisubizo {{count}}",
+    "answerCount_other": "ibisubizo {{count}}",
+    "emptyQuestions": {
+      "title": "Nta kibazo kibonetse",
+      "body": "Baza icya mbere, cyangwa ugerageze indi ngingo."
+    },
+    "emptyArticles": {
+      "title": "Nta nyandiko ibonetse",
+      "body": "Gerageza indi ngingo cyangwa urundi rurimi."
+    },
+    "notFound": "Ibi ntibibonetse, cyangwa byakuweho n'umugenzuzi.",
+    "rwReviewed": "Ikinyarwanda cyasuzumwe na AgriLink",
+    "rwNotReviewed": "Ikinyarwanda ntikirasuzumwa",
+    "yourAnswer": "Igisubizo cyawe",
+    "answerHint": "Sangiza abandi ibyakugiriye akamaro. Ntushyiremo nimero za telefone cyangwa andi makuru bwite.",
+    "postAnswer": "Ohereza igisubizo",
+    "postQuestion": "Ohereza ikibazo",
+    "signInToAnswer": "Injira kugira ngo usubize iki kibazo.",
+    "confirmEmail": "Emeza imeyili yawe mbere yo kohereza.",
+    "expertsOnly": "Inzobere za AgriLink ni zo zonyine zandika inyandiko. Andikira AgriLink niba uri agoronome, veterineri cyangwa ushinzwe iyamamazabuhinzi.",
+    "noArticles": {
+      "title": "Nta nyandiko zirahari",
+      "body": "Andikira abahinzi inyandiko yawe ya mbere."
+    },
+    "hiddenBadge": "Yahishwe n'umugenzuzi",
+    "hiddenByModerator": "Umugenzuzi yahishe iyi nyandiko: {{reason}}. Ntishobora guhindurwa.",
+    "viewPublished": "Reba inyandiko yasohotse",
+    "publish": "Sohora",
+    "unpublish": "Hagarika kuyigaragaza (isubire mu mbanzirizamushinga)",
+    "saveDraft": "Bika imbanzirizamushinga",
+    "form": {
+      "title": "Umutwe",
+      "summary": "Incamake ngufi",
+      "body": "Umwandiko",
+      "bodyHint": "Umwandiko usanzwe. Siga umurongo urimo ubusa hagati y'ibika.",
+      "details": "Ibisobanuro birambuye",
+      "detailsHint": "Ibyo ubona, igihe byatangiriye, ibyo wagerageje. Ntushyiremo amakuru bwite.",
+      "topics": "Ingingo",
+      "topicsHint": "Hitamo izitarenze 3.",
+      "topicRequired": "Hitamo nibura ingingo imwe.",
+      "language": "Ururimi",
+      "rwReviewNote": "Inyandiko z'Ikinyarwanda zigaragaza \"ntikirasuzumwa\" kugeza umugenzuzi wa AgriLink asuzumye ururimi. Guhindura umwandiko nyuma yaho bikuraho iryo suzuma."
+    },
+    "report": {
+      "open": "Menyesha ikibazo",
+      "reason": "Kuki ubimenyesha?",
+      "note": "Ibindi bisobanuro",
+      "send": "Ohereza",
+      "thanks": "Murakoze. Umugenzuzi arabireba."
+    },
+    "moderation": {
+      "title": "Ubugenzuzi",
+      "description": "Ibyamenyeshejwe. Guhisha bibikura ku mpapuro zibonwa na bose ariko birabikwa; uwabyanditse abona impamvu yawe. Buri cyemezo kirandikwa.",
+      "staffOnly": "Abagenzuzi ba AgriLink ni bo bonyine bashobora gufungura uru rupapuro.",
+      "queue": "Ibyamenyeshejwe",
+      "empty": "Nta cyo gusuzuma gihari.",
+      "log": "Amateka y'ubugenzuzi",
+      "noLog": "Nta cyemezo kirafatwa.",
+      "reports_one": "byamenyeshejwe inshuro {{count}}",
+      "reports_other": "byamenyeshejwe inshuro {{count}}",
+      "by": "Byanditswe na {{name}}",
+      "open": "Fungura",
+      "reason": "Impamvu",
+      "reasonHint": "Ni ngombwa kugira ngo uhishe; uwabyanditse arayibona.",
+      "reasonRequired": "Tanga impamvu mbere yo guhisha.",
+      "hide": "Hisha",
+      "dismiss": "Irengagize ibyamenyeshejwe",
+      "restore": "Garura",
+      "restored": "Byagaruwe",
+      "restorePrompt": "Impamvu yo kubigarura (si ngombwa):",
+      "markRwReviewed": "Emeza ko Ikinyarwanda cyasuzumwe",
+      "openReports": "ibyamenyeshejwe bitarasuzumwa"
+    }
+  },
+  "monitor": {
+    "title": "Incamake ya sisitemu",
+    "intro": "Ibibera ku rubuga rwose, n'ibigutegereje.",
+    "updated": "Byavuguruwe {{time}} (isaha y'i Kigali)",
+    "refresh": "Vugurura",
+    "stats": {
+      "users": "Konti",
+      "usersDetail": "{{recent}} nshya mu minsi 7 · {{active}} zinjiwemo mu minsi 30",
+      "farms": "Imirima ikora",
+      "farmsDetail": "{{recent}} mishya mu minsi 7",
+      "listings": "Ibicuruzwa biri ku isoko",
+      "listingsDetail": "amaduka {{shops}}",
+      "orders": "Ibyatumijwe",
+      "ordersDetail": "{{open}} bikirimo gukorwa",
+      "transport": "Ubusabe bw'ubwikorezi",
+      "transportDetail": "{{open}} burakomeje · abatwara {{providers}}",
+      "cooperatives": "Koperative",
+      "cooperativesDetail": "abanyamuryango {{members}}"
+    },
+    "attention": {
+      "title": "Ibikeneye kwitabwaho",
+      "none": "Nta kintu gitegereje umuyobozi.",
+      "reports": "Ibyamenyeshejwe mu muryango bitegereje",
+      "reportsAction": "Fungura ubugenzuzi",
+      "shops": "Amaduka atarasuzumwa",
+      "providers": "Abatwara batarasuzumwa",
+      "unconfirmed": "Konti zifite imeyili itaremezwa",
+      "registrations": "Abategereje kwemezwa",
+      "registrationsAction": "Suzuma",
+      "shopsAction": "Suzuma amaduka",
+      "providersAction": "Suzuma ibigo",
+      "cooperatives": "Koperative zitegereje kwemezwa",
+      "cooperativesAction": "Suzuma koperative",
+      "roles": "Abasaba indi nshingano",
+      "rolesAction": "Suzuma ubusabe bw'inshingano"
+    },
+    "system": {
+      "title": "Uko sisitemu imeze",
+      "operational": "Irakora",
+      "version": "Verisiyo ya API",
+      "latency": "Umuvuduko w'ububiko bw'amakuru",
+      "latencyValue": "ms {{value}}",
+      "size": "Ingano y'ububiko bw'amakuru",
+      "sizeValue": "MB {{value}}",
+      "email": "Kohereza imeyili",
+      "emailProviders": {
+        "console": "Zandikwa mu nyandiko za seriveri (ntizoherezwa)",
+        "smtp": "SMTP",
+        "resend": "Resend"
+      },
+      "storage": "Aho amafoto abikwa",
+      "storages": {
+        "local": "Disiki ya seriveri",
+        "s3": "Ububiko bwo kuri murandasi"
+      },
+      "registration": "Kwiyandikisha",
+      "open": "Byemerewe bose",
+      "restricted": "Abari ku rutonde gusa",
+      "mode": "Uburyo ikoramo",
+      "debug": "Iterambere (debug irakora)",
+      "production": "Ikoreshwa nyakuri"
+    },
+    "signups": {
+      "title": "Konti nshya, iminsi 14 ishize",
+      "total_one": "konti nshya {{count}}",
+      "total_other": "konti nshya {{count}}",
+      "table": "Erekana nk'imbonerahamwe",
+      "date": "Itariki",
+      "count": "Konti nshya"
+    },
+    "accounts": {
+      "title": "Konti hakurikijwe inshingano",
+      "note": "Konti imwe ishobora kugira inshingano nyinshi.",
+      "admins": "Abayobozi",
+      "deactivated": "Zahagaritswe"
+    },
+    "farms": {
+      "title": "Imirima n'inyandiko",
+      "cycles": "Ibihingwa birimo gukura",
+      "animals": "Amatungo akurikiranwa rimwe rimwe",
+      "batches": "Amatsinda y'amatungo"
+    },
+    "orders": {
+      "title": "Ibyatumijwe n'ibibazo",
+      "inquiries": "Ibibazo bitegereje ugurisha",
+      "suspended": "Amaduka yahagaritswe"
+    },
+    "community": {
+      "title": "Umuryango",
+      "articles": "Inyandiko zasohotse",
+      "questions": "Ibibazo"
+    }
+  },
+  "system": {
+    "portal": "Ubuyobozi bwa sisitemu",
+    "nav": {
+      "dashboard": "Incamake",
+      "registrations": "Abiyandikishije",
+      "waiting": "bategereje kwemezwa",
+      "people": "Abantu",
+      "farms": "Imirima yanditswe",
+      "report": "Raporo",
+      "moderation": "Ibyamenyeshejwe mu muryango",
+      "reviews": "Isuzuma",
+      "waitingReview": "bitegereje gusuzumwa",
+      "cooperatives": "Koperative"
+    },
+    "status": {
+      "pending": "Bitegereje",
+      "approved": "Byaremejwe",
+      "rejected": "Byaranzwe",
+      "deactivated": "Byahagaritswe"
+    },
+    "registrations": {
+      "title": "Abiyandikishije",
+      "description": "Abantu bashya binjira gusa umaze kubemeza. Bohererezwa imeyili irimo icyemezo cyawe.",
+      "empty": "Nta utegereje kwemezwa.",
+      "emptyRejected": "Nta wanzwe uhari.",
+      "approve": "Emeza",
+      "reject": "Anga",
+      "approveName": "Emeza {{name}}",
+      "rejectName": "Anga {{name}}",
+      "registered": "Yiyandikishije ku wa {{date}}",
+      "noRoles": "Nta nshingano yahisemo",
+      "approved": "{{name}} yemejwe, ubu ashobora kwinjira.",
+      "rejected": "{{name}} yanzwe.",
+      "kinds": {
+        "people": "Abantu",
+        "roles": "Ubusabe bw'inshingano",
+        "cooperatives": "Koperative"
+      }
+    },
+    "people": {
+      "title": "Abantu",
+      "description": "Konti zemejwe, niba imeyili zazo zaremejwe, n'imirima yazo.",
+      "search": "Shaka ukoresheje izina, imeyili cyangwa telefone",
+      "role": "Inshingano",
+      "all": "Zose",
+      "email": "Imeyili",
+      "confirmed": "Yemejwe",
+      "unconfirmed": "Ntiremezwa",
+      "name": "Izina",
+      "roles": "Inshingano",
+      "farms": "Imirima",
+      "lastLogin": "Aheruka kwinjira",
+      "never": "Nta na rimwe",
+      "none": "Nta yo",
+      "admin": "Umuyobozi",
+      "empty": "Nta konti ihuye n'ibyo ushaka."
+    },
+    "farms": {
+      "title": "Imirima yanditswe",
+      "description": "Imirima yose ikora. Imari n'ibyanditswe by'ibanga ntibigaragara.",
+      "search": "Shaka ukoresheje umurima, akarere cyangwa intara",
+      "type": "Ubwoko",
+      "name": "Umurima",
+      "owner": "Nyirawo",
+      "location": "Aho uherereye",
+      "area": "Ubuso (ha)",
+      "members": "Abantu",
+      "plots": "Ibibanza",
+      "crops": "Ibihingwa birimo gukura",
+      "animals": "Amatungo",
+      "registered": "Wanditswe ku wa",
+      "empty": "Nta murima uhuye n'ibyo ushaka."
+    },
+    "report": {
+      "title": "Raporo y'imirima n'amatungo",
+      "generated": "Kugeza {{time}} (isaha y'i Kigali)",
+      "print": "Capa cyangwa ubike nka PDF",
+      "farms": "Imirima yanditswe hakurikijwe akarere",
+      "livestock": "Amatungo ari mu mirima",
+      "crops": "Ibihingwa birimo gukura ubu",
+      "district": "Akarere",
+      "province": "Intara",
+      "species": "Ubwoko bw'itungo",
+      "tracked": "Akurikiranwa rimwe rimwe",
+      "batches": "Mu matsinda",
+      "total": "Yose hamwe",
+      "crop": "Igihingwa",
+      "cycles": "Inshuro cyatewe",
+      "farmCount": "Imirima",
+      "empty": "Nta cyanditswe kirahari."
+    },
+    "reviews": {
+      "title": "Isuzuma ry'amaduka n'ubwikorezi",
+      "description": "Shyira ikimenyetso “Byasuzumwe na AgriLink” ku maduka n'ibigo by'ubwikorezi wasuzumye. Si icyemezo cya Leta.",
+      "tabs": {
+        "waiting": "Bitegereje",
+        "reviewed": "Byasuzumwe"
+      },
+      "search": "Shaka ukoresheje izina, nyiraryo cyangwa ahantu",
+      "kind": "Ubwoko",
+      "kinds": {
+        "shop": "Iduka",
+        "transport": "Ikigo cy'ubwikorezi"
+      },
+      "empty": {
+        "waiting": "Nta gitegereje gusuzumwa.",
+        "reviewed": "Nta cyasuzumwe kirahari."
+      },
+      "noMatch": "Nta duka cyangwa ikigo bihuye n'ibyo ushaka.",
+      "suspended": "Byahagaritswe",
+      "owner": "Nyiraryo: {{name}}",
+      "created": "Ryafunguwe ku wa {{date}}",
+      "reviewedBy": "Byasuzumwe na {{name}} ku wa {{date}}",
+      "unknown": "umuyobozi utazwi",
+      "publicPage": "Fungura urupapuro rubonwa na bose",
+      "publicPageName": "Fungura urupapuro rwa {{name}} rubonwa na bose",
+      "approve": "Emeza",
+      "remove": "Kuraho ikimenyetso",
+      "approveName": "Emeza {{name}}",
+      "removeName": "Kuraho ikimenyetso cya {{name}}",
+      "confirm": {
+        "approve": "Tanga ikimenyetso",
+        "remove": "Kuraho ikimenyetso"
+      },
+      "note": "Icyitonderwa",
+      "noteHint": "Ibyo wasuzumye, cyangwa impamvu. Abayobozi ni bo bonyine babibona.",
+      "done": {
+        "approve": "{{name}} ubu ifite ikimenyetso.",
+        "remove": "Ikimenyetso cya {{name}} cyakuweho."
+      },
+      "history_one": "icyemezo {{count}}",
+      "history_other": "ibyemezo {{count}}",
+      "entry": {
+        "approve": "Ikimenyetso cyatanzwe na {{name}} ku wa {{date}}",
+        "remove": "Ikimenyetso cyakuweho na {{name}} ku wa {{date}}"
+      }
+    },
+    "cooperatives": {
+      "description": "Kwemeza koperative bituma uwabisabye aba umuyobozi wayo. Yohererezwa imeyili irimo icyemezo cyawe.",
+      "status": "Uko bimeze",
+      "empty": "Nta koperative itegereje kwemezwa.",
+      "none": "Nta koperative ziri hano.",
+      "number": "Nimero y'iyandikwa: {{number}}",
+      "applicant": "Uwasabye: {{name}}",
+      "applied": "Byasabwe ku wa {{date}}",
+      "decided": "Byemejwe na {{name}} ku wa {{date}}",
+      "noteHint": "Uwasabye abisoma muri imeyili.",
+      "confirm": {
+        "approve": "Emeza koperative",
+        "reject": "Anga ubusabe"
+      },
+      "done": {
+        "approve": "{{name}} yemejwe.",
+        "reject": "{{name}} yanzwe."
+      },
+      "title": "Koperative",
+      "listDescription": "Koperative zose zemejwe ku rubuga. Ubona umubare w'abanyamuryango ba buri imwe, ariko ntubona abo ari bo.",
+      "search": "Shaka ukoresheje izina, nimero, akarere cyangwa intara",
+      "noMatch": "Nta koperative ihuye n'ibyo ushaka.",
+      "state": "Erekana",
+      "active": "Zikora",
+      "name": "Koperative",
+      "location": "Aho iherereye",
+      "registeredBy": "Yanditswe na",
+      "members": "Abanyamuryango",
+      "managers": "Abayobozi",
+      "requests": "Abasaba kwinjira",
+      "centres": "Amakusanyirizo",
+      "announcements": "Amatangazo",
+      "approvedOn": "Yemejwe ku wa",
+      "waiting": "Suzuma ubusabe",
+      "totals": {
+        "total": "Koperative",
+        "totalDetail": "{{recent}} nshya mu minsi 7 · uturere {{districts}}",
+        "members": "Abanyamuryango",
+        "membersDetail": "Abantu bari nibura muri koperative imwe",
+        "centres": "Amakusanyirizo",
+        "centresDetail": "Muri koperative zose",
+        "pending": "Zitegereje kwemezwa",
+        "pendingDetail": "Zifatirwa icyemezo mu Biyandikishije",
+        "suspended": "Zahagaritswe",
+        "suspendedDetail": "Ntizigaragarira uwo ari we wese"
+      },
+      "suspension": {
+        "action": "Igikorwa",
+        "suspend": "Hagarika",
+        "suspendName": "Hagarika {{name}}",
+        "suspendConfirm": "Guhagarika {{name}}? Ntizongera kuboneka mu gushaka, kandi abayobozi n'abanyamuryango bayo ntibazashobora kuyifungura kugeza ukuyeho ihagarikwa. Nta gisibwa.",
+        "suspendDone": "{{name}} yahagaritswe.",
+        "lift": "Kuraho ihagarikwa",
+        "liftName": "Kuraho ihagarikwa rya {{name}}",
+        "liftConfirm": "Gukuraho ihagarikwa rya {{name}}? Abayobozi n'abanyamuryango bayo bazongera kuyikoresha.",
+        "liftDone": "{{name}} yongeye gukora."
+      }
+    },
+    "roleRequests": {
+      "description": "Abantu basaba gukoresha AgriLink mu bundi buryo. Kwemeza byongeraho inshingano, izo basanganywe zikagumaho. Bohererezwa imeyili irimo icyemezo cyawe.",
+      "empty": "Nta usaba indi nshingano.",
+      "none": "Nta busabe bw'inshingano buri hano.",
+      "wants": "Arifuza kuba: {{role}}",
+      "current": "Ubu ni: {{roles}}",
+      "asked": "Yabisabye ku wa {{date}}",
+      "approveName": "Emeza inshingano ya {{role}} kuri {{name}}",
+      "rejectName": "Anga inshingano ya {{role}} kuri {{name}}",
+      "confirm": {
+        "approve": "Ongeraho inshingano",
+        "reject": "Anga ubusabe"
+      },
+      "done": {
+        "approve": "{{name}} ubu afite n'inshingano ya {{role}}.",
+        "reject": "Ubusabe bwa {{name}} bwanzwe."
+      }
     }
   },
   "portals": {
@@ -71,31 +2117,22 @@
     "system": "Ubuyobozi bwa sisitemu",
     "coop": "Koperative"
   },
-  "farms": { "switcher": { "all": "Imirima yose" } },
-  "farmNav": {
-    "overview": "Incamake",
-    "plots": "Ibibanza",
-    "activities": "Ibikorwa",
-    "settings": "Umurima n'itsinda",
-    "crops": "Ibihingwa",
-    "animals": "Amatungo",
-    "batches": "Amatsinda y'amatungo",
-    "care": "Kwita ku matungo"
-  },
   "sections": {
     "crop": {
       "title": "Imirima y'ibihingwa",
       "description": "Imirima ihingwamo: ibibanza, gutera n'ibikorwa.",
       "all": "Imirima y'ibihingwa yose",
       "register": "Andikisha umurima w'ibihingwa",
-      "emptyTitle": "Nta murima w'ibihingwa ufite"
+      "emptyTitle": "Nta murima w'ibihingwa ufite",
+      "emptyBody": "Andikisha umurima uhingwamo. Umurima urimo ibihingwa n'amatungo ugaragara no mu Hantu h'ubworozi."
     },
     "livestock": {
       "title": "Ahantu h'ubworozi",
       "description": "Ahororerwa amatungo: itungo rimwe rimwe, amatsinda no kuyitaho.",
       "all": "Ahantu h'ubworozi hose",
       "register": "Andikisha ahantu h'ubworozi",
-      "emptyTitle": "Nta hantu h'ubworozi ufite"
+      "emptyTitle": "Nta hantu h'ubworozi ufite",
+      "emptyBody": "Andikisha ahantu hororerwa amatungo. Umurima urimo ibihingwa n'amatungo ugaragara no mu Mirima y'ibihingwa."
     }
   },
   "overview": {
@@ -113,23 +2150,207 @@
   },
   "notifications": {
     "title": "Imenyesha",
+    "description": "Ibigutegereje ubu. Bivaho umaze kubikora.",
     "emptyTitle": "Nta gishya gihari",
-    "emptyBody": "Nta kintu kigutegereje."
+    "emptyBody": "Nta kintu kigutegereje.",
+    "items": {
+      "inquiriesBuying": "Ubutumwa bw'abagurisha butarasomwa",
+      "inquiriesSelling": "Ubutumwa bw'abaguzi butarasomwa",
+      "ordersBuying": "Ibyo waguze bigusaba kugira icyo ukora",
+      "ordersSelling": "Ibyo wagurishije bigusaba kugira icyo ukora",
+      "quotes": "Ibiciro by'ubwikorezi byo kwemera cyangwa guhagarika",
+      "jobs": "Akazi k'ubwikorezi kagusaba kugira icyo ukora",
+      "reports": "Ibyamenyeshejwe mu muryango byo gusuzuma",
+      "transportMessages": "Ubutumwa bw'ibigo by'ubwikorezi butarasomwa",
+      "customerMessages": "Ubutumwa bw'abakiriya b'ubwikorezi butarasomwa",
+      "coopRequests": "Abasaba kwinjira muri {{name}}",
+      "registrations": "Konti n'ubusabe bw'inshingano byo kwemeza",
+      "cooperatives": "Koperative zo kwemeza",
+      "reviews": "Amaduka n'ibigo by'ubwikorezi byo gusuzuma"
+    }
   },
-  "finance": { "all": { "title": "Imari y'umurima" } },
-  "messages": { "title": "Ubutumwa", "unread": "butarasomwa" },
-  "market": { "orders": { "needsAction": "bigusaba kugira icyo ukora" } },
-  "transport": {
-    "company": {
-      "portal": "Ikigo cy'ubwikorezi",
-      "nav": { "dashboard": "Incamake", "jobs": "Akazi", "profile": "Umwirondoro w'ikigo" }
+  "help": {
+    "title": "Ubufasha",
+    "description": "Aho wasanga ibintu muri AgriLink.",
+    "topics": {
+      "crop": {
+        "title": "Andika ibihingwa n'imirimo yo mu murima",
+        "body": "Mu Mirima y'ibihingwa, fungura umurima wongereho ibibanza, ibyiciro byo guhinga, isarura n'ibikorwa.",
+        "link": "Fungura Imirima y'ibihingwa"
+      },
+      "livestock": {
+        "title": "Andika amatungo n'uko yitabwaho",
+        "body": "Mu Hantu h'ubworozi, fungura umurima wandike amatungo cyangwa amatsinda. Inkingo, kugaburira no kubyara byandikwa kuri buri tungo cyangwa itsinda.",
+        "link": "Fungura Ahantu h'ubworozi"
+      },
+      "finance": {
+        "title": "Kurikirana ayinjiye n'ayasohotse",
+        "body": "Imari y'umurima iteranya imirima yose utunze cyangwa ucunga. Hitamo umurima umwe kugira ngo wandike. Abakozi ntibabona imari.",
+        "link": "Fungura Imari y'umurima"
+      },
+      "selling": {
+        "title": "Gurisha ibicuruzwa byawe",
+        "body": "Fungura iduka ryawe, hanyuma ushyire igicuruzwa ku isoko. Abaguzi bakwandikira kuri cyo, kandi icyifuzo cy'igiciro cyemewe gihinduka icyatumijwe. AgriLink ntikora ibyo kwishyurana.",
+        "link": "Fungura iduka ryawe"
+      },
+      "transport": {
+        "title": "Shaka ubwikorezi",
+        "body": "Hitamo ikigo cy'ubwikorezi uhereye ku cyatumijwe cyangwa ku rutonde, ukibaze igiciro. Wishyura ikigo ubwawe.",
+        "link": "Shaka ikigo cy'ubwikorezi"
+      },
+      "community": {
+        "title": "Baza ikibazo",
+        "body": "Baza abandi bahinzi n'inzobere, cyangwa usome inyandiko.",
+        "link": "Fungura Umuryango"
+      },
+      "account": {
+        "title": "Hindura amakuru yawe cyangwa inshingano",
+        "body": "Inshingano zawe ni zo zigena ibice bya AgriLink ubona. Konti ifite imbuga nyinshi ishobora guhindura hejuru ku rupapuro.",
+        "link": "Fungura konti yawe"
+      },
+      "cooperatives": {
+        "title": "Injira muri koperative",
+        "body": "Shaka ukoresheje akarere, usabe kwinjira. Umuyobozi arakwemera, ukabona gusoma amatangazo. Abayobozi babona izina ryawe, telefone n'akarere, ntibabona amakuru y'umurima wawe.",
+        "link": "Fungura Koperative zanjye"
+      }
     }
   },
   "coop": {
-    "mine": { "title": "Koperative zanjye" },
-    "portal": { "title": "Urubuga rwa koperative", "choose": "Koperative", "overview": "Incamake" },
-    "members": { "title": "Abanyamuryango", "waiting": "bategereje igisubizo cyawe" },
-    "centres": { "title": "Amakusanyirizo" },
-    "announcements": { "title": "Amatangazo" }
+    "suspended": "Yahagaritswe",
+    "notFound": "Iyi koperative ntibonetse, cyangwa ntuyibereye umunyamuryango.",
+    "save": "Bika",
+    "saved": "Byabitswe.",
+    "edit": "Hindura",
+    "editName": "Hindura {{name}}",
+    "delete": "Kuramo",
+    "deleteName": "Kuramo {{name}}",
+    "confirmDelete": "Gukuramo {{name}}? Abanyamuryango ntibazongera kubibona.",
+    "roles": {
+      "manager": "Umuyobozi",
+      "member": "Umunyamuryango"
+    },
+    "status": {
+      "pending": "Hategerejwe umuyobozi",
+      "rejected": "Ntibyemewe"
+    },
+    "mine": {
+      "title": "Koperative zanjye",
+      "description": "Injira muri koperative usome amatangazo yayo.",
+      "emptyTitle": "Nta koperative urimo",
+      "emptyBody": "Shaka hasi usabe kwinjira. Niba koperative yawe itari kuri AgriLink, ushobora kuyandikisha.",
+      "manage": "Yobora",
+      "manageName": "Yobora {{name}}",
+      "leave": "Vamo",
+      "leaveName": "Va muri {{name}}",
+      "withdraw": "Kuraho ubusabe",
+      "withdrawName": "Kuraho ubusabe bwawe muri {{name}}",
+      "confirmLeave": "Kuva muri {{name}}? Abayobozi bayo ntibazongera kubona amakuru yawe.",
+      "confirmWithdraw": "Gukuraho ubusabe bwawe bwo kwinjira muri {{name}}?"
+    },
+    "application": {
+      "pending": "{{name}} itegereje kwemezwa n'umuyobozi wa sisitemu.",
+      "rejected": "{{name}} ntiyemejwe. Ushobora kongera gusaba.",
+      "note": "Ubutumwa bw'umuyobozi wa sisitemu: {{note}}"
+    },
+    "find": {
+      "title": "Shaka koperative",
+      "where": "Aho iri",
+      "name": "Izina",
+      "empty": "Nta koperative ihuye n'ibyo ushaka."
+    },
+    "join": {
+      "action": "Saba kwinjira",
+      "actionName": "Saba kwinjira muri {{name}}",
+      "district": "Akarere kawe",
+      "privacy": "Abayobozi bazabona izina ryawe, telefone n'akarere. Ntibabona na rimwe amakuru y'umurima wawe cyangwa imari yawe.",
+      "noPhone": "Nta nimero ya telefone iri kuri konti yawe. Ushobora kuyongera muri Konti kugira ngo abayobozi bakubone.",
+      "submit": "Ohereza ubusabe"
+    },
+    "apply": {
+      "title": "Andikisha koperative",
+      "description": "Umuyobozi wa sisitemu asuzuma ubusabe bwawe. Nibwemezwa, uzaba umuyobozi wayo.",
+      "submit": "Ohereza ubusabe"
+    },
+    "fields": {
+      "name": "Izina rya koperative",
+      "location": "Aho iherereye",
+      "address": "Aderesi cyangwa ikihegereye kizwi",
+      "registrationNumber": "Nimero y'iyandikwa",
+      "registrationNumberHint": "Nimero yemewe, niba koperative iyifite. Abayobozi ba sisitemu n'aba koperative ni bo bonyine bayibona.",
+      "description": "Ibisobanuro"
+    },
+    "portal": {
+      "title": "Urubuga rwa koperative",
+      "choose": "Koperative",
+      "overview": "Incamake",
+      "privacy": "Ubona amazina, telefone n'uturere by'abanyamuryango. Amakuru y'imirima yabo n'imari yabo biguma ari ibanga.",
+      "managers_one": "umuyobozi {{count}}",
+      "managers_other": "abayobozi {{count}}",
+      "requestsHint": "Bategereje igisubizo cyawe",
+      "centresHint": "Aho abanyamuryango bageza umusaruro",
+      "announcementsHint": "Abonwa n'abanyamuryango bose",
+      "reviewRequests": "Subiza abasaba kwinjira",
+      "profile": "Amakuru ya koperative",
+      "profileHint": "Agaragarira abashaka koperative n'abanyamuryango. Izina {{name}} ryaremejwe, ntirishobora guhindurirwa hano."
+    },
+    "members": {
+      "title": "Abanyamuryango",
+      "requests": "Abasaba kwinjira",
+      "waiting": "bategereje igisubizo cyawe",
+      "search": "Shaka ukoresheje izina cyangwa telefone",
+      "none": "Nta banyamuryango barahari",
+      "noRequests": "Nta utegereje",
+      "noMatch": "Nta uhuye n'ibyo ushaka",
+      "noName": "Nta zina ryatanzwe",
+      "noPhone": "Nta nimero ya telefone",
+      "you": "Wowe",
+      "asked": "Yabisabye ku wa {{date}}",
+      "approve": "Emera",
+      "reject": "Anga",
+      "approveName": "Emera {{name}}",
+      "rejectName": "Anga {{name}}",
+      "make": {
+        "manager": "Mugire umuyobozi",
+        "member": "Mugire umunyamuryango",
+        "managerName": "Gira {{name}} umuyobozi",
+        "memberName": "Gira {{name}} umunyamuryango"
+      },
+      "remove": "Kuramo",
+      "removeName": "Kuramo {{name}}",
+      "confirmRemove": "Gukura {{name}} muri koperative?"
+    },
+    "centres": {
+      "title": "Amakusanyirizo",
+      "description": "Ahantu abanyamuryango bageza umusaruro wabo.",
+      "add": "Ongeraho ikusanyirizo",
+      "empty": "Nta kusanyirizo rirahari",
+      "name": "Izina ry'ikusanyirizo"
+    },
+    "announcements": {
+      "title": "Amatangazo",
+      "description": "Buri munyamuryango ashobora kuyasoma. Ntiyoherezwa kuri imeyili cyangwa SMS.",
+      "add": "Andika itangazo",
+      "empty": "Nta tangazo rirahari",
+      "heading": "Umutwe",
+      "body": "Ubutumwa"
+    }
+  },
+  "roleRequests": {
+    "title": "Inshingano zawe",
+    "description": "Inshingano zigena uko ukoresha AgriLink. Umuyobozi yemeza inshingano nshya yose, kandi izo usanganywe zigumaho.",
+    "none": "Nta nshingano ufite.",
+    "waiting": "Ubusabe bwawe bw'inshingano ya {{role}} butegereje umuyobozi.",
+    "rejected": "Ubusabe bwawe bw'inshingano ya {{role}} ntibwemejwe. Ushobora kongera gusaba.",
+    "note": "Ubutumwa bw'umuyobozi: {{note}}",
+    "role": "Saba indi nshingano",
+    "reason": "Kuki uyikeneye?",
+    "reasonHint": "Bifasha umuyobozi gufata icyemezo.",
+    "submit": "Ohereza ubusabe",
+    "needed": {
+      "farm": "Ukeneye inshingano y'Umuhinzi-mworozi kugira ngo wandikishe umurima.",
+      "shop": "Ukeneye inshingano y'Umuhinzi-mworozi cyangwa y'Umucuruzi w'inyongeramusaruro kugira ngo ufungure iduka.",
+      "transport": "Ukeneye inshingano y'Ikigo cy'ubwikorezi kugira ngo utange serivisi z'ubwikorezi.",
+      "action": "Saba iyi nshingano"
+    }
   }
 }

@@ -318,7 +318,7 @@ describe('signed-in session', () => {
     await user.selectOptions(screen.getByLabelText('Preferred language'), 'rw')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    expect(await screen.findByText(/pending review by native speakers/i)).toBeInTheDocument()
+    expect(await screen.findByText(/imbanzirizamushinga; aracyategereje/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/^Nimero ya telefone/)).toHaveValue('+250788123456')
     expect(calls.find((c) => c.method === 'PATCH')!.body).toMatchObject({
       phone_number: '0788 123 456',

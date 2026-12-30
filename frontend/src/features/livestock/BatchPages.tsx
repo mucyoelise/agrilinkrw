@@ -15,6 +15,7 @@ import { LoadError, SectionHeader } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarmContext } from '@/features/farms/farmContext'
 import { isValidAmount } from '@/features/finance/api'
+import { serverName } from '@/i18n/serverNames'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 import { formatCalendarDate, kigaliToday } from '@/lib/format'
@@ -128,7 +129,7 @@ function BatchForm({ batch }: { batch?: Batch }) {
               <option value="">{t('common.choose')}</option>
               {ordered.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {serverName(s.name)}
                 </option>
               ))}
             </Select>
@@ -270,7 +271,7 @@ function BatchDetail({ batch }: { batch: Batch }) {
           <BackLink to={`/farms/${farm.id}/livestock?tab=batches`}>{t('livestock.title')}</BackLink>
           <h2 className="mt-3 text-xl font-bold break-words">{batch.name}</h2>
           <p className="text-muted-foreground text-sm">
-            {[batch.species.name, batch.purpose].filter(Boolean).join(' · ')} ·{' '}
+            {[serverName(batch.species.name), batch.purpose].filter(Boolean).join(' · ')} ·{' '}
             {t('livestock.batches.since', {
               date: formatCalendarDate(batch.started_on, i18n.language),
             })}

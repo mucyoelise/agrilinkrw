@@ -9,6 +9,7 @@ import { Field } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/input'
 import { LoadingState } from '@/components/ui/loading'
 import { LoadError, Pager } from '@/components/ui/states'
+import { serverName } from '@/i18n/serverNames'
 import { toFormErrors } from '@/lib/errors'
 import { formatKigaliDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -149,7 +150,7 @@ function ReviewRow({
             {item.suspended && <Badge variant="destructive">{t('system.reviews.suspended')}</Badge>}
           </h2>
           <p>
-            {item.district}, {item.province} ·{' '}
+            {item.district}, {serverName(item.province)} ·{' '}
             {item.seller_type
               ? t(`sellerTypes.${item.seller_type}`)
               : item.vehicle_types.map((type) => t(`vehicleTypes.${type}`)).join(', ')}

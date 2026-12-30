@@ -17,7 +17,7 @@ import { useFarmContext } from '@/features/farms/farmContext'
 import { isValidAmount } from '@/features/finance/api'
 import { isPositiveDecimal } from '@/features/crops/api'
 import { toFormErrors } from '@/lib/errors'
-import { formatCalendarDate, formatRWF, kigaliToday } from '@/lib/format'
+import { formatCalendarDate, formatRWF, intlLocale, kigaliToday } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 import { useAnimals, type Animal } from './api'
@@ -98,7 +98,7 @@ export function CareSection({ target, minDate, maxDate, animal }: Props) {
 
 function quantity(value: string, unit: string, t: TFunction, lang: string) {
   const n = Number(value)
-  const formatted = new Intl.NumberFormat(lang === 'rw' ? 'rw-RW' : 'en-RW', {
+  const formatted = new Intl.NumberFormat(intlLocale(lang), {
     maximumFractionDigits: 3,
   }).format(n)
   return t(`careUnits.${unit}`, { count: n, value: formatted })

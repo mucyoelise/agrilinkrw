@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { recordKeys, toQuery, useRecordMutation, type UserRef } from '@/features/farms/records'
+import { serverName } from '@/i18n/serverNames'
 import { api, type Paginated } from '@/lib/api'
 
 export type Tracking = 'individual' | 'batch'
@@ -229,7 +230,7 @@ export function useDeleteMovement(farmId: number, target: Target) {
 
 /** "Cattle #015 (Gatare)" */
 export function animalTitle(animal: Pick<Animal, 'species' | 'tag' | 'name'>): string {
-  const base = `${animal.species.name} #${animal.tag}`
+  const base = `${serverName(animal.species.name)} #${animal.tag}`
   return animal.name ? `${base} (${animal.name})` : base
 }
 

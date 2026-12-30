@@ -16,6 +16,7 @@ import { LoadError, SectionHeader } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarmContext } from '@/features/farms/farmContext'
 import { isValidAmount } from '@/features/finance/api'
+import { serverName } from '@/i18n/serverNames'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 import { formatCalendarDate, formatRWF, kigaliToday } from '@/lib/format'
@@ -161,7 +162,7 @@ function AnimalForm({ animal }: { animal?: Animal }) {
                   >
                     {group.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.name}
+                        {serverName(s.name)}
                       </option>
                     ))}
                   </optgroup>

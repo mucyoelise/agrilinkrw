@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { LoadingState } from '@/components/ui/loading'
 import { LoadError, Pager } from '@/components/ui/states'
+import { serverName } from '@/i18n/serverNames'
 import { formatKigaliDateTime, intlLocale } from '@/lib/format'
 
 import { useAdminFarms } from './api'
@@ -66,7 +67,7 @@ export function AdminFarmsPage() {
               {
                 key: 'location',
                 label: t('system.farms.location'),
-                render: (f) => `${f.district}, ${f.province}`,
+                render: (f) => `${f.district}, ${serverName(f.province)}`,
               },
               {
                 key: 'area',

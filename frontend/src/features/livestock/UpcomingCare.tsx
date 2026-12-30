@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useFarmContext } from '@/features/farms/farmContext'
+import { serverLabel } from '@/i18n/serverNames'
 import { toFormErrors } from '@/lib/errors'
 import { formatCalendarDate } from '@/lib/format'
 
@@ -35,6 +36,11 @@ export function UpcomingCare() {
   )
 }
 
+/** "Inka #015": the animal's name is translated, a batch keeps the name the farm gave it. */
+function targetName({ target }: Reminder): string {
+  return target.kind === 'batch' ? target.label : serverLabel(target.label)
+}
+
 export function ReminderList({ items, compact }: { items: Reminder[]; compact?: boolean }) {
   const { t, i18n } = useTranslation()
   const { farm } = useFarmContext()
@@ -55,7 +61,7 @@ export function ReminderList({ items, compact }: { items: Reminder[]; compact?: 
                   to={reminderPath(farm.id, item.target)}
                   className="text-primary underline underline-offset-4 hover:decoration-2"
                 >
-                  {item.target.label}
+                  {targetName(item)}
                 </Link>
                 {!compact && ` · ${formatCalendarDate(item.due_date, i18n.language)}`}
                 {item.overdue && (
@@ -72,7 +78,7 @@ export function ReminderList({ items, compact }: { items: Reminder[]; compact?: 
                 disabled={resolve.isPending}
                 aria-label={t('care.reminders.dismissNamed', {
                   title: reminderTitle(item, t),
-                  target: item.target.label,
+                  target: targetName(item),
                 })}
                 onClick={() => resolve.mutate(item)}
               >

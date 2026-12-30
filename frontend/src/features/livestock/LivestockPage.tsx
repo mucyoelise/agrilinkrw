@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, Pager, SectionHeader } from '@/components/ui/states'
 import { useFarmContext } from '@/features/farms/farmContext'
+import { serverName } from '@/i18n/serverNames'
 import { formatCalendarDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -61,7 +62,7 @@ export function LivestockPage() {
           <ul className="mt-2 flex flex-wrap gap-2 text-sm">
             {summary.data.by_species.map((row) => (
               <li key={row.species.id} className="bg-muted rounded-md px-2 py-1">
-                <span className="font-medium">{row.species.name}:</span> {row.total}
+                <span className="font-medium">{serverName(row.species.name)}:</span> {row.total}
                 {row.animals > 0 && row.in_batches > 0 && (
                   <span className="text-muted-foreground">
                     {' '}
@@ -221,7 +222,7 @@ function BatchesTab() {
                 >
                   <h3 className="font-bold break-words">{batch.name}</h3>
                   <p className="text-muted-foreground text-sm">
-                    {[batch.species.name, batch.purpose].filter(Boolean).join(' · ')}
+                    {[serverName(batch.species.name), batch.purpose].filter(Boolean).join(' · ')}
                   </p>
                   <p className="mt-2 text-2xl font-semibold tabular-nums">
                     {t('livestock.batches.count', { count: batch.current_count })}

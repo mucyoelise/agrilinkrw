@@ -12,6 +12,7 @@ import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, Pager } from '@/components/ui/states'
 import { useCurrentUser } from '@/features/auth/api'
 import { DistrictSelect } from '@/features/transport/parts'
+import { serverName } from '@/i18n/serverNames'
 import { toFormErrors } from '@/lib/errors'
 
 import {
@@ -215,7 +216,7 @@ function FoundRow({ cooperative }: { cooperative: Cooperative }) {
         <div className="min-w-0 flex-1 basis-56">
           <h3 className="text-base font-bold break-words">{name}</h3>
           <p className="text-muted-foreground">
-            {cooperative.district.name}, {cooperative.district.province}
+            {cooperative.district.name}, {serverName(cooperative.district.province)}
           </p>
           {cooperative.description && (
             <p className="mt-1 max-w-prose break-words">{cooperative.description}</p>

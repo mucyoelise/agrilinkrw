@@ -16,6 +16,7 @@ import {
 import { LoadingState } from '@/components/ui/loading'
 import { LoadError, Pager } from '@/components/ui/states'
 import { StatCard } from '@/features/dashboard/StatCard'
+import { serverName } from '@/i18n/serverNames'
 import { toFormErrors } from '@/lib/errors'
 import { formatKigaliDateTime, intlLocale } from '@/lib/format'
 
@@ -150,7 +151,7 @@ export function AdminCooperativesPage() {
               {
                 key: 'location',
                 label: t('system.cooperatives.location'),
-                render: (c) => `${c.district}, ${c.province}`,
+                render: (c) => `${c.district}, ${serverName(c.province)}`,
               },
               {
                 key: 'applicant',

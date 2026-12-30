@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
-import { formatRWF } from '@/lib/format'
+import { formatRWF, intlLocale } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 import type { CycleFinance, CycleStatus, QuantityTotal } from './api'
@@ -22,16 +22,15 @@ export function CycleStatusBadge({ status }: { status: CycleStatus }) {
 export function QuantityTotals({ totals }: { totals: QuantityTotal[] }) {
   const { t, i18n } = useTranslation()
   if (totals.length === 0) return <span>—</span>
-  const locale = i18n.language === 'rw' ? 'rw-RW' : 'en-RW'
   return (
     <span>
       {totals
         .map((row) =>
           t(`harvestUnits.${row.unit}`, {
             count: Number(row.quantity),
-            value: new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(
-              Number(row.quantity),
-            ),
+            value: new Intl.NumberFormat(intlLocale(i18n.language), {
+              maximumFractionDigits: 3,
+            }).format(Number(row.quantity)),
           }),
         )
         .join(' + ')}

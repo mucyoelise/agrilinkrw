@@ -6,6 +6,7 @@ import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { filterControlClass, filterLabelClass } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { serverLabel } from '@/i18n/serverNames'
 import { formatCalendarDate, formatRWF } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -93,9 +94,9 @@ export function TransactionRow({
           {farmName && `${farmName} · `}
           {formatCalendarDate(txn.date, i18n.language)}
           {txn.origin
-            ? ` · ${txn.origin.label}`
+            ? ` · ${txn.origin.kind === 'batch' ? txn.origin.label : serverLabel(txn.origin.label)}`
             : txn.planting_cycle
-              ? ` · ${txn.planting_cycle.label}`
+              ? ` · ${serverLabel(txn.planting_cycle.label)}`
               : txn.plot && ` · ${txn.plot.name}`}
           {txn.description && ` · ${txn.description}`}
         </p>
