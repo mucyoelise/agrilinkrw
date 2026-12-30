@@ -124,7 +124,7 @@ describe('system administrator portal', () => {
       '/system/registrations',
     )
     expect(within(nav).getByRole('link', { name: 'Registered farms' })).toBeInTheDocument()
-    for (const name of ['Farm management', 'Livestock', 'Marketplace', 'Transport']) {
+    for (const name of ['Crop Farms', 'Livestock Farms', 'Marketplace', 'Transport']) {
       expect(within(nav).queryByRole('link', { name })).not.toBeInTheDocument()
     }
     const attention = screen.getByRole('region', { name: 'Needs attention' })

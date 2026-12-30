@@ -176,4 +176,4 @@ Frontend (run from `frontend/`):
 - **Moderators** are staff users (`is_staff`, e.g. created with `createsuperuser`). They see **Moderation** on the Community page, with the reported-content queue, hide/dismiss, restore from the log, and "Mark Kinyarwanda reviewed" on Kinyarwanda articles.
 
 ### Using the farm workspace
-Open a farm from **My farms** (or the farm switcher). The sections are Overview, Plots, Crops (crop and mixed farms), Livestock (livestock and mixed farms), Activities, Finance (owners and managers only) and Farm & team (profile, members, archive). Workers can record activities and tick off tasks but cannot see finances (`docs/permissions.md`).
+Open a farm from **Crop Farms** or **Livestock Farms**. The sections are Overview, Plots, Crops (crop and mixed farms), Livestock (livestock and mixed farms), Activities, Finance (owners and managers only) and Farm & team (profile, members, archive). Workers can record activities and tick off tasks but cannot see finances (`docs/permissions.md`).

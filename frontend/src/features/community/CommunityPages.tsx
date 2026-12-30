@@ -111,7 +111,7 @@ export function CommunityPage() {
       </div>
       <form
         role="search"
-        className="bg-card grid gap-3 rounded-lg border p-3 shadow-sm sm:grid-cols-[1fr_auto_auto_auto]"
+        className="bg-card grid gap-3 rounded-lg border p-3 shadow-sm sm:grid-cols-2 lg:grid-cols-[1fr_12rem_12rem_auto]"
         onSubmit={(e: FormEvent) => {
           e.preventDefault()
           update({ q: q.trim() || null })

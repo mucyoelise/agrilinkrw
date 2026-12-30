@@ -33,7 +33,7 @@ function Demo({ onChange = () => {} }: { onChange?: (value: string) => void }) {
   )
 }
 
-describe('Select on phones', () => {
+describe('Select', () => {
   beforeEach(() => {
     vi.stubGlobal('matchMedia', () => ({
       matches: false,

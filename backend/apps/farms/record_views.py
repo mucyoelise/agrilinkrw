@@ -32,6 +32,7 @@ from apps.farms.models import (
     FarmActivity,
     FarmMembership,
     FarmRole,
+    FarmType,
     FinancialTransaction,
     Plot,
     TransactionCategory,
@@ -48,6 +49,7 @@ from apps.farms.scoped import (
     DATE_PARAMS,
     FarmScopedView,
     choice_param,
+    choices_param,
     date_range,
     int_param,
 )
@@ -382,6 +384,11 @@ class FinancialSummaryView(FinanceView):
 FARM_PARAM = OpenApiParameter(
     "farm", OpenApiTypes.INT, description="Only this farm (I must be its owner or manager)"
 )
+FARM_TYPE_PARAM = OpenApiParameter(
+    "farm_type",
+    OpenApiTypes.STR,
+    description="Only farms of one or more types, comma-separated (`crop,mixed`).",
+)
 
 
 class MyFinanceView(GenericAPIView):
@@ -402,6 +409,8 @@ class MyFinanceView(GenericAPIView):
         if (farm_id := int_param(request, "farm")) is not None:
             require_role(get_membership(request.user, farm_id), EDITORS, FINANCE_DENIED)
             qs = qs.filter(farm_id=farm_id)
+        if types := choices_param(request, "farm_type", FarmType.values):
+            qs = qs.filter(farm__farm_type__in=types)
         return qs
 
 
@@ -413,6 +422,7 @@ class MyTransactionListView(MyFinanceView):
         parameters=[
             *DATE_PARAMS,
             FARM_PARAM,
+            FARM_TYPE_PARAM,
             OpenApiParameter("kind", OpenApiTypes.STR, enum=TransactionKind.values),
         ],
         responses=MyTransactionSerializer(many=True),
@@ -429,7 +439,7 @@ class MyFinancialSummaryView(MyFinanceView):
     @extend_schema(
         summary="Income, expenses and net of all farms I own or manage",
         description=f"Defaults to the last {FINANCE_WINDOW_DAYS} days including today.",
-        parameters=[*DATE_PARAMS, FARM_PARAM],
+        parameters=[*DATE_PARAMS, FARM_PARAM, FARM_TYPE_PARAM],
         responses=inline_serializer("MyFinancialSummary", fields=_summary_fields),
     )
     def get(self, request: Request) -> Response:

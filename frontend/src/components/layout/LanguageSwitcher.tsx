@@ -58,7 +58,7 @@ export function LanguageSwitcher({ asButtons = false }: { asButtons?: boolean })
       </label>
       <Select
         id={id}
-        className="h-9 w-auto max-w-28 sm:max-w-none"
+        className="w-36"
         value={current}
         disabled={update.isPending}
         onChange={(event) => choose(event.target.value as Language)}

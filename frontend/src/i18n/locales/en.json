@@ -259,7 +259,6 @@
       "cta": "Register your first farm"
     },
     "switcher": {
-      "label": "Switch farm",
       "all": "All farms"
     },
     "create": {
@@ -530,6 +529,9 @@
     "all": {
       "title": "Farm finance",
       "description": "Income and expenses of all farms you own or manage, in Rwandan francs.",
+      "type": "Farm type",
+      "allTypes": "All types",
+      "mixedIncluded": "Farms with both crops and animals count here with all their income and expenses, and also under the other type.",
       "farm": "Farm",
       "chooseFarm": "Choose a farm above to record income or an expense.",
       "emptyTitle": "No farm finance to show",
@@ -2109,7 +2111,6 @@
   },
   "portals": {
     "switch": "Switch portal",
-    "workspace": "Switch portal or farm",
     "farmer": "Farmer",
     "trader": "Buyer and supplier",
     "transport": "Transport company",
@@ -2118,28 +2119,28 @@
   },
   "sections": {
     "crop": {
-      "title": "Farm management",
+      "title": "Crop Farms",
       "description": "Farms that grow crops: plots, planting and activities.",
       "all": "All crop farms",
       "register": "Register a crop farm",
       "emptyTitle": "You have no crop farms yet",
-      "emptyBody": "Register a farm that grows crops. A farm with both crops and animals also appears under Livestock."
+      "emptyBody": "Register a farm that grows crops. A farm with both crops and animals also appears under Livestock Farms."
     },
     "livestock": {
-      "title": "Livestock",
+      "title": "Livestock Farms",
       "description": "Farms that keep animals: individual animals, batches and their care.",
       "all": "All livestock farms",
       "register": "Register a livestock farm",
       "emptyTitle": "You have no livestock farms yet",
-      "emptyBody": "Register a farm that keeps animals. A farm with both crops and animals also appears under Farm management."
+      "emptyBody": "Register a farm that keeps animals. A farm with both crops and animals also appears under Crop Farms."
     }
   },
   "overview": {
     "title": "Welcome, {{name}}",
     "cropFarms": "Crop farms",
-    "cropFarmsHint": "Under Farm management",
+    "cropFarmsHint": "Plots, planting and harvests",
     "livestockFarms": "Livestock farms",
-    "livestockFarmsHint": "Under Livestock",
+    "livestockFarmsHint": "Animals, batches and their care",
     "waiting": "Waiting for you",
     "waitingHint": "Messages, orders and quotes",
     "start": "What would you like to do?",
@@ -2174,13 +2175,13 @@
     "topics": {
       "crop": {
         "title": "Record crops and field work",
-        "body": "Under Farm management, open a farm to add plots, planting cycles, harvests and activities.",
-        "link": "Open Farm management"
+        "body": "Under Crop Farms, open a farm to add plots, planting cycles, harvests and activities.",
+        "link": "Open Crop Farms"
       },
       "livestock": {
         "title": "Record animals and their care",
-        "body": "Under Livestock, open a farm to register animals or batches. Vaccinations, feeding and births are recorded on each animal or batch.",
-        "link": "Open Livestock"
+        "body": "Under Livestock Farms, open a farm to register animals or batches. Vaccinations, feeding and births are recorded on each animal or batch.",
+        "link": "Open Livestock Farms"
       },
       "finance": {
         "title": "Follow income and expenses",

@@ -104,6 +104,39 @@ def test_finance_farm_filter_matches_the_farm_page(client_for, world) -> None:
     assert client.get(SUMMARY, {"farm": farm}).json() == per_farm
 
 
+@pytest.mark.parametrize(
+    ("types", "names", "income"),
+    [
+        ("crop,mixed", {"Crop", "Mixed"}, "1050.00"),
+        ("livestock,mixed", {"Livestock", "Mixed"}, "350.00"),
+        ("livestock", {"Livestock"}, "300.00"),
+        ("", {"Crop", "Livestock", "Mixed"}, "1350.00"),
+    ],
+)
+def test_finance_filters_by_farm_type(client_for, world, types, names, income) -> None:
+    me, farms = world
+    txn(farms["crop"], "1000")
+    txn(farms["livestock"], "300")
+    txn(farms["mixed"], "50")
+    txn(farms["work"], "7000")
+    txn(farms["foreign"], "8000")
+    client = client_for(me)
+    body = client.get(TRANSACTIONS, {"farm_type": types}).json()
+    assert {t["farm"]["name"] for t in body["results"]} == names
+    assert client.get(SUMMARY, {"farm_type": types}).json()["income"] == income
+
+
+@pytest.mark.parametrize("path", [TRANSACTIONS, SUMMARY])
+def test_finance_farm_type_is_validated_and_never_widens_access(client_for, world, path) -> None:
+    me, farms = world
+    client = client_for(me)
+    response = client.get(path, {"farm_type": "crop,fish"})
+    assert response.status_code == 400 and "farm_type" in response.json()
+    foreign = {"farm": farms["foreign"].pk, "farm_type": "mixed"}
+    assert client.get(path, foreign).status_code == 404
+    assert client.get(path, {"farm": farms["work"].pk, "farm_type": "crop"}).status_code == 403
+
+
 @pytest.mark.parametrize("path", [TRANSACTIONS, SUMMARY])
 def test_finance_access_is_checked_on_the_server(client_for, api, world, path) -> None:
     me, farms = world

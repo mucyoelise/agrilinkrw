@@ -24,7 +24,7 @@ export function sectionParam(search: string): FarmSection | null {
 export const sectionQuery = (farm: Pick<Farm, 'farm_type'>, section: FarmSection | null) =>
   farm.farm_type === 'mixed' && section ? `?section=${section}` : ''
 
-/** The section a page of this farm belongs to. Old links to a mixed farm open Farm management. */
+/** The section a page of this farm belongs to. Old links to a mixed farm open Crop Farms. */
 export function farmSection(farmType: FarmType, pathname: string, search: string): FarmSection {
   if (farmType !== 'mixed') return farmType
   if (/^\/farms\/\d+\/livestock(\/|$)/.test(pathname)) return 'livestock'
@@ -34,7 +34,7 @@ export function farmSection(farmType: FarmType, pathname: string, search: string
 
 export type Area = FarmSection | 'finance'
 
-/** The menu area the current page belongs to, for the sidebar and the farm switcher. */
+/** The menu area the current page belongs to, for the navigation. */
 export function currentArea(pathname: string, search: string, farms: Farm[]): Area | null {
   if (/^\/farm-management\/?$/.test(pathname)) return 'crop'
   if (/^\/livestock\/?$/.test(pathname)) return 'livestock'

@@ -8,21 +8,18 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 
-import { useMediaQuery } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/utils'
 
 import { CheckIcon, ChevronDownIcon } from './icons'
 import { fieldControlClass } from './input'
 
 /**
- * A dropdown, written like a native <select> with <option> and <optgroup> children. Computers get
- * the native control; phones and tablets get a button with our own list, because the browser's
- * pop-up list is small, unstyled and unreliable there.
+ * A dropdown, written like a native <select> with <option> and <optgroup> children, that opens our
+ * own list: the browser's looks different everywhere and can't be styled. Give it a width where
+ * its container has none. Without matchMedia (tests, unless they stub it) it stays native.
  */
 export function Select(props: ComponentProps<'select'>) {
-  // The same breakpoint as the phone menu.
-  const isDesktop = useMediaQuery('(min-width: 64rem)', true)
-  if (!isDesktop) return <TouchSelect {...props} />
+  if (typeof window.matchMedia === 'function') return <ListSelect {...props} />
   const { className, ...rest } = props
   return <select className={cn(fieldControlClass, 'h-11 sm:h-10', className)} {...rest} />
 }
@@ -50,7 +47,7 @@ function readGroups(select: HTMLSelectElement): Group[] {
  * The real <select> stays in the page, hidden: it holds the options and value, and choosing sends
  * its normal change event, so callers can't tell the difference.
  */
-function TouchSelect({
+function ListSelect({
   id,
   className,
   disabled,
@@ -76,6 +73,8 @@ function TouchSelect({
 
   function show() {
     if (!select.current) return
+    // Safari doesn't focus a tapped button; closing the list returns to what had the focus.
+    button.current?.focus()
     setOpen({
       groups: readGroups(select.current),
       selected: select.current.selectedIndex,
@@ -115,11 +114,18 @@ function TouchSelect({
           event.preventDefault()
           show()
         }}
-        className={cn(fieldControlClass, 'absolute inset-0 flex items-center gap-2 text-left')}
+        className={cn(
+          fieldControlClass,
+          'enabled:hover:border-ring absolute inset-0 flex items-center gap-2 text-left -outline-offset-1',
+          open && 'border-ring',
+        )}
       >
         <span className="min-w-0 flex-1 truncate">{text}</span>
         <ChevronDownIcon
-          className={cn('text-muted-foreground size-5 shrink-0', open && 'rotate-180')}
+          className={cn(
+            'text-muted-foreground size-5 shrink-0 transition-transform lg:size-4',
+            open && 'rotate-180',
+          )}
         />
       </button>
       <select ref={select} hidden aria-hidden="true" tabIndex={-1} disabled={disabled} {...rest}>
@@ -194,7 +200,15 @@ function OptionList({
     start?.focus()
     // Turning the phone or closing its keyboard moves the button.
     window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
+    // On computers the page can scroll behind the list (index.css); the list would stay behind.
+    const onScroll = (event: Event) => {
+      if (event.target === document) box.close()
+    }
+    document.addEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('resize', update)
+      document.removeEventListener('scroll', onScroll)
+    }
   }, [anchor])
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -232,7 +246,7 @@ function OptionList({
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close()
       }}
-      className="select-list bg-popover text-popover-foreground fixed inset-auto m-0 max-w-none overflow-y-auto overscroll-contain rounded-md border p-0 shadow-lg backdrop:bg-black/20"
+      className="select-list bg-popover text-popover-foreground motion-safe:animate-list fixed inset-auto m-0 max-w-none overflow-y-auto overscroll-contain rounded-lg border p-0 shadow-lg backdrop:bg-black/20 lg:backdrop:bg-transparent"
     >
       <div id={id} role="listbox" aria-label={label} onKeyDown={onKeyDown} className="p-1">
         {groups.map((group, i) => {
@@ -243,11 +257,24 @@ function OptionList({
               tabIndex={-1}
               aria-selected={choice.index === selected}
               aria-disabled={choice.disabled || undefined}
-              onClick={choice.disabled ? undefined : () => onPick(choice.index)}
+              onClick={
+                choice.disabled
+                  ? undefined
+                  : () => {
+                      // Before the choice is handled: behind an open dialog nothing can get the focus.
+                      dialog.current?.close()
+                      onPick(choice.index)
+                    }
+              }
+              // One highlight for mouse and keyboard.
+              onPointerMove={(event) => {
+                if (event.pointerType === 'mouse' && !choice.disabled)
+                  event.currentTarget.focus({ preventScroll: true })
+              }}
               className={cn(
-                'flex min-h-11 items-center gap-2 rounded-sm px-3 py-2 text-sm -outline-offset-2',
-                choice.disabled ? 'opacity-50' : 'hover:bg-accent cursor-pointer',
-                choice.index === selected && 'bg-accent text-accent-foreground font-bold',
+                'focus:bg-accent flex min-h-11 items-center gap-2 rounded-md px-3 py-2 text-sm outline-hidden focus:shadow-[inset_3px_0_0_var(--primary)] lg:min-h-9 lg:py-1.5',
+                choice.disabled ? 'opacity-50' : 'cursor-pointer',
+                choice.index === selected && 'text-primary font-bold',
               )}
             >
               <span className="min-w-0 flex-1 break-words">{choice.text}</span>

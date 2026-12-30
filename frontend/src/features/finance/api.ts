@@ -151,7 +151,7 @@ export function originPath(farmId: number, txn: Transaction): string {
 export type MyTransaction = Transaction & { farm: { id: number; name: string } }
 
 export function useMyTransactions(
-  filters: DateRange & { farm?: number; kind?: TransactionKind; page?: number },
+  filters: DateRange & { farm?: number; farm_type?: string; kind?: TransactionKind; page?: number },
 ) {
   const query = toQuery({ ...filters })
   return useQuery({
@@ -161,7 +161,10 @@ export function useMyTransactions(
   })
 }
 
-export function useMyFinancialSummary(filters: DateRange & { farm?: number }, enabled = true) {
+export function useMyFinancialSummary(
+  filters: DateRange & { farm?: number; farm_type?: string },
+  enabled = true,
+) {
   const query = toQuery({ ...filters })
   return useQuery({
     queryKey: [...myFinanceKey, 'summary', query],

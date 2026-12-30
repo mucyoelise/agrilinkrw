@@ -43,6 +43,8 @@ describe('menu on phones', () => {
 
     await openMenu()
     const menu = screen.getByRole('dialog', { name: 'Menu' })
+    // Not the logo: Safari would draw a focus ring around it.
+    expect(menu).toHaveFocus()
     expect(within(menu).getByRole('link', { name: 'Help' })).toHaveAttribute('aria-current', 'page')
     expect(within(menu).getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
     expect(within(menu).getByLabelText('Language')).toBeInTheDocument()
@@ -65,16 +67,13 @@ describe('menu on phones', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('offers portals and farms in one list that opens the choice', async () => {
+  it('switches between the portals of the account and offers no farms there', async () => {
     mockApi({
       ...farmer,
-      'GET /auth/me/': [200, makeUser({ portals: ['user', 'coop'] })],
+      'GET /auth/me/': [200, makeUser({ portals: ['user', 'transport', 'coop'] })],
       'GET /farms/': [
         200,
-        paginated([
-          makeFarm({ id: 1, name: 'Bean Fields', farm_type: 'crop' }),
-          makeFarm({ id: 2, name: 'Inka Ranch', farm_type: 'livestock' }),
-        ]),
+        paginated([makeFarm({ id: 1, name: 'Bean Fields', farm_type: 'crop' })]),
       ],
       'GET /cooperatives/mine/': [200, { memberships: [], applications: [] }],
     })
@@ -82,11 +81,8 @@ describe('menu on phones', () => {
 
     await openMenu()
     const menu = within(screen.getByRole('dialog', { name: 'Menu' }))
-    expect(menu.queryByLabelText('Switch portal')).not.toBeInTheDocument()
-    expect(menu.queryByLabelText('Switch farm')).not.toBeInTheDocument()
-
-    const toggle = menu.getByRole('button', { name: /Switch portal or farm: Farmer/ })
-    expect(menu.queryByRole('link', { name: 'All farms' })).not.toBeInTheDocument()
+    const toggle = menu.getByRole('button', { name: /Switch portal: Farmer/ })
+    expect(menu.queryByRole('link', { name: 'Cooperative' })).not.toBeInTheDocument()
     await userEvent.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     const list = within(document.getElementById(toggle.getAttribute('aria-controls')!)!)
@@ -94,31 +90,22 @@ describe('menu on phones', () => {
       list.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')]),
     ).toEqual([
       ['Farmer', '/overview'],
-      ['All farms', '/farms'],
-      ['All crop farms', '/farm-management'],
-      ['All livestock farms', '/livestock'],
-      ['Bean Fields', '/farms/1'],
-      ['Inka Ranch', '/farms/2'],
+      ['Transport company', '/transport/dashboard'],
       ['Cooperative', '/coop'],
     ])
+    expect(list.getByRole('link', { name: 'Farmer' })).toHaveAttribute('aria-current', 'true')
 
-    await userEvent.click(list.getByRole('link', { name: 'All livestock farms' }))
-    await waitFor(() => expect(router.state.location.pathname).toBe('/livestock'))
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-
-    // Choosing the current one again still answers: the menu closes.
-    await openMenu()
-    await userEvent.click(screen.getByRole('button', { name: /: All livestock farms/ }))
-    const again = screen.getByRole('link', { name: 'All livestock farms' })
-    expect(again).toHaveAttribute('aria-current', 'true')
-    await userEvent.click(again)
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-
-    await openMenu()
-    await userEvent.click(screen.getByRole('button', { name: /Switch portal or farm/ }))
-    await userEvent.click(screen.getByRole('link', { name: 'Cooperative' }))
+    await userEvent.click(list.getByRole('link', { name: 'Cooperative' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/coop'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(window.localStorage.getItem('agrilink.portal.1')).toBe('coop')
+  })
+
+  it('has no portal switcher for an account with one portal', async () => {
+    mockApi(farmer)
+    renderRoute('/help')
+    await openMenu()
+    expect(screen.queryByRole('button', { name: /Switch portal/ })).not.toBeInTheDocument()
   })
 
   it('changes the language of the open menu and saves one choice at a time', async () => {
@@ -140,7 +127,7 @@ describe('menu on phones', () => {
     await userEvent.click(kinyarwanda)
     expect(kinyarwanda).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Sohoka' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Ubworozi' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: "Ahantu h'ubworozi" })).toBeInTheDocument()
     await waitFor(() => expect(english).toBeDisabled())
 
     answer()

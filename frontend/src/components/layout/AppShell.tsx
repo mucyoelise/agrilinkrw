@@ -31,13 +31,12 @@ import { useCurrentUser, useLogout } from '@/features/auth/api'
 import { IdleSignOut } from '@/features/auth/IdleSignOut'
 import { EmailVerificationBanner } from '@/features/auth/EmailVerificationBanner'
 import { useFarms } from '@/features/farms/api'
-import { FarmSwitcher } from '@/features/farms/FarmSwitcher'
 import { managedBy, useMyCooperatives } from '@/features/cooperatives/api'
 import { currentArea, inSection, type FarmSection } from '@/features/farms/section'
 import { useWaitingItems } from '@/features/portals/notifications'
 import { usePortal } from '@/features/portals/portal'
+import { PortalMenu } from '@/features/portals/PortalMenu'
 import { PortalSwitcher } from '@/features/portals/PortalSwitcher'
-import { WorkspaceMenu } from '@/features/portals/WorkspaceMenu'
 import { useCommunityMe } from '@/features/community/api'
 import { useNotifications as useMarketNotifications } from '@/features/marketplace/api'
 import { useMonitoring } from '@/features/monitoring/api'
@@ -132,7 +131,7 @@ function NotificationBell({ count, className }: { count: number; className: stri
   )
 }
 
-/** Application shell: brand, role-aware navigation (only for features that exist), farm switcher. */
+/** Application shell: brand, role-aware navigation (only for features that exist), portal switcher. */
 export function AppShell() {
   const { t, i18n } = useTranslation()
   const { data: user, isPending: checkingUser } = useCurrentUser()
@@ -490,7 +489,7 @@ export function AppShell() {
                 </span>
               </div>
               {portalBadge && <div className="px-2">{portalBadge}</div>}
-              <WorkspaceMenu />
+              <PortalMenu />
               {nav}
             </>
           ) : (
@@ -510,7 +509,6 @@ export function AppShell() {
             <div className="flex min-h-16 flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2 sm:px-6 lg:px-[30px] xl:gap-x-3">
               {!user && brand}
               <PortalSwitcher />
-              {isUser && <FarmSwitcher />}
               {portalBadge}
               <div className="ml-auto flex flex-wrap items-center gap-x-2 gap-y-2 xl:gap-x-3">
                 <LanguageSwitcher />

@@ -27,9 +27,9 @@ export function FarmsPage() {
   )
 }
 
-/** Farm management: farms that grow crops. */
+/** Crop Farms: farms that grow crops. */
 export const CropFarmsPage = () => <SectionFarmsPage section="crop" />
-/** Livestock: farms that keep animals. */
+/** Livestock Farms: farms that keep animals. */
 export const LivestockFarmsPage = () => <SectionFarmsPage section="livestock" />
 
 function SectionFarmsPage({ section }: { section: FarmSection }) {

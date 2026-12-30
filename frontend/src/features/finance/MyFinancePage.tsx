@@ -7,7 +7,8 @@ import { filterControlClass, filterLabelClass } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, Pager } from '@/components/ui/states'
-import { useFarms } from '@/features/farms/api'
+import { useFarms, type Farm } from '@/features/farms/api'
+import { inSection, SECTION_TYPES, sectionParam, type FarmSection } from '@/features/farms/section'
 import { toFormErrors } from '@/lib/errors'
 import { formatRWF, kigaliToday } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -21,6 +22,8 @@ import {
 } from './api'
 import { KindTabs, PeriodSelect, SummaryCards, TransactionRow } from './parts'
 import { PERIODS, periodRange } from './periods'
+
+const SECTIONS: FarmSection[] = ['crop', 'livestock']
 
 /** Farm finance: income and expenses of every farm the user owns or manages. */
 export function MyFinancePage() {
@@ -51,28 +54,35 @@ export function MyFinancePage() {
             </Link>
           </Alert>
         ) : (
-          <Overview farms={mine} farmId={farm?.id} />
+          <Overview farms={mine} farm={farm} />
         ))}
     </div>
   )
 }
 
-function Overview({ farms, farmId }: { farms: { id: number; name: string }[]; farmId?: number }) {
+function Overview({ farms, farm }: { farms: Farm[]; farm?: Farm }) {
   const { t, i18n } = useTranslation()
   const [params, setParams] = useSearchParams()
+  const farmId = farm?.id
+  // A link may name a farm of the other type: the farm wins.
+  const asked = sectionParam(params.toString())
+  const section = asked && farm && !inSection(asked, farm) ? null : asked
+  const shown = section ? farms.filter((f) => inSection(section, f)) : farms
+  const farmType = section && !farm ? SECTION_TYPES[section].join(',') : undefined
   const period = PERIODS.find((p) => p === params.get('period')) ?? 'last30'
   const kind = (['income', 'expense'] as const).find((k) => k === params.get('kind'))
   const page = Math.max(1, Number(params.get('page')) || 1)
   const range = periodRange(period, kigaliToday())
-  const summary = useMyFinancialSummary({ ...range, farm: farmId })
+  const summary = useMyFinancialSummary({ ...range, farm: farmId, farm_type: farmType })
   const transactions = useMyTransactions({
     ...range,
     farm: farmId,
+    farm_type: farmType,
     kind: kind as TransactionKind | undefined,
     page,
   })
   const voidTxn = useVoidMyTransaction()
-  const target = farmId ?? (farms.length === 1 ? farms[0].id : undefined)
+  const target = farmId ?? (shown.length === 1 ? shown[0].id : undefined)
 
   function update(next: Record<string, string | null>) {
     const merged = new URLSearchParams(params)
@@ -84,6 +94,13 @@ function Overview({ farms, farmId }: { farms: { id: number; name: string }[]; fa
     setParams(merged, { replace: true })
   }
 
+  function chooseSection(value: string) {
+    const next = SECTIONS.find((s) => s === value) ?? null
+    // Keep the chosen farm only if it is of the new type.
+    const keep = farm && (!next || inSection(next, farm))
+    update({ section: next, farm: keep ? String(farm.id) : null })
+  }
+
   function onVoid(txn: MyTransaction) {
     const amount = formatRWF(txn.amount_rwf, i18n.language)
     if (window.confirm(t('finance.voidConfirm', { amount }))) voidTxn.mutate(txn)
@@ -93,22 +110,43 @@ function Overview({ farms, farmId }: { farms: { id: number; name: string }[]; fa
     <>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <label className={filterLabelClass}>
+          <span className="text-muted-foreground">{t('finance.all.type')}</span>
+          <Select
+            className={cn(filterControlClass, 'sm:w-48')}
+            value={section ?? ''}
+            onChange={(e) => chooseSection(e.target.value)}
+          >
+            <option value="">{t('finance.all.allTypes')}</option>
+            {SECTIONS.map((value) => (
+              <option key={value} value={value} disabled={!farms.some((f) => inSection(value, f))}>
+                {t(`sections.${value}.title`)}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <label className={filterLabelClass}>
           <span className="text-muted-foreground">{t('finance.all.farm')}</span>
           <Select
             className={cn(filterControlClass, 'sm:w-48')}
             value={farmId ?? ''}
             onChange={(e) => update({ farm: e.target.value || null })}
           >
-            <option value="">{t('farms.switcher.all')}</option>
-            {farms.map((farm) => (
-              <option key={farm.id} value={farm.id}>
-                {farm.name}
+            <option value="">
+              {t(section ? `sections.${section}.all` : 'farms.switcher.all')}
+            </option>
+            {shown.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
               </option>
             ))}
           </Select>
         </label>
         <PeriodSelect value={period} onChange={(value) => update({ period: value })} />
       </div>
+
+      {farmType && shown.some((f) => f.farm_type === 'mixed') && (
+        <p className="text-muted-foreground text-sm">{t('finance.all.mixedIncluded')}</p>
+      )}
 
       {target ? (
         <div className="flex flex-wrap gap-2">

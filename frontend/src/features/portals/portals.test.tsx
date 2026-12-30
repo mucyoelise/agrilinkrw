@@ -46,15 +46,11 @@ const linkNames = (nav: HTMLElement) =>
   within(nav)
     .getAllByRole('link')
     .map((link) => link.textContent.replace(/\s*\d.*$/, '').trim())
-const switcherOptions = () =>
-  within(screen.getByLabelText('Switch farm'))
-    .getAllByRole('option')
-    .map((option) => option.textContent)
 
 const FULL_MENU = [
   'Overview',
-  'Farm management',
-  'Livestock',
+  'Crop Farms',
+  'Livestock Farms',
   'Farm finance',
   'Marketplace',
   'Messages',
@@ -88,7 +84,7 @@ describe('user portal menu', () => {
     mockApi(world({ roles: ['buyer'] }, []))
     renderRoute('/overview')
     expect(linkNames(await mainNav())).toEqual(
-      FULL_MENU.filter((name) => name !== 'Farm management' && name !== 'Livestock'),
+      FULL_MENU.filter((name) => name !== 'Crop Farms' && name !== 'Livestock Farms'),
     )
   })
 
@@ -96,16 +92,16 @@ describe('user portal menu', () => {
     mockApi(world({ roles: ['buyer'] }, [cattle]))
     renderRoute('/overview')
     const nav = await mainNav()
-    expect(await within(nav).findByRole('link', { name: 'Livestock' })).toBeInTheDocument()
-    expect(within(nav).queryByRole('link', { name: 'Farm management' })).not.toBeInTheDocument()
+    expect(await within(nav).findByRole('link', { name: 'Livestock Farms' })).toBeInTheDocument()
+    expect(within(nav).queryByRole('link', { name: 'Crop Farms' })).not.toBeInTheDocument()
   })
 })
 
 describe('farm sections', () => {
   it.each([
-    ['/farm-management', 'Farm management', ['Bean Fields', 'Both Farm'], 'Inka Ranch', 'crop'],
-    ['/livestock', 'Livestock', ['Inka Ranch', 'Both Farm'], 'Bean Fields', 'livestock'],
-  ])('%s lists and switches only its own farms', async (path, title, shown, hidden, type) => {
+    ['/farm-management', 'Crop Farms', ['Bean Fields', 'Both Farm'], 'Inka Ranch', 'crop'],
+    ['/livestock', 'Livestock Farms', ['Inka Ranch', 'Both Farm'], 'Bean Fields', 'livestock'],
+  ])('%s lists only its own farms', async (path, title, shown, hidden, type) => {
     const { calls } = mockApi(world())
     renderRoute(path)
 
@@ -117,8 +113,8 @@ describe('farm sections', () => {
       'href',
       `/farms/3?section=${type}`,
     )
-    expect(switcherOptions().slice(1)).toEqual(expect.arrayContaining(shown))
-    expect(switcherOptions()).toHaveLength(3)
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(screen.getByRole('banner')).queryByRole('combobox', { name: /farm/i })).toBeNull()
     // The server does the filtering.
     expect(calls.map((c) => c.path)).toContain(`/farms/?farm_type=${type},mixed&page_size=100`)
   })
@@ -160,7 +156,7 @@ describe('farm sections', () => {
     renderRoute('/farms/3/livestock/care')
     expect(await screen.findByText('Nothing is due')).toBeInTheDocument()
     const nav = await mainNav()
-    expect(within(nav).getByRole('link', { name: 'Livestock' })).toHaveAttribute(
+    expect(within(nav).getByRole('link', { name: 'Livestock Farms' })).toHaveAttribute(
       'aria-current',
       'page',
     )
@@ -212,6 +208,45 @@ describe('farm finance', () => {
     await waitFor(() =>
       expect(calls.some((c) => /^\/finance\/summary\/.*farm=3/.test(c.path))).toBe(true),
     )
+  })
+
+  it('filters by type of farm, then by a farm of that type', async () => {
+    const user = userEvent.setup()
+    const { calls } = mockApi(world())
+    const { router } = renderRoute('/finance')
+    const main = within(screen.getByRole('main'))
+    const type = await main.findByLabelText('Farm type')
+    const farm = main.getByLabelText('Farm')
+    const names = () =>
+      within(farm)
+        .getAllByRole('option')
+        .map((option) => option.textContent)
+    const asked = (text: string) =>
+      waitFor(() => {
+        for (const path of ['summary', 'transactions']) {
+          const last = calls.filter((c) => c.path.startsWith(`/finance/${path}/`)).at(-1)
+          expect(decodeURIComponent(last?.path ?? '')).toContain(text)
+        }
+      })
+
+    await user.selectOptions(type, 'Livestock Farms')
+    expect(names()).toEqual(['All livestock farms', 'Inka Ranch', 'Both Farm'])
+    await asked('farm_type=livestock,mixed')
+    expect(main.getByText(/Farms with both crops and animals/)).toBeInTheDocument()
+
+    await user.selectOptions(farm, 'Both Farm')
+    await asked('farm=3')
+
+    // A mixed farm is of both types, so it stays chosen; a livestock farm does not.
+    await user.selectOptions(type, 'Crop Farms')
+    expect(farm).toHaveValue('3')
+    await user.selectOptions(type, 'Livestock Farms')
+    await user.selectOptions(farm, 'Inka Ranch')
+    await user.selectOptions(type, 'Crop Farms')
+    expect(farm).toHaveValue('')
+    expect(names()).toEqual(['All crop farms', 'Bean Fields', 'Both Farm'])
+    expect(router.state.location.search).toBe('?section=crop')
+    await asked('farm_type=crop,mixed')
   })
 
   it('does not ask for the finance of a farm where I only work', async () => {
@@ -330,7 +365,7 @@ describe('notifications and help', () => {
   it('has a help page', async () => {
     mockApi(world())
     renderRoute('/help')
-    expect(await screen.findByRole('link', { name: 'Open Livestock' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Open Livestock Farms' })).toHaveAttribute(
       'href',
       '/livestock',
     )
@@ -353,10 +388,9 @@ describe('portal switcher', () => {
     await waitFor(() => expect(first.router.state.location.pathname).toBe('/transport/dashboard'))
     // The address changes first; the old menu stays until the new page has been downloaded.
     await waitFor(() =>
-      expect(within(nav).queryByRole('link', { name: 'Livestock' })).not.toBeInTheDocument(),
+      expect(within(nav).queryByRole('link', { name: 'Livestock Farms' })).not.toBeInTheDocument(),
     )
     expect(within(await mainNav()).getByRole('link', { name: /^Jobs/ })).toBeInTheDocument()
-    expect(screen.queryByLabelText('Switch farm')).not.toBeInTheDocument()
     first.unmount()
 
     window.sessionStorage.clear() // a new tab

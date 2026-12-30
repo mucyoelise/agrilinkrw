@@ -23,7 +23,7 @@ export function PortalSwitcher() {
       </label>
       <Select
         id={id}
-        className="h-9 max-w-[11rem] font-medium"
+        className="w-48 font-medium"
         value={portal}
         onChange={(e) => {
           const next = e.target.value as Portal
