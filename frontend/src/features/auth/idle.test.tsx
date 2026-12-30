@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { markActive } from '@/lib/activity'
 import { makeUser } from '@/test/fixtures'
-import { mockApi, paginated } from '@/test/mockApi'
+import { mockApi, paginated, type Routes } from '@/test/mockApi'
 import { renderRoute } from '@/test/render'
 
 const MINUTE = 60_000
@@ -20,7 +20,7 @@ function pass(ms: number) {
   return act(() => vi.advanceTimersByTimeAsync(5_000))
 }
 
-async function openAccount() {
+async function openAccount(extra: Routes = {}) {
   let signedIn = true
   const api = mockApi({
     'GET /auth/me/': () => (signedIn ? [200, makeUser({ idle_timeout_seconds: 1800 })] : [403, {}]),
@@ -30,6 +30,7 @@ async function openAccount() {
       signedIn = false
       return [204]
     },
+    ...extra,
   })
   const view = renderRoute('/account')
   await screen.findByRole('button', { name: 'Sign out' })
@@ -52,6 +53,20 @@ describe('inactivity', () => {
     expect(router.state.location.search).toBe('?next=%2Faccount')
     expect(await screen.findByText(/signed out because you were not active/)).toBeInTheDocument()
     expect(calls.some((c) => c.path === '/auth/logout/')).toBe(true)
+  })
+
+  it.each([
+    ['the same person back to their page', 1, '/account'],
+    ['somebody else to their own first page', 2, '/overview'],
+  ])('brings %s', async (_, id, target) => {
+    const { router } = await openAccount({ 'POST /auth/login/': [200, makeUser({ id })] })
+    await pass(31 * MINUTE)
+    fireEvent.change(await screen.findByLabelText('Email address'), {
+      target: { value: 'someone@example.com' },
+    })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret-pass' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => expect(path(router)).toBe(target))
   })
 
   it('stays signed in while the user is active, and tells the server', async () => {
