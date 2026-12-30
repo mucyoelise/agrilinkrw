@@ -10,6 +10,7 @@ import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, Pager } from '@/components/ui/states'
 import { useCurrentUser } from '@/features/auth/api'
 import { useAreas } from '@/features/farms/api'
+import { serverName } from '@/i18n/serverNames'
 import { cn } from '@/lib/utils'
 
 import { INPUT_CATEGORIES, PRODUCE_CATEGORIES, useListings, type ListingFilters } from './api'
@@ -122,7 +123,7 @@ export function MarketPage() {
             <option value="">{t('market.filters.allRwanda')}</option>
             {(provinces.data ?? []).map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name}
+                {serverName(p.name)}
               </option>
             ))}
           </Select>

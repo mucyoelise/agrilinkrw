@@ -15,6 +15,7 @@ import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
 import { useAreas } from '@/features/farms/api'
 import { useOrder, useOrders, unitAmount, type OrderDetail } from '@/features/marketplace/api'
+import { serverName } from '@/i18n/serverNames'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 import { kigaliToday } from '@/lib/format'
@@ -102,7 +103,7 @@ export function TransportPage() {
             <option value="">{t('transport.filters.anywhere')}</option>
             {(provinces.data ?? []).map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name}
+                {serverName(p.name)}
               </option>
             ))}
           </Select>

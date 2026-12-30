@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 
 import { toQuery } from '@/features/farms/records'
+import { serverName } from '@/i18n/serverNames'
 import { api, apiFetch, type Paginated } from '@/lib/api'
+import { intlLocale } from '@/lib/format'
 
 export const PRODUCE_CATEGORIES = ['crop_produce', 'livestock', 'animal_product'] as const
 export const INPUT_CATEGORIES = [
@@ -565,13 +567,13 @@ export function useRecordStock(listingId: number) {
 }
 
 export function placeLabel(place: Place): string {
-  return `${place.district.name}, ${place.province.name}`
+  return `${place.district.name}, ${serverName(place.province.name)}`
 }
 
 /** "40 crates", "1 crate", "2,000 kg" (display only). */
 export function unitAmount(quantity: string, unit: string, t: TFunction, language: string): string {
   const n = Number(quantity)
-  const value = new Intl.NumberFormat(language === 'rw' ? 'rw-RW' : 'en-RW', {
+  const value = new Intl.NumberFormat(intlLocale(language), {
     maximumFractionDigits: 3,
   }).format(n)
   return t(`listingUnitCount.${unit}`, { count: n, value })

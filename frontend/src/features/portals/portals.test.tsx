@@ -269,7 +269,9 @@ describe('notifications and help', () => {
     expect(screen.getByRole('link', { name: /Notifications 4 waiting/ })).toBeInTheDocument()
   })
 
-  const bell = (name: RegExp) => within(screen.getByRole('banner')).findByRole('link', { name })
+  // A farm's page has a <header> of its own inside <main>; the app's bar always comes first.
+  const bell = (name: RegExp) =>
+    within(screen.getAllByRole('banner')[0]).findByRole('link', { name })
 
   it('keeps the bell on every page, whatever the portal', async () => {
     mockApi(world({ ...dual }))

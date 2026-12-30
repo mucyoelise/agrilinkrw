@@ -12,6 +12,7 @@ import { LoadError, SectionHeader } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarmContext } from '@/features/farms/farmContext'
 import { usePlots } from '@/features/plots/api'
+import { serverName } from '@/i18n/serverNames'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 import { kigaliToday } from '@/lib/format'
@@ -148,7 +149,7 @@ function CycleForm({ cycle }: { cycle?: PlantingCycle }) {
                     <optgroup key={category} label={t(`cropCategories.${category}`)}>
                       {options.map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.name}
+                          {serverName(c.name)}
                         </option>
                       ))}
                     </optgroup>

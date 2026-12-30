@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Field } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
+import { serverName } from '@/i18n/serverNames'
 
 import { useAreas, type Area } from './api'
 
@@ -115,7 +116,7 @@ function AreaSelect({
         <option value="">{placeholder}</option>
         {areas.map((area) => (
           <option key={area.id} value={area.id}>
-            {area.name}
+            {serverName(area.name)}
           </option>
         ))}
       </Select>

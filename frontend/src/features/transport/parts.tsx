@@ -8,6 +8,7 @@ import { Field } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
 import { useAreas } from '@/features/farms/api'
 import { usePortal } from '@/features/portals/portal'
+import { serverName } from '@/i18n/serverNames'
 
 import { formatCalendarDate, formatRWF } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -67,7 +68,7 @@ export function DistrictSelect({
           <option value="">{t('common.choose')}</option>
           {(provinces.data ?? []).map((p) => (
             <option key={p.id} value={p.id}>
-              {p.name}
+              {serverName(p.name)}
             </option>
           ))}
         </Select>
@@ -111,7 +112,7 @@ export function DistrictChecklist({
           <ProvinceGroup
             key={p.id}
             provinceId={p.id}
-            name={p.name}
+            name={serverName(p.name)}
             value={value}
             onChange={onChange}
           />

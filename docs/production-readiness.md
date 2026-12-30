@@ -14,7 +14,7 @@ Legend: ✅ done and verified · ☐ to do · ⚠ blocked on a decision outside 
 | B2 | Privacy notice + terms shown at registration; account export/deletion (privacy checklist P1, P2) | ☐ not built; depends on B1 |
 | B3 | Server, domain and hosting location chosen (depends on B1/L3); DNS set | ⚠ Restricted staging prepared: Render + Neon (Frankfurt) + Netlify, `teclk.com` in Netlify DNS (DEC-58, DEC-59, runbook §11); photos in S3-compatible storage; registration allowlist. Data stored outside Rwanda needs the legal review before real users |
 | B4 | Email provider chosen (Render blocks SMTP, so an HTTPS API such as Resend); domain verified with SPF/DKIM/DMARC in Netlify DNS; verification and reset emails tested end to end | ⚠ Code ready: `DJANGO_EMAIL_PROVIDER` = console / smtp / resend, branded HTML+text templates, per-account limits, `send_test_email` (runbook §10). Gmail SMTP configured for local tests only. Provider account, domain records and a production test still to do |
-| B5 | Kinyarwanda UI translations by native speakers (only scaffolding exists, question 2), or a decision to launch in English first | ⚠ |
+| B5 | Review of the drafted Kinyarwanda UI (`rw.json`, `serverNames.ts`) by fluent speakers, and translation of server messages and emails (still English); or a decision to launch in English first (question 2) | ⚠ |
 | B6 | Off-site backup location (encrypted) and a first restore test on the real server | ☐ |
 | B7 | Staff accounts: strong unique passwords; decide on two-factor authentication for the admin | ☐ |
 | B8 | Dependency vulnerability scan | ✅ App dependencies clean (pip-audit, npm audit, 2026-11-23); images fixed from 6 CRITICAL to none (`docs/security-review.md`). `zlib1g` fix confirmed in CI's image build. ☐ Remaining: Gunicorn 23 → 27 review; monthly rebuild and rescan |
@@ -81,7 +81,7 @@ Fixes and their regression tests: `docs/security-review.md` "Accessibility findi
 | Contrast | All light-theme token pairs ≥ 4.5:1 (lowest: success badge 5.35:1) | axe in Chrome; `accessibility.test.ts` | The dark theme tokens exist but are never switched on; check them if a dark mode is added |
 | Target size (2.5.8) | Buttons ≥ 36 px tall; text links in sentences are exempt; axe's `target-size` rule passed | axe | Native checkboxes are ~13 px with a full-width label that's also clickable; consider larger checkboxes |
 | Mobile layouts | No overflow at 390 px on any audited page | Screenshots reviewed (order, inquiry, transport request) | The main navigation wraps to about 4 rows (~130 px) on phones; a collapsible menu would help (not a WCAG failure) |
-| Translations | All UI text via i18next; `<html lang>` follows the language; Kinyarwanda scaffolding only (B5) | Tests | Kinyarwanda strings, and their screen-reader pronunciation |
+| Translations | All UI text via i18next; `<html lang>` follows the language; every UI text has a Kinyarwanda draft, not yet reviewed (B5) | Tests | Review by fluent speakers, server messages and emails, screen-reader pronunciation |
 | Poor networks | Lazy-loaded pages; one retry for failed reads; no automatic retry for writes; 20 s timeout (90 s uploads) with "Try again"; photos ≤ 1600 px | `app.test.tsx`, `lib/api.test.ts` | No offline mode (out of scope); not yet tested on a real slow 3G connection |
 
 ### 3.1 Manual screen-reader testing still required

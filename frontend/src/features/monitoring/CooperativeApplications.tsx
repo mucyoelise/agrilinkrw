@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { LoadingState } from '@/components/ui/loading'
 import { LoadError, Pager } from '@/components/ui/states'
+import { serverName } from '@/i18n/serverNames'
 import { formatKigaliDateTime } from '@/lib/format'
 
 import {
@@ -91,7 +92,9 @@ function ApplicationRow({
             {item.suspended && <Badge variant="destructive">{t('coop.suspended')}</Badge>}
           </h2>
           <p className="break-words">
-            {[item.address, item.district, item.province].filter(Boolean).join(', ')}
+            {[item.address, item.district, item.province && serverName(item.province)]
+              .filter(Boolean)
+              .join(', ')}
           </p>
           {item.registration_number && (
             <p>{t('system.cooperatives.number', { number: item.registration_number })}</p>

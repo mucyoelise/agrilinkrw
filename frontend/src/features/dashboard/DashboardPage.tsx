@@ -23,8 +23,9 @@ import { useFarmContext } from '@/features/farms/farmContext'
 import type { FarmSection } from '@/features/farms/section'
 import type { Reminder } from '@/features/livestock/care'
 import { ReminderList } from '@/features/livestock/UpcomingCare'
+import { serverName } from '@/i18n/serverNames'
 import { toFormErrors } from '@/lib/errors'
-import { addDays, formatCalendarDate, formatRWF } from '@/lib/format'
+import { addDays, formatCalendarDate, formatRWF, intlLocale } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 import { useDashboard, type Dashboard } from './api'
@@ -96,7 +97,7 @@ function DashboardView({ data: all }: { data: Dashboard }) {
             value={String(data.plots.count)}
             detail={[
               t('dashboard.stats.plotsArea', {
-                value: new Intl.NumberFormat(lang === 'rw' ? 'rw-RW' : 'en-RW', {
+                value: new Intl.NumberFormat(intlLocale(lang), {
                   maximumFractionDigits: 2,
                 }).format(Number(data.plots.total_area_hectares)),
               }),
@@ -113,14 +114,14 @@ function DashboardView({ data: all }: { data: Dashboard }) {
             value={String(data.livestock.head_count)}
             detail={[
               data.livestock.by_species
-                .map((row) => `${row.species.name} ${row.total}`)
+                .map((row) => `${serverName(row.species.name)} ${row.total}`)
                 .join(' · ') || t('dashboard.stats.noAnimals'),
               ...data.care.production_last_7_days.map((row) =>
                 t('dashboard.stats.produced', {
                   product: t(`products.${row.product}`),
                   value: t(`careUnits.${row.unit}`, {
                     count: Number(row.quantity),
-                    value: new Intl.NumberFormat(lang === 'rw' ? 'rw-RW' : 'en-RW', {
+                    value: new Intl.NumberFormat(intlLocale(lang), {
                       maximumFractionDigits: 3,
                     }).format(Number(row.quantity)),
                   }),

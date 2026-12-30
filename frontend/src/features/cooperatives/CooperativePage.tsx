@@ -6,6 +6,7 @@ import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { LoadingState } from '@/components/ui/loading'
 import { LoadError, Pager } from '@/components/ui/states'
+import { serverName } from '@/i18n/serverNames'
 import { isApiError } from '@/lib/api'
 import { formatKigaliDateTime } from '@/lib/format'
 
@@ -32,7 +33,7 @@ export function CooperativePage() {
           <div>
             <h1 className="text-2xl font-bold">{data.name}</h1>
             <p className="text-muted-foreground text-sm">
-              {[data.address, data.district.name, data.district.province]
+              {[data.address, data.district.name, serverName(data.district.province)]
                 .filter(Boolean)
                 .join(', ')}
             </p>

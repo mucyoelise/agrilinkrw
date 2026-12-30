@@ -12,6 +12,7 @@ import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarmContext } from '@/features/farms/farmContext'
 import { cycleTitle, useCycles } from '@/features/crops/api'
 import { usePlots } from '@/features/plots/api'
+import { serverLabel } from '@/i18n/serverNames'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 import { kigaliToday } from '@/lib/format'
@@ -54,7 +55,9 @@ export function TransactionFormPage() {
             to={originPath(farm.id, txn.data)}
             className="text-primary font-medium underline underline-offset-4 hover:decoration-2"
           >
-            {t('finance.linked.open', { label: origin.label })}
+            {t('finance.linked.open', {
+              label: origin.kind === 'batch' ? origin.label : serverLabel(origin.label),
+            })}
           </Link>
         )}
       </Alert>

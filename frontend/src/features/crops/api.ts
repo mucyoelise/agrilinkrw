@@ -7,6 +7,7 @@ import {
   type PlotRef,
   type UserRef,
 } from '@/features/farms/records'
+import { serverName } from '@/i18n/serverNames'
 import { api, type Paginated } from '@/lib/api'
 
 export const CROP_CATEGORIES = [
@@ -255,7 +256,8 @@ export function useCropSummary(farmId: number, seasonLabel: string) {
 
 /** "Maize (ZM 607)" */
 export function cycleTitle(cycle: Pick<PlantingCycle, 'crop_type' | 'variety'>): string {
-  return cycle.variety ? `${cycle.crop_type.name} (${cycle.variety})` : cycle.crop_type.name
+  const crop = serverName(cycle.crop_type.name)
+  return cycle.variety ? `${crop} (${cycle.variety})` : crop
 }
 
 /** A positive decimal with at most `decimals` places (matches the API's validation). */

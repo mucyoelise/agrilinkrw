@@ -61,17 +61,17 @@ describe('landing page (signed out)', () => {
 })
 
 describe('localization', () => {
-  it('switches to Kinyarwanda, shows the review notice and falls back to English', async () => {
+  it('switches to Kinyarwanda, shows the draft notice and translates the page', async () => {
     mockApi(anonymous)
     renderRoute('/')
     await screen.findByRole('heading', { level: 1 })
 
     await userEvent.selectOptions(screen.getByLabelText('Language'), 'rw')
 
-    expect(await screen.findByText(/pending review by native speakers/i)).toBeInTheDocument()
+    expect(await screen.findByText(/imbanzirizamushinga; aracyategereje/i)).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('rw')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/murakaza neza/i)
-    expect(screen.getByText(/^Development build/)).toBeInTheDocument()
+    expect(screen.getByText(/^Verisiyo ikiri kubakwa/)).toBeInTheDocument()
   })
 })
 

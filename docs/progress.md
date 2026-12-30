@@ -984,3 +984,14 @@ Reported by the product owner: signing out as an administrator and in as someone
 - A link to the admin or cooperative portal leads accounts without that portal to their own first page after signing in.
 
 **Checks executed (actual results)**: frontend format, lint, types and build pass, 305 tests passed. The reported case reproduced in WebKit with made-up API answers (administrator on `/system` and `/system/people`, then a farmer): "Page not found" before the change, the overview after it. No backend change; backend tests not run.
+
+## Kinyarwanda interface, first draft (2026-12-30)
+Requested by the product owner. Frontend only; no new dependencies. **The wording is a machine-written draft and needs review by fluent speakers before launch (requirements §6, B5).** The notice shown in Kinyarwanda says so.
+
+- `rw.json` now has all 1,798 interface texts (107 before). A test fails if a text is missing or its placeholders differ from English.
+- `i18n/serverNames.ts` translates names the API sends in English: the shared crops and animals, the provinces, and labels such as "Cattle #015". Names typed by users stay as they are.
+- Dates use our own Kinyarwanda month and day names, because Chrome has none. Numbers and money are written the same way in both languages (`15,000.5`).
+
+**Still English:** messages written by the server (about 200 validation and permission errors), all emails, descriptions the server saves on finance entries, and the browser's own texts such as date pickers.
+
+**Checks executed (actual results)**: frontend format, lint, types and build pass, 310 tests passed. About 30 pages opened in Kinyarwanda in WebKit with made-up API answers at 390, 768 and 1280 px: no page wider than the screen; dropdown texts that were cut off were shortened. The admin pages and most pages with a filled-in record were not opened. One bell test depended on timing and was corrected. No backend change; backend tests not run.

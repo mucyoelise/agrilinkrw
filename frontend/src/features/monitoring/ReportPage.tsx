@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
+import { serverName } from '@/i18n/serverNames'
 import { formatKigaliDateTime, intlLocale } from '@/lib/format'
 
 import { useMonitoringReport, type MonitoringReport } from './api'
@@ -64,7 +65,11 @@ function Report({ data }: { data: MonitoringReport }) {
           rows={data.livestock}
           rowKey={(r) => r.species}
           columns={[
-            { key: 'species', label: t('system.report.species'), render: (r) => r.species },
+            {
+              key: 'species',
+              label: t('system.report.species'),
+              render: (r) => serverName(r.species),
+            },
             num('animals', t('system.report.tracked'), (r) => r.animals),
             num('batches', t('system.report.batches'), (r) => r.in_batches),
             num('total', t('system.report.total'), (r) => r.total),
@@ -81,7 +86,11 @@ function Report({ data }: { data: MonitoringReport }) {
           rowKey={(r) => `${r.province}-${r.district}`}
           columns={[
             { key: 'district', label: t('system.report.district'), render: (r) => r.district },
-            { key: 'province', label: t('system.report.province'), render: (r) => r.province },
+            {
+              key: 'province',
+              label: t('system.report.province'),
+              render: (r) => serverName(r.province),
+            },
             num('crop', t('farmTypes.crop.label'), (r) => r.crop),
             num('livestock', t('farmTypes.livestock.label'), (r) => r.livestock),
             num('mixed', t('farmTypes.mixed.label'), (r) => r.mixed),
@@ -95,7 +104,7 @@ function Report({ data }: { data: MonitoringReport }) {
           rows={data.crops}
           rowKey={(r) => r.crop}
           columns={[
-            { key: 'crop', label: t('system.report.crop'), render: (r) => r.crop },
+            { key: 'crop', label: t('system.report.crop'), render: (r) => serverName(r.crop) },
             num('cycles', t('system.report.cycles'), (r) => r.cycles),
             num('farms', t('system.report.farmCount'), (r) => r.farms),
           ]}

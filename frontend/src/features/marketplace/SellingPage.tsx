@@ -16,6 +16,7 @@ import { SubmitButton } from '@/components/ui/submit-button'
 import { useCurrentUser } from '@/features/auth/api'
 import { RoleNeeded } from '@/features/auth/RoleNeeded'
 import { useAreas } from '@/features/farms/api'
+import { serverName } from '@/i18n/serverNames'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 
@@ -143,7 +144,7 @@ function ProfileCard({ profile }: { profile?: MyProfile }) {
                 <option value="">{t('common.choose')}</option>
                 {(provinces.data ?? []).map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name}
+                    {serverName(p.name)}
                   </option>
                 ))}
               </Select>

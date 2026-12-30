@@ -17,6 +17,7 @@ import { SubmitButton } from '@/components/ui/submit-button'
 import { isPositiveDecimal } from '@/features/crops/api'
 import { useAreas } from '@/features/farms/api'
 import { isValidAmount } from '@/features/finance/api'
+import { serverLabel, serverName } from '@/i18n/serverNames'
 import { isApiError } from '@/lib/api'
 import { toFormErrors } from '@/lib/errors'
 
@@ -214,7 +215,7 @@ function ListingForm({ profile, listing, actionsSlot }: ListingFormProps) {
                 <optgroup label={t('market.form.sourceCycles')}>
                   {s.planting_cycles.map((c) => (
                     <option key={c.id} value={`planting_cycle:${c.id}`}>
-                      {c.label} — {c.farm}
+                      {serverLabel(c.label)} — {c.farm}
                     </option>
                   ))}
                 </optgroup>
@@ -232,7 +233,7 @@ function ListingForm({ profile, listing, actionsSlot }: ListingFormProps) {
                 <optgroup label={t('market.form.sourceAnimals')}>
                   {s.animals.map((a) => (
                     <option key={a.id} value={`animal:${a.id}`}>
-                      {a.label} — {a.farm}
+                      {serverLabel(a.label)} — {a.farm}
                     </option>
                   ))}
                 </optgroup>
@@ -308,7 +309,7 @@ function ListingForm({ profile, listing, actionsSlot }: ListingFormProps) {
               <option value="">{t('common.choose')}</option>
               {(provinces.data ?? []).map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name}
+                  {serverName(p.name)}
                 </option>
               ))}
             </Select>

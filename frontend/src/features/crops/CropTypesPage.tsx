@@ -11,6 +11,7 @@ import { LoadingState } from '@/components/ui/loading'
 import { LoadError, SectionHeader } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
 import { useFarmContext } from '@/features/farms/farmContext'
+import { serverName } from '@/i18n/serverNames'
 import { toFormErrors } from '@/lib/errors'
 
 import {
@@ -108,7 +109,9 @@ export function CropTypesPage() {
         <h3 id="catalog-crops" className="font-bold">
           {t('crops.types.catalog', { count: catalog.length })}
         </h3>
-        <p className="text-muted-foreground text-sm">{catalog.map((c) => c.name).join(', ')}</p>
+        <p className="text-muted-foreground text-sm">
+          {catalog.map((c) => serverName(c.name)).join(', ')}
+        </p>
       </section>
     </div>
   )

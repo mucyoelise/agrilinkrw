@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, SectionHeader } from '@/components/ui/states'
 import { useFarmContext } from '@/features/farms/farmContext'
+import { serverName } from '@/i18n/serverNames'
 import { formatRWF } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -70,7 +71,7 @@ function Summary() {
                     key={`${row.crop}-${row.unit}`}
                     className="bg-card rounded-md border px-3 py-2"
                   >
-                    <span className="font-medium">{row.crop}:</span>{' '}
+                    <span className="font-medium">{serverName(row.crop)}:</span>{' '}
                     <QuantityTotals totals={[{ unit: row.unit, quantity: row.quantity }]} />
                   </li>
                 ))}
