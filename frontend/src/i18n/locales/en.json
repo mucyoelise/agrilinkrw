@@ -57,6 +57,7 @@
   },
   "common": {
     "loading": "Loading…",
+    "backTo": "Back to",
     "optional": "optional",
     "saving": "Saving…",
     "sending": "Sending…",
@@ -71,6 +72,9 @@
   },
   "nav": {
     "label": "Main",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
     "account": "Account",
     "signIn": "Sign in",
     "signOut": "Sign out",
@@ -126,7 +130,6 @@
     }
   },
   "auth": {
-    "backToLogin": "Back to sign in",
     "idle": {
       "warning": "You will be signed out in less than a minute because you have not been active. Tap the screen, press a key or move the mouse to stay signed in.",
       "signedOut": "You were signed out because you were not active for a while. Please sign in again."
@@ -250,7 +253,6 @@
     "add": "Register a farm",
     "loading": "Loading your farms…",
     "notFound": "This farm was not found, or you do not have access to it.",
-    "backToList": "Back to my farms",
     "empty": {
       "title": "You have no farms yet",
       "body": "Register a farm to start keeping records. If someone added you to their farm, it will appear here.",
@@ -1176,7 +1178,6 @@
     "title": "Marketplace",
     "description": "Farm produce, livestock and agricultural inputs offered by sellers across Rwanda. Open a product to message its seller.",
     "sell": "Sell on AgriLink",
-    "back": "Back to the marketplace",
     "reviewed": "Reviewed by AgriLink",
     "reviewedHint": "AgriLink staff checked this shop's details. This is not a government verification.",
     "available": "{{amount}} available",
@@ -2108,6 +2109,7 @@
   },
   "portals": {
     "switch": "Switch portal",
+    "workspace": "Switch portal or farm",
     "farmer": "Farmer",
     "trader": "Buyer and supplier",
     "transport": "Transport company",
@@ -2159,7 +2161,11 @@
       "jobs": "Transport jobs that need your action",
       "reports": "Community reports to review",
       "transportMessages": "Unread messages from transport companies",
-      "customerMessages": "Unread messages from transport customers"
+      "customerMessages": "Unread messages from transport customers",
+      "coopRequests": "Requests to join {{name}}",
+      "registrations": "Accounts and role requests to approve",
+      "cooperatives": "Cooperatives to approve",
+      "reviews": "Shops and transport companies to review"
     }
   },
   "help": {

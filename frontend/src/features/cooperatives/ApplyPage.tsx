@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
 import { Input, Textarea } from '@/components/ui/input'
@@ -41,13 +42,8 @@ export function ApplyPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <Link
-          to="/cooperatives"
-          className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-        >
-          ← {t('coop.mine.title')}
-        </Link>
-        <h1 className="mt-1 text-2xl font-bold">{t('coop.apply.title')}</h1>
+        <BackLink to="/cooperatives">{t('coop.mine.title')}</BackLink>
+        <h1 className="mt-3 text-2xl font-bold">{t('coop.apply.title')}</h1>
         <p className="text-muted-foreground mt-1 text-sm">{t('coop.apply.description')}</p>
       </div>
       <form

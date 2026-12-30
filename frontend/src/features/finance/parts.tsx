@@ -4,7 +4,8 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Select } from '@/components/ui/input'
+import { filterControlClass, filterLabelClass } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { formatCalendarDate, formatRWF } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -20,10 +21,10 @@ export function PeriodSelect({
 }) {
   const { t } = useTranslation()
   return (
-    <label className="flex w-fit items-center gap-2 text-sm">
+    <label className={filterLabelClass}>
       <span className="text-muted-foreground">{t('finance.period')}</span>
       <Select
-        className="h-9 w-48"
+        className={cn(filterControlClass, 'sm:w-48')}
         value={value}
         onChange={(e) => onChange(e.target.value === 'last30' ? null : e.target.value)}
       >
@@ -159,7 +160,7 @@ export function SummaryCards({ summary }: { summary: FinancialSummary }) {
   return (
     <div className="space-y-4">
       <p className="text-muted-foreground text-sm">{range}</p>
-      <dl className="grid gap-4 sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 [&>:last-child]:max-sm:col-span-2">
         <Stat label={t('finance.income')} value={formatRWF(summary.income, lang)} tone="success" />
         <Stat label={t('finance.expense')} value={formatRWF(summary.expense, lang)} />
         <Stat
@@ -189,11 +190,11 @@ function Stat({
   tone?: 'success' | 'destructive'
 }) {
   return (
-    <div className="bg-card rounded-lg border p-4 shadow-sm">
+    <div className="bg-card min-w-0 rounded-lg border p-3 shadow-sm sm:p-4">
       <dt className="text-muted-foreground text-sm">{label}</dt>
       <dd
         className={cn(
-          'mt-1 text-2xl font-semibold tabular-nums',
+          'mt-1 text-lg font-semibold break-words tabular-nums sm:text-2xl',
           tone === 'success' && 'text-success',
           tone === 'destructive' && 'text-destructive',
         )}

@@ -103,6 +103,12 @@
   /* Loading: appear only when it takes longer than a moment. */
   --animate-appear: appear 0.25s ease-out 0.2s both;
   --animate-progress: progress 1.2s ease-in-out infinite;
+  --animate-menu: menu 0.2s ease-out;
+  @keyframes menu {
+    from {
+      transform: translateX(-100%);
+    }
+  }
   @keyframes appear {
     from {
       opacity: 0;
@@ -170,6 +176,10 @@
   }
   body {
     @apply bg-background text-foreground min-h-dvh font-sans antialiased;
+  }
+  /* The page behind the open phone menu or dropdown stays where it is. */
+  html:has(.mobile-menu[open], .select-list[open]) {
+    overflow: hidden;
   }
   h1 {
     letter-spacing: -0.03em;

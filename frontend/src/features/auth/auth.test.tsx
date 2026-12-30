@@ -269,7 +269,7 @@ describe('signed-in session', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(await screen.findByText(/pending review by native speakers/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/^Mobile phone number/)).toHaveValue('+250788123456')
+    expect(screen.getByLabelText(/^Nimero ya telefone/)).toHaveValue('+250788123456')
     expect(calls.find((c) => c.method === 'PATCH')!.body).toMatchObject({
       phone_number: '0788 123 456',
       preferred_language: 'rw',

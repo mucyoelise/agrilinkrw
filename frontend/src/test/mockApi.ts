@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 
 type Reply = [status: number, body?: unknown]
-type Handler = Reply | ((body: unknown, url: URL) => Reply)
+type Handler = Reply | ((body: unknown, url: URL) => Reply | Promise<Reply>)
 export type Routes = Record<string, Handler>
 export type Call = { method: string; path: string; body: unknown; headers: Headers }
 
@@ -22,7 +22,7 @@ export function mockApi(routes: Routes) {
     if (!handler) {
       return json(599, { detail: `Unmocked request: ${method} ${path}${url.search}` })
     }
-    const [status, data] = typeof handler === 'function' ? handler(body, url) : handler
+    const [status, data] = typeof handler === 'function' ? await handler(body, url) : handler
     return status === 204 ? new Response(null, { status }) : json(status, data ?? {})
   })
   return { spy, calls }

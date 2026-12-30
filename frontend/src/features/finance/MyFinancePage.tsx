@@ -3,12 +3,14 @@ import { Link, useSearchParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { Select } from '@/components/ui/input'
+import { filterControlClass, filterLabelClass } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, Pager } from '@/components/ui/states'
 import { useFarms } from '@/features/farms/api'
 import { toFormErrors } from '@/lib/errors'
 import { formatRWF, kigaliToday } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import {
   useMyFinancialSummary,
@@ -90,10 +92,10 @@ function Overview({ farms, farmId }: { farms: { id: number; name: string }[]; fa
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <label className="flex items-center gap-2 text-sm">
+        <label className={filterLabelClass}>
           <span className="text-muted-foreground">{t('finance.all.farm')}</span>
           <Select
-            className="h-9 w-48"
+            className={cn(filterControlClass, 'sm:w-48')}
             value={farmId ?? ''}
             onChange={(e) => update({ farm: e.target.value || null })}
           >

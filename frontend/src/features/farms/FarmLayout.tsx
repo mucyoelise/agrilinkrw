@@ -129,14 +129,14 @@ export function FarmLayout() {
 
       <div className="space-y-6">
         <nav aria-label={t('farmNav.label', { name: data.name })} className="min-w-0">
-          <ul className="bg-card flex gap-1 overflow-x-auto rounded-lg border p-1.5 shadow-sm">
+          <ul className="bg-card flex gap-1 rounded-lg border p-1 shadow-sm sm:overflow-x-auto sm:p-1.5">
             {items.map(({ to, label, icon: Icon, active }) => (
-              <li key={to} className="shrink-0">
+              <li key={to} className="min-w-0 flex-1 sm:flex-none sm:shrink-0">
                 <Link
                   to={to}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'hover:bg-accent flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap sm:min-h-10',
+                    'hover:bg-accent flex h-full min-h-14 flex-col items-center justify-start gap-1 rounded-md px-0.5 py-2 text-center text-xs leading-tight font-medium sm:min-h-10 sm:flex-row sm:gap-2 sm:px-3 sm:text-sm sm:whitespace-nowrap',
                     active
                       ? 'bg-accent text-primary font-bold'
                       : 'text-muted-foreground hover:text-foreground',

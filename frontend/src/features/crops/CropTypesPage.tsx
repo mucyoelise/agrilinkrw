@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { LoadError, SectionHeader } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -49,12 +50,7 @@ export function CropTypesPage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <Link
-        to={`/farms/${farm.id}/crops`}
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('crops.title')}
-      </Link>
+      <BackLink to={`/farms/${farm.id}/crops`}>{t('crops.title')}</BackLink>
       <SectionHeader title={t('crops.types.title')} description={t('crops.types.description')} />
       {types.isPending && <LoadingState label={t('common.loading')} />}
       {types.isError && <LoadError onRetry={() => void types.refetch()} />}

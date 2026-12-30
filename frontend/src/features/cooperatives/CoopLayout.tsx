@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Outlet, useSearchParams } from 'react-router'
 
-import { Select } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { NotFoundPage } from '@/pages/NotFoundPage'

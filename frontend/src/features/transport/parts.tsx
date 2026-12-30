@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Badge } from '@/components/ui/badge'
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { useAreas } from '@/features/farms/api'
 import { usePortal } from '@/features/portals/portal'
 
@@ -165,12 +166,9 @@ export function TransportBackLink() {
   const { t } = useTranslation()
   const isCompany = usePortal().portal === 'transport'
   return (
-    <Link
-      to={isCompany ? '/transport/dashboard' : '/transport'}
-      className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-    >
-      ← {t(isCompany ? 'transport.company.nav.dashboard' : 'transport.title')}
-    </Link>
+    <BackLink to={isCompany ? '/transport/dashboard' : '/transport'}>
+      {t(isCompany ? 'transport.company.nav.dashboard' : 'transport.title')}
+    </BackLink>
   )
 }
 

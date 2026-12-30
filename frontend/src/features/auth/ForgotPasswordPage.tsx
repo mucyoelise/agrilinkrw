@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -26,11 +26,7 @@ export function ForgotPasswordPage() {
     <AuthCard
       title={t('auth.forgot.title')}
       description={t('auth.forgot.description')}
-      footer={
-        <Link to="/login" className="text-primary underline underline-offset-4 hover:decoration-2">
-          {t('auth.backToLogin')}
-        </Link>
-      }
+      footer={<BackLink to="/login">{t('auth.login.title')}</BackLink>}
     >
       {request.isSuccess ? (
         <Alert variant="success">{t('auth.forgot.sent')}</Alert>

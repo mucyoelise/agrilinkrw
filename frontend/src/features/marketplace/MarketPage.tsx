@@ -4,11 +4,13 @@ import { Link, useSearchParams } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { Input, Select } from '@/components/ui/input'
+import { filterControlClass, filterLabelClass, Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, Pager } from '@/components/ui/states'
 import { useCurrentUser } from '@/features/auth/api'
 import { useAreas } from '@/features/farms/api'
+import { cn } from '@/lib/utils'
 
 import { INPUT_CATEGORIES, PRODUCE_CATEGORIES, useListings, type ListingFilters } from './api'
 import { ListingCard } from './parts'
@@ -84,10 +86,10 @@ export function MarketPage() {
       </form>
 
       <div className="flex flex-wrap gap-3 text-sm">
-        <label className="flex items-center gap-2">
+        <label className={filterLabelClass}>
           <span className="text-muted-foreground">{t('market.filters.category')}</span>
           <Select
-            className="h-9 w-52"
+            className={cn(filterControlClass, 'sm:w-52')}
             value={filters.category ?? ''}
             onChange={(e) => update({ category: e.target.value || null })}
           >
@@ -110,10 +112,10 @@ export function MarketPage() {
             </optgroup>
           </Select>
         </label>
-        <label className="flex items-center gap-2">
+        <label className={filterLabelClass}>
           <span className="text-muted-foreground">{t('location.province')}</span>
           <Select
-            className="h-9 w-44"
+            className={cn(filterControlClass, 'sm:w-44')}
             value={filters.province ?? ''}
             onChange={(e) => update({ province: e.target.value || null, district: null })}
           >
@@ -126,10 +128,10 @@ export function MarketPage() {
           </Select>
         </label>
         {filters.province && (
-          <label className="flex items-center gap-2">
+          <label className={filterLabelClass}>
             <span className="text-muted-foreground">{t('location.district')}</span>
             <Select
-              className="h-9 w-40"
+              className={cn(filterControlClass, 'sm:w-40')}
               value={filters.district ?? ''}
               onChange={(e) => update({ district: e.target.value || null })}
             >
@@ -142,19 +144,19 @@ export function MarketPage() {
             </Select>
           </label>
         )}
-        <label className="flex items-center gap-2">
+        <label className={filterLabelClass}>
           <span className="text-muted-foreground">{t('market.filters.maxPrice')}</span>
           <Input
             inputMode="decimal"
-            className="h-9 w-28"
+            className={cn(filterControlClass, 'sm:w-28')}
             defaultValue={filters.price_max ?? ''}
             onBlur={(e) => update({ price_max: e.target.value.replace(/[\s,]/g, '') || null })}
           />
         </label>
-        <label className="flex items-center gap-2">
+        <label className={filterLabelClass}>
           <span className="text-muted-foreground">{t('market.filters.sort')}</span>
           <Select
-            className="h-9 w-44"
+            className={cn(filterControlClass, 'sm:w-44')}
             value={filters.ordering ?? 'newest'}
             onChange={(e) =>
               update({ ordering: e.target.value === 'newest' ? null : e.target.value })

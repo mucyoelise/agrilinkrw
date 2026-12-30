@@ -2,11 +2,13 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Select, Textarea } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -44,13 +46,8 @@ export function OrdersPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link
-          to="/market"
-          className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-        >
-          ← {t('market.title')}
-        </Link>
-        <h1 className="mt-1 text-2xl font-bold">{t('market.orders.title')}</h1>
+        <BackLink to="/market">{t('market.title')}</BackLink>
+        <h1 className="mt-3 text-2xl font-bold">{t('market.orders.title')}</h1>
         <p className="text-muted-foreground text-sm">{t('market.orders.description')}</p>
       </div>
       <div
@@ -155,12 +152,9 @@ export function OrderPage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <Link
-        to={`/market/orders${seller ? '?role=selling' : ''}`}
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('market.orders.title')}
-      </Link>
+      <BackLink to={`/market/orders${seller ? '?role=selling' : ''}`}>
+        {t('market.orders.title')}
+      </BackLink>
 
       <div className="bg-card space-y-3 rounded-lg border p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">

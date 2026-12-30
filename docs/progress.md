@@ -939,3 +939,17 @@ Requested by the product owner (DEC-71). Two additive migrations (`marketplace.0
 **Before deploying**: nothing by hand; the API's start script runs the migrations.
 
 **Checks executed (actual results)**: ruff, format, migrations check and OpenAPI validation clean; migrations forward, back and forward on a scratch database; backend 531 passed; frontend format, lint, types and build pass, 287 tests passed. Reacting, replying, and forwarding to an existing chat and to a new seller checked in a browser (also at phone width) on a throwaway database, since removed.
+
+## Phone and tablet layout (2026-12-30)
+Requested by the product owner. Frontend only; no new dependencies.
+
+- Below 1024 px the sideways-scrolling links and the row of dropdowns are replaced by one bar: a menu button, the brand and, once signed in, a bell with the number of waiting items. `MobileMenu.tsx` holds all links, the language switcher, sign-out and one list for choosing a portal or farm (`WorkspaceMenu.tsx`; computers keep the two separate dropdowns). Visitors get the same bar with their own links. From 1024 px the layout is as before, except for the bell.
+- Notifications are no longer a link in the navigation, on any screen size; the bell in the top bar opens them. It is on every page of every portal, and `/notifications` is open to all signed-in accounts. It counts everything the account has waiting in all its portals, now with join requests for cooperative managers and approvals and reviews for administrators.
+- On phones, all sections of a farm fit on the screen without scrolling, number cards are two per row, filters have their label on top and sit side by side, and an open chat uses the space the old header took.
+- Changing the language no longer jumps back to the profile's saved one before the new choice is stored. The phone menu has a button per language and a full-width sign-out button. `rw.json` now has draft Kinyarwanda for the navigation, sign-in, overview, home page and common buttons (109 of 1,797 texts); the rest falls back to English.
+- All dropdowns share `components/ui/select.tsx`. Below 1024 px they open our own list (44 px rows, tick on the current choice, scrolls, keyboard support) instead of the browser's pop-up; computers keep the native control. A long choice no longer makes the page wider than the screen.
+- Links back to the page above are one shared button with an arrow icon (`components/ui/back-link.tsx`), on all screen sizes.
+
+**Caveats**: the Kinyarwanda is a draft that needs review by a native speaker. The admin tables still scroll sideways on phones.
+
+**Checks executed (actual results)**: frontend format, lint, types and build pass, 297 tests passed. The menu (focus, closing, back button) and the main pages checked in Chrome at 320 and 375 px, and some at 768 and 1280 px, on a throwaway database, since removed. The portal and farm list and the language buttons were checked by touch in Chrome at 320 and 375 px with made-up API answers, as was the bell across all four portals. Every dropdown reachable by opening the pages and their forms was opened and changed in Chrome at 320 and 375 px against the real API on a temporary database, since removed.

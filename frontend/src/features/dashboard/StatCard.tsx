@@ -18,7 +18,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        'bg-card rounded-lg border p-4 shadow-sm',
+        'bg-card min-w-0 rounded-lg border p-3 shadow-sm sm:p-4',
         tone === 'warning' && 'border-warning/70',
         tone === 'destructive' && 'border-destructive/50',
       )}
@@ -27,7 +27,7 @@ export function StatCard({
         {label}
         <span
           className={cn(
-            'bg-secondary text-primary flex size-9 shrink-0 items-center justify-center rounded-md',
+            'bg-secondary text-primary flex size-8 shrink-0 items-center justify-center rounded-md sm:size-9',
             tone === 'warning' && 'bg-warning-soft text-warning-soft-foreground',
             tone === 'destructive' && 'bg-destructive-soft text-destructive-soft-foreground',
           )}
@@ -38,7 +38,7 @@ export function StatCard({
       <dd>
         <span
           className={cn(
-            'mt-1 block text-2xl font-bold tracking-tight tabular-nums',
+            'mt-1 block text-lg font-bold tracking-tight break-words tabular-nums sm:text-2xl',
             tone === 'destructive' && 'text-destructive',
           )}
         >

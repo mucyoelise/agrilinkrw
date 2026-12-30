@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
-import { Select } from '@/components/ui/input'
+import { filterControlClass, filterLabelClass } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, SectionHeader } from '@/components/ui/states'
 import { useFarmContext } from '@/features/farms/farmContext'
@@ -31,17 +33,12 @@ function Summary() {
 
   return (
     <div className="space-y-5">
-      <Link
-        to={`/farms/${farm.id}/crops`}
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('crops.title')}
-      </Link>
+      <BackLink to={`/farms/${farm.id}/crops`}>{t('crops.title')}</BackLink>
       <SectionHeader title={t('crops.summary.title')} description={t('crops.summary.explain')} />
-      <label className="flex w-fit items-center gap-2 text-sm">
+      <label className={filterLabelClass}>
         <span className="text-muted-foreground">{t('crops.fields.season')}</span>
         <Select
-          className="h-9 w-48"
+          className={cn(filterControlClass, 'sm:w-48')}
           value={season}
           onChange={(e) =>
             setParams(e.target.value ? { season: e.target.value } : {}, { replace: true })

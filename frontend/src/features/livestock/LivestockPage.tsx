@@ -3,11 +3,13 @@ import { Link, useSearchParams } from 'react-router'
 
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { Input, Select } from '@/components/ui/input'
+import { filterControlClass, filterLabelClass, Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, Pager, SectionHeader } from '@/components/ui/states'
 import { useFarmContext } from '@/features/farms/farmContext'
 import { formatCalendarDate } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 import { UpcomingCare } from './UpcomingCare'
 
@@ -106,10 +108,10 @@ function AnimalsTab() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex items-center gap-2 text-sm">
+        <label className={filterLabelClass}>
           <span className="text-muted-foreground">{t('livestock.animals.show')}</span>
           <Select
-            className="h-9 w-44"
+            className={cn(filterControlClass, 'sm:w-44')}
             value={status}
             onChange={(e) => update('status', e.target.value === 'active' ? null : e.target.value)}
           >
@@ -120,11 +122,11 @@ function AnimalsTab() {
             ))}
           </Select>
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className={filterLabelClass}>
           <span className="text-muted-foreground">{t('livestock.animals.search')}</span>
           <Input
             type="search"
-            className="h-9 w-48"
+            className={cn(filterControlClass, 'sm:w-48')}
             defaultValue={q}
             onChange={(e) => update('q', e.target.value.trim() || null)}
           />

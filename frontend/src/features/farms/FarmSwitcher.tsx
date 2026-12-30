@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
 
-import { Select } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 
 import { useFarms } from './api'
 import { currentArea, inSection, SECTION_HOME, sectionQuery } from './section'

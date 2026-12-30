@@ -2,6 +2,7 @@ import { useEffect, useRef, type FormEvent, type KeyboardEvent, type ReactNode }
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
+import { ArrowLeftIcon } from '@/components/ui/icons'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -35,15 +36,15 @@ export function ChatFrame({
   return (
     <section
       aria-label={label}
-      className="bg-card flex h-[calc(100dvh-15rem)] min-h-96 flex-col overflow-hidden rounded-lg border shadow-sm sm:h-[calc(100dvh-13rem)]"
+      className="bg-card flex h-[calc(100dvh-6rem)] min-h-96 flex-col overflow-hidden rounded-lg border shadow-sm sm:h-[calc(100dvh-13rem)]"
     >
       <header className="flex items-center gap-3 border-b p-3">
         <Link
           to={back}
           aria-label={t('messages.back')}
-          className="hover:bg-accent flex size-10 shrink-0 items-center justify-center rounded-md text-xl lg:hidden"
+          className="hover:bg-accent flex size-10 shrink-0 items-center justify-center rounded-md lg:hidden"
         >
-          ←
+          <ArrowLeftIcon className="size-5" />
         </Link>
         {header}
       </header>

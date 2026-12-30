@@ -106,7 +106,7 @@ function Overview({ data, failed }: { data: MonitoringOverview; failed: boolean 
 
   return (
     <>
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] sm:gap-4">
         <Stat
           icon={AccountIcon}
           label={t('monitor.stats.users')}
@@ -295,15 +295,17 @@ function Stat({
   detail: string
 }) {
   return (
-    <div className="bg-card rounded-lg border p-4 shadow-sm">
+    <div className="bg-card min-w-0 rounded-lg border p-3 shadow-sm sm:p-4">
       <dt className="text-muted-foreground flex items-center justify-between gap-2 text-sm">
         {label}
-        <span className="bg-secondary text-primary flex size-9 shrink-0 items-center justify-center rounded-md">
+        <span className="bg-secondary text-primary flex size-8 shrink-0 items-center justify-center rounded-md sm:size-9">
           <Icon />
         </span>
       </dt>
       <dd>
-        <span className="mt-1 block text-2xl font-bold tracking-tight">{value}</span>
+        <span className="mt-1 block text-lg font-bold tracking-tight break-words sm:text-2xl">
+          {value}
+        </span>
         <span className="text-muted-foreground mt-1 block text-xs">{detail}</span>
       </dd>
     </div>

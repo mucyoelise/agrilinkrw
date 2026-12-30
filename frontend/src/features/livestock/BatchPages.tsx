@@ -2,12 +2,14 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/input'
+import { Input, Textarea } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { LoadError, SectionHeader } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -265,13 +267,8 @@ function BatchDetail({ batch }: { batch: Batch }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link
-            to={`/farms/${farm.id}/livestock?tab=batches`}
-            className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-          >
-            ← {t('livestock.title')}
-          </Link>
-          <h2 className="mt-1 text-xl font-bold break-words">{batch.name}</h2>
+          <BackLink to={`/farms/${farm.id}/livestock?tab=batches`}>{t('livestock.title')}</BackLink>
+          <h2 className="mt-3 text-xl font-bold break-words">{batch.name}</h2>
           <p className="text-muted-foreground text-sm">
             {[batch.species.name, batch.purpose].filter(Boolean).join(' · ')} ·{' '}
             {t('livestock.batches.since', {

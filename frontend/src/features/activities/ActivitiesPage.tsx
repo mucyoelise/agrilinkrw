@@ -4,7 +4,8 @@ import { Link, useSearchParams } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { Select } from '@/components/ui/input'
+import { filterControlClass, filterLabelClass } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError, Pager, SectionHeader } from '@/components/ui/states'
 import { useFarmContext } from '@/features/farms/farmContext'
@@ -95,10 +96,10 @@ export function ActivitiesPage() {
           ))}
         </div>
         {plots.data && plots.data.count > 0 && (
-          <label className="flex items-center gap-2 text-sm">
+          <label className={filterLabelClass}>
             <span className="text-muted-foreground">{t('activities.filterPlot')}</span>
             <Select
-              className="h-9 w-44"
+              className={cn(filterControlClass, 'sm:w-44')}
               value={plot ?? ''}
               onChange={(e) => update({ plot: e.target.value || null })}
             >
