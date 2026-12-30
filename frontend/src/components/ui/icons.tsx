@@ -154,3 +154,30 @@ export const HelpIcon = (p: ComponentProps<'svg'>) => (
     <path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.9-1.1 1.7M12 16.4h.01" />
   </Svg>
 )
+
+export const MenuIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </Svg>
+)
+
+export const CloseIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="M6 6l12 12M18 6 6 18" />
+  </Svg>
+)
+export const ChevronDownIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="m6 9 6 6 6-6" />
+  </Svg>
+)
+export const SignOutIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="M10 4H5v16h5M9 12h11m-4-4 4 4-4 4" />
+  </Svg>
+)
+export const ArrowLeftIcon = (p: ComponentProps<'svg'>) => (
+  <Svg {...p}>
+    <path d="M19 12H5m6-6-6 6 6 6" />
+  </Svg>
+)

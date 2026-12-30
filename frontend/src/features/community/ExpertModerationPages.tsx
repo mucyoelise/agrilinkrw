@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -43,12 +44,7 @@ export function MyArticlesPage() {
   if (!expert) return <Alert variant="info">{t('community.expertsOnly')}</Alert>
   return (
     <div className="max-w-3xl space-y-5">
-      <Link
-        to="/community?tab=articles"
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('community.title')}
-      </Link>
+      <BackLink to="/community?tab=articles">{t('community.title')}</BackLink>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('community.myArticles')}</h1>
         <Link to="/community/my-articles/new" className={buttonVariants()}>
@@ -100,12 +96,7 @@ export function ArticleFormPage() {
   }
   return (
     <div className="max-w-3xl space-y-5">
-      <Link
-        to="/community/my-articles"
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('community.myArticles')}
-      </Link>
+      <BackLink to="/community/my-articles">{t('community.myArticles')}</BackLink>
       <h1 className="text-2xl font-bold">
         {editing ? t('community.editArticle') : t('community.writeArticle')}
       </h1>
@@ -248,12 +239,7 @@ export function ModerationPage() {
   if (!moderator) return <Alert variant="error">{t('community.moderation.staffOnly')}</Alert>
   return (
     <div className="max-w-4xl space-y-6">
-      <Link
-        to="/community"
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('community.title')}
-      </Link>
+      <BackLink to="/community">{t('community.title')}</BackLink>
       <div>
         <h1 className="text-2xl font-bold">{t('community.moderation.title')}</h1>
         <p className="text-muted-foreground text-sm">{t('community.moderation.description')}</p>

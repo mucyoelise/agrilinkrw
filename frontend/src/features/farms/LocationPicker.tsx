@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 
 import { useAreas, type Area } from './api'
 

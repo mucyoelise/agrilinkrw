@@ -243,7 +243,7 @@ export const routes: RouteObject[] = [
           { path: 'announcements', element: <CoopAnnouncementsPage /> },
         ],
       },
-      { path: 'notifications', element: userPortal(<NotificationsPage />) },
+      { path: 'notifications', element: shared(<NotificationsPage />) },
       { path: 'help', element: userPortal(<HelpPage />) },
       { path: 'farms', element: userPortal(<FarmsPage />) },
       { path: 'farms/new', element: auth(<CreateFarmPage />) },

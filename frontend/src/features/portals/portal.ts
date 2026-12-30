@@ -13,6 +13,13 @@ export const PORTAL_HOME: Record<Portal, string> = {
   coop: '/coop',
 }
 
+/** Translation key of a portal's name; the user portal is named after what the person does. */
+export function portalLabelKey(portal: Portal, user: CurrentUser): string {
+  if (portal !== 'user') return `portals.${portal}`
+  const isFarmer = user.roles.includes('farmer') || !user.roles.some((r) => r !== 'transporter')
+  return `portals.${isFarmer ? 'farmer' : 'trader'}`
+}
+
 /**
  * Portals this account can open, decided by the API (DEC-63). The role fallback covers an API
  * that is still being updated. This is navigation only: the API authorizes every request.
@@ -37,7 +44,7 @@ export function portalOfPage(pathname: string, search = ''): Portal | null {
   // Companies and their customers share the messages page; companies' links carry the role.
   if (asProvider && /^\/messages(\/|$)/.test(pathname)) return 'transport'
   const userPage =
-    /^\/(overview|farm-management|livestock|farms|finance|market|messages|cooperatives|notifications|welcome)(\/|$)/
+    /^\/(overview|farm-management|livestock|farms|finance|market|messages|cooperatives|welcome)(\/|$)/
   return userPage.test(pathname) ? 'user' : null
 }
 

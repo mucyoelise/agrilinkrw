@@ -64,7 +64,6 @@ const FULL_MENU = [
   'My cooperatives',
   'Account',
   'Help',
-  'Notifications',
 ]
 const both = { roles: ['farmer', 'transporter'], portals: ['user', 'transport'] } as const
 const dual: Partial<CurrentUser> = { roles: [...both.roles], portals: [...both.portals] }
@@ -75,6 +74,12 @@ describe('user portal menu', () => {
     const { router } = renderRoute('/')
 
     expect(linkNames(await mainNav())).toEqual(FULL_MENU)
+    // Notifications are the bell in the top bar, not a link in the menu.
+    expect(
+      await within(screen.getByRole('banner')).findByRole('link', {
+        name: /Notifications \d+ waiting for you/,
+      }),
+    ).toHaveAttribute('href', '/notifications')
     expect(router.state.location.pathname).toBe('/overview')
     expect(screen.queryByLabelText('Switch portal')).not.toBeInTheDocument()
   })
@@ -226,8 +231,89 @@ describe('notifications and help', () => {
       await within(main).findByRole('link', { name: /2 Sales that need your action/ }),
     ).toHaveAttribute('href', '/market/orders?role=selling')
     expect(within(main).getAllByRole('listitem')).toHaveLength(3) // no jobs: no transport portal
-    const nav = await mainNav()
-    expect(within(nav).getByRole('link', { name: /Notifications 4 waiting/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Notifications 4 waiting/ })).toBeInTheDocument()
+  })
+
+  const bell = (name: RegExp) => within(screen.getByRole('banner')).findByRole('link', { name })
+
+  it('keeps the bell on every page, whatever the portal', async () => {
+    mockApi(world({ ...dual }))
+    const { router } = renderRoute('/overview')
+    for (const path of [
+      '/farms/1',
+      '/finance',
+      '/market',
+      '/transport/dashboard',
+      '/transport/requests?role=provider',
+      '/community',
+      '/account',
+      '/does-not-exist',
+    ]) {
+      await router.navigate(path)
+      // 1 message, 2 sales, 1 quote and 4 jobs: the same total in both portals.
+      expect(await bell(/Notifications 8 waiting/)).toHaveAttribute('href', '/notifications')
+    }
+  })
+
+  it('opens for transport companies without leaving their portal', async () => {
+    mockApi(world({ roles: ['transporter'], portals: ['transport'] }, []))
+    const { router } = renderRoute('/notifications')
+    const main = screen.getByRole('main')
+    expect(await within(main).findByRole('link', { name: /4 Transport jobs/ })).toHaveAttribute(
+      'href',
+      '/transport/requests?role=provider',
+    )
+    expect(router.state.location.pathname).toBe('/notifications')
+    expect(within(await mainNav()).getByRole('link', { name: /^Jobs/ })).toBeInTheDocument()
+  })
+
+  it('lists join requests per cooperative for its managers', async () => {
+    const membership = { district: 'Musanze', role: 'manager', status: 'active', suspended: false }
+    mockApi({
+      ...world({ portals: ['user', 'coop'] }),
+      'GET /cooperatives/mine/': [
+        200,
+        {
+          memberships: [
+            { ...membership, cooperative_id: 5, name: 'Abahuje', pending_requests: 2 },
+            { ...membership, cooperative_id: 6, name: 'Twisungane', pending_requests: 3 },
+          ],
+          applications: [],
+        },
+      ],
+    })
+    renderRoute('/notifications')
+    const main = screen.getByRole('main')
+    expect(
+      await within(main).findByRole('link', { name: '2 Requests to join Abahuje' }),
+    ).toHaveAttribute('href', '/coop/members?coop=5')
+    expect(
+      within(main).getByRole('link', { name: '3 Requests to join Twisungane' }),
+    ).toHaveAttribute('href', '/coop/members?coop=6')
+  })
+
+  it('shows administrators what needs approval, from their own counters', async () => {
+    const { calls } = mockApi({
+      ...world({ is_system_admin: true, portals: ['system'] }),
+      'GET /community/me/': [200, { is_moderator: true, expert_field: null, open_reports: 1 }],
+      'GET /monitoring/overview/': [
+        200,
+        {
+          users: { pending: 2, role_requests: 1 },
+          cooperatives: { pending: 1 },
+          marketplace: { shops: { not_reviewed: 1 } },
+          transport: { providers: { not_reviewed: 1 } },
+        },
+      ],
+    })
+    renderRoute('/notifications')
+    const main = screen.getByRole('main')
+    expect(await within(main).findByRole('link', { name: /3 Accounts and role/ })).toHaveAttribute(
+      'href',
+      '/system/registrations',
+    )
+    expect(await bell(/Notifications 7 waiting/)).toBeInTheDocument()
+    expect(calls.some((c) => c.path.startsWith('/marketplace/notifications'))).toBe(false)
   })
 
   it('does not claim to be up to date when a counter fails to load', async () => {
@@ -326,7 +412,7 @@ describe('portal switcher', () => {
 })
 
 describe('portal access', () => {
-  const userPages = ['/overview', '/farm-management', '/livestock', '/finance', '/notifications']
+  const userPages = ['/overview', '/farm-management', '/livestock', '/finance']
 
   it.each(userPages)('sends admins from %s to the admin portal', async (path) => {
     mockApi(world({ is_system_admin: true, portals: ['system'] }))
@@ -342,7 +428,7 @@ describe('portal access', () => {
     expect(screen.queryByLabelText('Switch portal')).not.toBeInTheDocument()
   })
 
-  it.each(userPages)('asks visitors to sign in for %s', async (path) => {
+  it.each([...userPages, '/notifications'])('asks visitors to sign in for %s', async (path) => {
     mockApi({ 'GET /auth/me/': [403, {}] })
     const { router } = renderRoute(path)
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'))

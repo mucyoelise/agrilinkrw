@@ -2,12 +2,14 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/input'
+import { Input, Textarea } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -48,13 +50,8 @@ export function SellingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link
-          to="/market"
-          className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-        >
-          ← {t('market.title')}
-        </Link>
-        <h1 className="mt-1 text-2xl font-bold">{t('market.selling.title')}</h1>
+        <BackLink to="/market">{t('market.title')}</BackLink>
+        <h1 className="mt-3 text-2xl font-bold">{t('market.selling.title')}</h1>
       </div>
       {existing?.suspended && <Alert variant="error">{t('market.selling.suspended')}</Alert>}
       {!existing && !maySell ? (

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { LoadingState } from '@/components/ui/loading'
 import { isApiError } from '@/lib/api'
@@ -101,9 +102,7 @@ export function FarmLoadError({ notFound }: { notFound: boolean }) {
   return (
     <div className="space-y-4">
       <Alert variant="error">{notFound ? t('farms.notFound') : t('errors.loadFailed')}</Alert>
-      <Link to="/farms" className="text-primary underline underline-offset-4 hover:decoration-2">
-        {t('farms.backToList')}
-      </Link>
+      <BackLink to="/farms">{t('farms.title')}</BackLink>
     </div>
   )
 }

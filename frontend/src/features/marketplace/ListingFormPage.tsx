@@ -3,11 +3,13 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/input'
+import { Input, Textarea } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { InlineProgress } from '@/components/ui/spinner'
 import { LoadError } from '@/components/ui/states'
@@ -75,12 +77,7 @@ export function ListingFormPage() {
   }
   return (
     <div className="max-w-3xl space-y-6">
-      <Link
-        to="/market/selling"
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('market.selling.title')}
-      </Link>
+      <BackLink to="/market/selling">{t('market.selling.title')}</BackLink>
       <ListingForm
         // Re-initialise when the stock changes (restock, order), so the quantity field and the
         // "changed?" check below always start from the server's current value.

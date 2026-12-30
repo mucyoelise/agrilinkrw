@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { LoadingState } from '@/components/ui/loading'
@@ -22,9 +23,7 @@ export function ListingPage() {
     return isApiError(listing.error, 404) ? (
       <div className="space-y-4">
         <Alert variant="error">{t('market.listingNotFound')}</Alert>
-        <Link to="/market" className="text-primary underline underline-offset-4 hover:decoration-2">
-          {t('market.back')}
-        </Link>
+        <BackLink to="/market">{t('market.title')}</BackLink>
       </div>
     ) : (
       <LoadError onRetry={() => void listing.refetch()} />
@@ -40,12 +39,7 @@ function ListingView({ listing }: { listing: PublicListing }) {
 
   return (
     <div className="space-y-6">
-      <Link
-        to="/market"
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('market.back')}
-      </Link>
+      <BackLink to="/market">{t('market.title')}</BackLink>
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <div className="space-y-3">
           <PhotoBox photo={photo} alt={listing.title} className="aspect-[4/3] w-full" />

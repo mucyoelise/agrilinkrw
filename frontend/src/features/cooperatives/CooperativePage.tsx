@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { LoadingState } from '@/components/ui/loading'
 import { LoadError, Pager } from '@/components/ui/states'
@@ -18,12 +19,7 @@ export function CooperativePage() {
   const { data } = cooperative
   return (
     <div className="max-w-4xl space-y-6">
-      <Link
-        to="/cooperatives"
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('coop.mine.title')}
-      </Link>
+      <BackLink to="/cooperatives">{t('coop.mine.title')}</BackLink>
       {cooperative.isPending && <LoadingState shape="detail" label={t('common.loading')} />}
       {cooperative.isError &&
         (isApiError(cooperative.error, 404) ? (

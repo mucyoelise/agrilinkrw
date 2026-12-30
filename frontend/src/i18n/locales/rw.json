@@ -1,6 +1,136 @@
 {
-  "language": {
-    "rw": "Ikinyarwanda",
-    "en": "English"
+  "app": {
+    "tagline": "Gucunga ubuhinzi n'ubworozi",
+    "skipToContent": "Jya ku bikubiye ku rupapuro"
+  },
+  "language": { "label": "Ururimi", "rw": "Ikinyarwanda", "en": "English" },
+  "home": {
+    "title": "Murakaza neza kuri AgriLink Rwanda",
+    "intro": "Ahantu hamwe abahinzi, aborozi, abaguzi n'abacuruza inyongeramusaruro bo mu Rwanda babika amakuru yabo kandi bagahura.",
+    "ctaRegister": "Fungura konti",
+    "ctaLogin": "Injira",
+    "ctaMarket": "Reba isoko"
+  },
+  "common": {
+    "loading": "Birimo gufunguka…",
+    "backTo": "Subira kuri",
+    "optional": "si ngombwa",
+    "saving": "Birimo kubikwa…",
+    "sending": "Birimo koherezwa…",
+    "saveChanges": "Bika impinduka",
+    "retry": "Ongera ugerageze",
+    "continue": "Komeza",
+    "edit": "Hindura",
+    "delete": "Siba",
+    "cancel": "Reka",
+    "choose": "Hitamo…"
+  },
+  "nav": {
+    "label": "Ibanze",
+    "menu": "Menyu",
+    "openMenu": "Fungura menyu",
+    "closeMenu": "Funga menyu",
+    "account": "Konti",
+    "signIn": "Injira",
+    "signOut": "Sohoka",
+    "market": "Isoko",
+    "orders": "Ibyatumijwe",
+    "transport": "Ubwikorezi",
+    "community": "Umuryango",
+    "overview": "Incamake",
+    "waiting": "bigutegereje",
+    "help": "Ubufasha",
+    "notifications": "Imenyesha"
+  },
+  "fields": {
+    "email": "Imeyili",
+    "password": "Ijambobanga",
+    "confirmPassword": "Emeza ijambobanga",
+    "newPassword": "Ijambobanga rishya",
+    "currentPassword": "Ijambobanga risanzwe",
+    "firstName": "Izina rya mbere",
+    "lastName": "Irindi zina",
+    "phone": "Nimero ya telefone"
+  },
+  "auth": {
+    "login": {
+      "title": "Injira",
+      "description": "Murakaza neza. Injira ukoresheje imeyili yawe.",
+      "submit": "Injira",
+      "pending": "Birimo kwinjira…",
+      "forgot": "Wibagiwe ijambobanga?",
+      "noAccount": "Uri mushya kuri AgriLink?",
+      "createAccount": "Fungura konti"
+    }
+  },
+  "portals": {
+    "switch": "Hindura urubuga",
+    "workspace": "Hindura urubuga cyangwa umurima",
+    "farmer": "Umuhinzi-mworozi",
+    "trader": "Umuguzi n'umucuruzi",
+    "transport": "Ikigo cy'ubwikorezi",
+    "system": "Ubuyobozi bwa sisitemu",
+    "coop": "Koperative"
+  },
+  "farms": { "switcher": { "label": "Hindura umurima", "all": "Imirima yose" } },
+  "farmNav": {
+    "overview": "Incamake",
+    "plots": "Ibibanza",
+    "activities": "Ibikorwa",
+    "settings": "Umurima n'itsinda",
+    "crops": "Ibihingwa",
+    "animals": "Amatungo",
+    "batches": "Amatsinda y'amatungo",
+    "care": "Kwita ku matungo"
+  },
+  "sections": {
+    "crop": {
+      "title": "Gucunga imirima",
+      "description": "Imirima ihingwamo: ibibanza, gutera n'ibikorwa.",
+      "all": "Imirima y'ibihingwa yose",
+      "register": "Andikisha umurima w'ibihingwa",
+      "emptyTitle": "Nta murima w'ibihingwa ufite"
+    },
+    "livestock": {
+      "title": "Ubworozi",
+      "description": "Ahororerwa amatungo: itungo rimwe rimwe, amatsinda no kuyitaho.",
+      "all": "Ahantu h'ubworozi hose",
+      "register": "Andikisha ahantu h'ubworozi",
+      "emptyTitle": "Nta hantu h'ubworozi ufite"
+    }
+  },
+  "overview": {
+    "title": "Murakaza neza, {{name}}",
+    "cropFarms": "Imirima y'ibihingwa",
+    "cropFarmsHint": "Muri Gucunga imirima",
+    "livestockFarms": "Ahantu h'ubworozi",
+    "livestockFarmsHint": "Muri Ubworozi",
+    "waiting": "Ibigutegereje",
+    "waitingHint": "Ubutumwa, ibyatumijwe n'ibiciro",
+    "start": "Urifuza gukora iki?",
+    "browse": "Reba isoko",
+    "sell": "Gurisha umusaruro wawe",
+    "findTransport": "Shaka ubwikorezi"
+  },
+  "notifications": {
+    "title": "Imenyesha",
+    "emptyTitle": "Nta gishya gihari",
+    "emptyBody": "Nta kintu kigutegereje."
+  },
+  "finance": { "all": { "title": "Imari y'umurima" } },
+  "messages": { "title": "Ubutumwa", "unread": "butarasomwa" },
+  "market": { "orders": { "needsAction": "bigusaba kugira icyo ukora" } },
+  "transport": {
+    "company": {
+      "portal": "Ikigo cy'ubwikorezi",
+      "nav": { "dashboard": "Incamake", "jobs": "Akazi", "profile": "Umwirondoro w'ikigo" }
+    }
+  },
+  "coop": {
+    "mine": { "title": "Koperative zanjye" },
+    "portal": { "title": "Urubuga rwa koperative", "choose": "Koperative", "overview": "Incamake" },
+    "members": { "title": "Abanyamuryango", "waiting": "bategereje igisubizo cyawe" },
+    "centres": { "title": "Amakusanyirizo" },
+    "announcements": { "title": "Amatangazo" }
   }
 }

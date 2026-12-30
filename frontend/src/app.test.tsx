@@ -70,7 +70,8 @@ describe('localization', () => {
 
     expect(await screen.findByText(/pending review by native speakers/i)).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('rw')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/welcome/i)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/murakaza neza/i)
+    expect(screen.getByText(/^Development build/)).toBeInTheDocument()
   })
 })
 

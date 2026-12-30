@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
-import { Select } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -76,12 +77,9 @@ export function TransportRequestPage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <Link
-        to={`/transport/requests${provider ? '?role=provider' : ''}`}
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('transport.requests.title')}
-      </Link>
+      <BackLink to={`/transport/requests${provider ? '?role=provider' : ''}`}>
+        {t('transport.requests.title')}
+      </BackLink>
       <div className="bg-card space-y-3 rounded-lg border p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-semibold">

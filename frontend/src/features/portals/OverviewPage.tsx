@@ -15,7 +15,6 @@ import { useMyFinancialSummary } from '@/features/finance/api'
 import { formatCalendarDate, formatRWF, kigaliToday } from '@/lib/format'
 
 import { useWaitingItems } from './notifications'
-import { usePortal } from './portal'
 import { WaitingList } from './WaitingList'
 
 /** Home of the user portal: my farms, my money and what is waiting for me. */
@@ -26,7 +25,7 @@ export function OverviewPage() {
   const list = farms.data?.results ?? []
   const seesFinance = list.some((farm) => farm.my_role !== 'worker')
   const finance = useMyFinancialSummary({}, seesFinance)
-  const waiting = useWaitingItems(true, usePortal().portals)
+  const waiting = useWaitingItems()
   if (!user) return null
 
   const isFarmer = user.roles.includes('farmer')
@@ -46,7 +45,7 @@ export function OverviewPage() {
         </h1>
       </div>
 
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] sm:gap-4">
         {(isFarmer || crop > 0) && farms.data && (
           <StatCard
             label={t('overview.cropFarms')}

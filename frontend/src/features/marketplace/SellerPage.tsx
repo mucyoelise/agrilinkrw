@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
@@ -28,12 +29,7 @@ export function SellerPage() {
 
   return (
     <div className="space-y-6">
-      <Link
-        to="/market"
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('market.back')}
-      </Link>
+      <BackLink to="/market">{t('market.title')}</BackLink>
       <section className="bg-card space-y-2 rounded-lg border p-5 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-bold break-words">{s.shop_name}</h1>

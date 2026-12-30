@@ -2,11 +2,13 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/input'
+import { Input, Textarea } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -199,12 +201,7 @@ export function ProviderPage() {
   const p = provider.data
   return (
     <div className="max-w-3xl space-y-5">
-      <Link
-        to={`/transport${order ? `?order=${order}` : ''}`}
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('transport.title')}
-      </Link>
+      <BackLink to={`/transport${order ? `?order=${order}` : ''}`}>{t('transport.title')}</BackLink>
       <div className="bg-card space-y-2 rounded-lg border p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-xl font-semibold">{p.business_name}</h1>

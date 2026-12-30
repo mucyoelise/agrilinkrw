@@ -2,11 +2,13 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Field } from '@/components/ui/field'
-import { Input, Select, Textarea } from '@/components/ui/input'
+import { Input, Textarea } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -238,12 +240,7 @@ export function ArticlePage() {
   const a = article.data
   return (
     <article className="max-w-3xl space-y-4">
-      <Link
-        to="/community?tab=articles"
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('community.title')}
-      </Link>
+      <BackLink to="/community?tab=articles">{t('community.title')}</BackLink>
       <h1 className="text-2xl font-bold break-words">{a.title}</h1>
       <AuthorLine author={a.author} date={a.published_at} />
       <div className="flex flex-wrap items-center gap-2">
@@ -299,12 +296,7 @@ export function QuestionPage() {
   const q = question.data
   return (
     <div className="max-w-3xl space-y-5">
-      <Link
-        to="/community"
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('community.title')}
-      </Link>
+      <BackLink to="/community">{t('community.title')}</BackLink>
       <div className="bg-card space-y-2 rounded-lg border p-4 shadow-sm">
         <h1 className="text-xl font-semibold break-words">{q.title}</h1>
         <AuthorLine author={q.author} date={q.created_at} />
@@ -428,12 +420,7 @@ export function AskPage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <Link
-        to="/community"
-        className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-      >
-        ← {t('community.title')}
-      </Link>
+      <BackLink to="/community">{t('community.title')}</BackLink>
       <h1 className="text-2xl font-bold">{t('community.ask')}</h1>
       {user && !user.email_verified ? (
         <Alert variant="info">{t('community.confirmEmail')}</Alert>

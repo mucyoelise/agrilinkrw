@@ -70,7 +70,7 @@ export function AdminCooperativesPage() {
         )}
       </div>
       {totals && (
-        <dl className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-4">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:gap-4">
           <StatCard
             icon={CooperativeIcon}
             label={t('system.cooperatives.totals.total')}

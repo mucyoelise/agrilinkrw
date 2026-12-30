@@ -4,12 +4,11 @@ import { LoadingState } from '@/components/ui/loading'
 import { EmptyState, LoadError } from '@/components/ui/states'
 
 import { useWaitingItems } from './notifications'
-import { usePortal } from './portal'
 import { WaitingList } from './WaitingList'
 
 export function NotificationsPage() {
   const { t } = useTranslation()
-  const waiting = useWaitingItems(true, usePortal().portals)
+  const waiting = useWaitingItems()
   return (
     <div className="max-w-3xl space-y-5">
       <div>

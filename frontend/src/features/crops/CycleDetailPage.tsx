@@ -2,12 +2,14 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 
+import { BackLink } from '@/components/ui/back-link'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
-import { Input, Select } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { LoadingState } from '@/components/ui/loading'
 import { LoadError } from '@/components/ui/states'
 import { SubmitButton } from '@/components/ui/submit-button'
@@ -97,13 +99,8 @@ function CycleDetail({ cycle }: { cycle: PlantingCycle }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link
-            to={base}
-            className="text-primary text-sm underline underline-offset-4 hover:decoration-2"
-          >
-            ← {t('crops.title')}
-          </Link>
-          <h2 className="mt-1 text-xl font-bold break-words">{cycleTitle(cycle)}</h2>
+          <BackLink to={base}>{t('crops.title')}</BackLink>
+          <h2 className="mt-3 text-xl font-bold break-words">{cycleTitle(cycle)}</h2>
           <div className="mt-2">
             <CycleStatusBadge status={cycle.status} />
           </div>

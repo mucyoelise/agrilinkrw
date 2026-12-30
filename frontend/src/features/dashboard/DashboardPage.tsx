@@ -88,7 +88,7 @@ function DashboardView({ data: all }: { data: Dashboard }) {
 
       {actionError !== null && <Alert variant="error">{toFormErrors(actionError, t).form}</Alert>}
 
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] sm:gap-4">
         {show.fields && (
           <StatCard
             label={t('dashboard.stats.plots')}
@@ -419,7 +419,7 @@ function GettingStarted({ data }: { data: Dashboard }) {
           <CardTitle id="getting-started">{t('dashboard.start.title')}</CardTitle>
           <CardDescription>{t('dashboard.start.description')}</CardDescription>
         </div>
-        <div className="w-40 text-right text-sm">
+        <div className="w-full text-sm sm:w-40 sm:text-right">
           <p className="font-medium">
             {t('dashboard.start.progress', { done: completed, total: steps.length })}
           </p>

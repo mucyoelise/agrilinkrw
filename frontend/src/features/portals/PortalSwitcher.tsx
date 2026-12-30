@@ -2,10 +2,10 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
-import { Select } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
 import { useCurrentUser } from '@/features/auth/api'
 
-import { PORTAL_HOME, usePortal, type Portal } from './portal'
+import { PORTAL_HOME, portalLabelKey, usePortal, type Portal } from './portal'
 
 /** Switches between the portals of one account; hidden when there is only one. */
 export function PortalSwitcher() {
@@ -15,10 +15,6 @@ export function PortalSwitcher() {
   const { data: user } = useCurrentUser()
   const { portal, portals, choose } = usePortal()
   if (!user || !portal || portals.length < 2) return null
-
-  const isFarmer = user.roles.includes('farmer') || !user.roles.some((r) => r !== 'transporter')
-  const label = (value: Portal) =>
-    t(value === 'user' ? `portals.${isFarmer ? 'farmer' : 'trader'}` : `portals.${value}`)
 
   return (
     <div>
@@ -37,7 +33,7 @@ export function PortalSwitcher() {
       >
         {portals.map((value) => (
           <option key={value} value={value}>
-            {label(value)}
+            {t(portalLabelKey(value, user))}
           </option>
         ))}
       </Select>
