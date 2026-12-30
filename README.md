@@ -177,16 +177,3 @@ Frontend (run from `frontend/`):
 
 ### Using the farm workspace
 Open a farm from **My farms** (or the farm switcher). The sections are Overview, Plots, Crops (crop and mixed farms), Livestock (livestock and mixed farms), Activities, Finance (owners and managers only) and Farm & team (profile, members, archive). Workers can record activities and tick off tasks but cannot see finances (`docs/permissions.md`).
-
-## Key conventions (Phase 0)
-- API base path `/api/v1/`. DRF requires authentication by default; public endpoints opt out explicitly (health, schema/docs, and the sign-in/registration/reset/verification endpoints). Endpoint list: `docs/api-contract.md`.
-- Farm-private endpoints resolve access only through `apps/farms/access.py`. Non-members get 404 and members without the required role get 403 (`docs/permissions.md`).
-- Session-cookie authentication with CSRF. In development the Vite proxy keeps the browser on one origin, so no CORS is configured.
-- PostgreSQL only, including tests. Timestamps are stored timezone-aware and displayed in `Africa/Kigali`. Currency is RWF, held as exact decimals and sent as decimal strings.
-- English UI with Kinyarwanda (`rw`) scaffolding. Kinyarwanda strings must be written or reviewed by native speakers; untranslated keys fall back to English.
-- Secrets come only from environment variables. `.env` files are git-ignored, and `DJANGO_SECRET_KEY` is required whenever `DJANGO_DEBUG=false`.
-
-## Sources and design references
-- Original stakeholder scope: `docs/source/Livestock_and_Agriculture_Management_System.docx`.
-- Dashboard reference screenshots: `docs/references/`. They are for UX inspiration only; do not copy their assets or branding.
-- `docs/requirements.md` labels additions beyond the source as **proposed**, not approved stakeholder requirements.
