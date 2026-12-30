@@ -15,6 +15,7 @@ from decimal import Decimal
 from django.db import transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import ValidationError
 
 from apps.farms.models import FinancialTransaction, TransactionCategory, TransactionKind
@@ -48,16 +49,16 @@ def target_ref(record) -> dict:
 def check_date_on_farm(target, when: date) -> None:
     """The record's date must fall while the animal/batch was on the farm, and not in the future."""
     if when > timezone.localdate():
-        raise ValidationError({"date": ["This date is in the future."]})
+        raise ValidationError({"date": [_("This date is in the future.")]})
     if isinstance(target, Animal):
         arrival = target.movements.filter(count_change__gt=0).first()
         departure = target.movements.filter(count_change__lt=0).first()
         if arrival and when < arrival.date:
-            raise ValidationError({"date": ["This date is before the animal arrived."]})
+            raise ValidationError({"date": [_("This date is before the animal arrived.")]})
         if departure and when > departure.date:
-            raise ValidationError({"date": ["This date is after the animal left the farm."]})
+            raise ValidationError({"date": [_("This date is after the animal left the farm.")]})
     elif when < target.started_on:
-        raise ValidationError({"date": ["This date is before the batch started."]})
+        raise ValidationError({"date": [_("This date is before the batch started.")]})
 
 
 # --- Finance ----------------------------------------------------------------------------------

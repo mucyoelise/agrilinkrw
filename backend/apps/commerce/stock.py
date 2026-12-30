@@ -11,6 +11,7 @@ from decimal import Decimal
 
 from django.db import transaction
 from django.db.models import Sum
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import ValidationError
 
 from apps.commerce.models import StockKind, StockMovement
@@ -18,7 +19,7 @@ from apps.marketplace.models import Listing
 
 audit = logging.getLogger("agrilink.audit")
 
-NOT_ENOUGH = "Only {available} {unit} available."
+NOT_ENOUGH = _("Only {available} {unit} available.")
 
 
 def _fmt(value: Decimal) -> str:
@@ -89,11 +90,11 @@ def set_available(listing_id: int, new_quantity: Decimal, user, note: str = "") 
 def record_manual(listing_id: int, kind: str, change: Decimal, user, note: str) -> Listing:
     """A restock (positive) or a signed adjustment entered by the seller."""
     if kind not in (StockKind.RESTOCK, StockKind.ADJUSTMENT):
-        raise ValidationError({"kind": ["Choose restock or adjustment."]})
+        raise ValidationError({"kind": [_("Choose restock or adjustment.")]})
     if kind == StockKind.RESTOCK and change <= 0:
-        raise ValidationError({"quantity_change": ["A restock adds a positive quantity."]})
+        raise ValidationError({"quantity_change": [_("A restock adds a positive quantity.")]})
     if change == 0:
-        raise ValidationError({"quantity_change": ["Enter a quantity other than 0."]})
+        raise ValidationError({"quantity_change": [_("Enter a quantity other than 0.")]})
     return apply(locked_listing(listing_id), kind, change, user, note=note)
 
 

@@ -18,6 +18,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
+from django.utils.translation import override
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +59,7 @@ def frontend_link(path: str, query: str = "") -> str:
 
 
 def build_message(to: str, subject: str, template: str, context: dict) -> EmailMultiAlternatives:
+    subject = str(subject)  # may be a lazy translation
     context = {
         "app_name": APP_NAME,
         "frontend_url": settings.FRONTEND_URL.rstrip("/"),
@@ -98,11 +100,16 @@ def send_to_user(
     context: dict | None = None,
     limit: bool = False,
 ) -> SendResult:
-    """Render and send one email to ``user``. Never raises on delivery failure."""
+    """Render and send one email to ``user``, in the language that person chose.
+
+    Never raises on delivery failure. Whoever caused the email may use another language, so
+    ``subject`` and texts in ``context`` must be lazy translations.
+    """
     if limit and not _within_recipient_limit(kind, user.pk):
         logger.info("Suppressed %s email to user %s (recipient limit)", kind, user.pk)
         return SendResult.LIMITED
-    message = build_message(user.email, subject, template, {"user": user, **(context or {})})
+    with override(user.preferred_language):
+        message = build_message(user.email, subject, template, {"user": user, **(context or {})})
     try:
         message.send()
     except Exception as exc:

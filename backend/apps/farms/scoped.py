@@ -8,6 +8,7 @@ from datetime import date
 
 from django.db.models import QuerySet
 from django.http import Http404
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter
 from rest_framework.exceptions import ValidationError
@@ -31,14 +32,14 @@ def date_param(request: Request, name: str) -> date | None:
     try:
         return date.fromisoformat(raw)
     except ValueError:
-        raise ValidationError({name: ["Use the date format YYYY-MM-DD."]}) from None
+        raise ValidationError({name: [_("Use the date format YYYY-MM-DD.")]}) from None
 
 
 def date_range(request: Request) -> tuple[date | None, date | None]:
     date_from = date_param(request, "date_from")
     date_to = date_param(request, "date_to")
     if date_from and date_to and date_from > date_to:
-        raise ValidationError({"date_to": ["The end date must not be before the start date."]})
+        raise ValidationError({"date_to": [_("The end date must not be before the start date.")]})
     return date_from, date_to
 
 
@@ -47,7 +48,7 @@ def choice_param(request: Request, name: str, choices) -> str | None:
     if not raw:
         return None
     if raw not in choices:
-        raise ValidationError({name: [f'"{raw}" is not a valid choice.']})
+        raise ValidationError({name: [_('"{input}" is not a valid choice.').format(input=raw)]})
     return raw
 
 
@@ -56,7 +57,9 @@ def choices_param(request: Request, name: str, choices) -> list[str]:
     values = [v for v in request.query_params.get(name, "").split(",") if v]
     for value in values:
         if value not in choices:
-            raise ValidationError({name: [f'"{value}" is not a valid choice.']})
+            raise ValidationError(
+                {name: [_('"{input}" is not a valid choice.').format(input=value)]}
+            )
     return values
 
 
@@ -65,7 +68,7 @@ def int_param(request: Request, name: str) -> int | None:
     if not raw:
         return None
     if not raw.isdigit():
-        raise ValidationError({name: ["Must be a numeric id."]})
+        raise ValidationError({name: [_("Must be a numeric id.")]})
     return int(raw)
 
 

@@ -12,6 +12,7 @@ import logging
 from django.db import IntegrityError, transaction
 from django.http import Http404
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.cooperatives.models import (
@@ -25,9 +26,9 @@ from apps.cooperatives.models import (
 
 audit = logging.getLogger("agrilink.audit")
 
-MANAGERS_ONLY = "Only managers of this cooperative can do this."
-EMAIL_REQUIRED = "Confirm your email address first."
-LAST_MANAGER = "A cooperative needs a manager. Make another member a manager first."
+MANAGERS_ONLY = _("Only managers of this cooperative can do this.")
+EMAIL_REQUIRED = _("Confirm your email address first.")
+LAST_MANAGER = _("A cooperative needs a manager. Make another member a manager first.")
 
 
 def require_confirmed_email(user) -> None:
@@ -97,7 +98,7 @@ def join(user, cooperative_id: int, district) -> CooperativeMembership:
     if CooperativeMembership.objects.filter(
         cooperative=cooperative, user=user, status__in=OPEN_MEMBERSHIPS
     ).exists():
-        raise ValidationError({"detail": "You already asked to join or are a member."})
+        raise ValidationError({"detail": _("You already asked to join or are a member.")})
     membership = CooperativeMembership.objects.create(
         cooperative=cooperative, user=user, district=district
     )
@@ -157,7 +158,7 @@ def decide_request(actor, cooperative_id: int, membership_id: int, approve: bool
 
 def _active(membership: CooperativeMembership) -> None:
     if membership.status != MembershipStatus.ACTIVE:
-        raise ValidationError({"detail": "This person is not a member yet."})
+        raise ValidationError({"detail": _("This person is not a member yet.")})
 
 
 @transaction.atomic
@@ -197,13 +198,15 @@ def remove_member(actor, cooperative_id: int, membership_id: int) -> None:
 # --- Applications -------------------------------------------------------------------------------
 def apply(user, data: dict) -> Cooperative:
     if Cooperative.objects.filter(applicant=user, status=CooperativeStatus.PENDING).exists():
-        raise ValidationError({"detail": "You already have an application waiting for approval."})
+        raise ValidationError(
+            {"detail": _("You already have an application waiting for approval.")}
+        )
     try:
         with transaction.atomic():
             cooperative = Cooperative.objects.create(applicant=user, **data)
     except IntegrityError:  # Two applications at the same moment.
         raise ValidationError(
-            {"detail": "This name is taken or you already have an application waiting."}
+            {"detail": _("This name is taken or you already have an application waiting.")}
         ) from None
     audit.info("cooperative.applied cooperative=%s user=%s", cooperative.pk, user.pk)
     return cooperative
@@ -225,7 +228,7 @@ def decide_application(cooperative_id: int, approve: bool, admin, note: str) -> 
     applicant = cooperative.applicant
     if approve and (applicant is None or not applicant.is_active):
         raise ValidationError(
-            {"detail": "The applicant's account is no longer active, so nobody could manage it."}
+            {"detail": _("The applicant's account is no longer active, so nobody could manage it.")}
         )
     now = timezone.now()
     cooperative.status = CooperativeStatus.APPROVED if approve else CooperativeStatus.REJECTED

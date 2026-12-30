@@ -9,6 +9,8 @@ import logging
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.utils import timezone
+from django.utils.text import format_lazy
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from apps.community.models import (
@@ -36,7 +38,7 @@ def is_moderator(user) -> bool:
 
 def require_moderator(user) -> None:
     if not is_moderator(user):
-        raise PermissionDenied("Only AgriLink moderators can do this.")
+        raise PermissionDenied(_("Only AgriLink moderators can do this."))
 
 
 def active_expert(user) -> ExpertProfile | None:
@@ -48,7 +50,7 @@ def active_expert(user) -> ExpertProfile | None:
 def require_expert(user) -> ExpertProfile:
     expert = active_expert(user)
     if expert is None:
-        raise PermissionDenied("Only AgriLink experts can write articles.")
+        raise PermissionDenied(_("Only AgriLink experts can write articles."))
     return expert
 
 
@@ -78,7 +80,7 @@ def experts_by_user(user_ids) -> dict[int, str]:
 def save_article(user, data: dict, article: Article | None = None) -> Article:
     require_expert(user)
     if article is not None and article.hidden_at is not None:
-        raise PermissionDenied("This article was hidden by a moderator and can't be edited.")
+        raise PermissionDenied(_("This article was hidden by a moderator and can't be edited."))
     article = article or Article(author=user)
     for field, value in data.items():
         setattr(article, field, value)
@@ -97,9 +99,9 @@ def save_article(user, data: dict, article: Article | None = None) -> Article:
 
 def edit_own(obj, user, data: dict):
     if obj.author_id != user.pk:
-        raise PermissionDenied("You can only edit what you wrote.")
+        raise PermissionDenied(_("You can only edit what you wrote."))
     if obj.hidden_at is not None:
-        raise PermissionDenied("This was hidden by a moderator and can't be edited.")
+        raise PermissionDenied(_("This was hidden by a moderator and can't be edited."))
     for field, value in data.items():
         setattr(obj, field, value)
     obj.save()
@@ -126,8 +128,8 @@ def answer(question: Question, user, body: str, language: str) -> Answer:
         transaction.on_commit(
             lambda: notify(
                 author,
-                "New answer",
-                f"Someone answered your question “{title}”.",
+                _("New answer"),
+                format_lazy(_("Someone answered your question “{title}”."), title=title),
                 f"/community/questions/{qid}",
             )
         )
@@ -138,7 +140,7 @@ def answer(question: Question, user, body: str, language: str) -> Answer:
 def report(user, target, reason: str, note: str) -> tuple[Report, bool]:
     """Report visible content. A repeat report by the same user returns the open one."""
     if target.author_id == user.pk:
-        raise ValidationError({"detail": "You can't report your own post."})
+        raise ValidationError({"detail": _("You can't report your own post.")})
     kind = type(target).__name__.lower()
     existing = Report.objects.filter(
         reporter=user, status=ReportStatus.OPEN, **{kind: target}
@@ -200,7 +202,7 @@ def moderate(moderator, kind: str, pk: int, action: str, reason: str):
     target = get_target(kind, pk)
     if action == ModerationActionType.HIDE:
         if not reason:
-            raise ValidationError({"reason": ["Give a reason; the author sees it."]})
+            raise ValidationError({"reason": [_("Give a reason; the author sees it.")]})
         closed = _resolve_reports(target, moderator, ReportStatus.ACTIONED)
         if target.hidden_at is not None:
             if closed:
@@ -220,14 +222,14 @@ def moderate(moderator, kind: str, pk: int, action: str, reason: str):
             return target
     elif action == ModerationActionType.LANGUAGE_REVIEWED:
         if kind != "article" or target.language != ContentLanguage.RW:
-            raise ValidationError({"detail": "Only Kinyarwanda articles get a language review."})
+            raise ValidationError({"detail": _("Only Kinyarwanda articles get a language review.")})
         if target.language_reviewed_at is not None:
             return target
         target.language_reviewed_at = timezone.now()
         target.language_reviewed_by = moderator
         target.save(update_fields=["language_reviewed_at", "language_reviewed_by", "updated_at"])
     else:
-        raise ValidationError({"action": ["Unknown action."]})
+        raise ValidationError({"action": [_("Unknown action.")]})
     _log(moderator, action, target, reason)
     return target
 

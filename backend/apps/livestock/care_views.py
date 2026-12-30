@@ -8,6 +8,7 @@ that have no cost. Owners/managers may change or delete any record.
 from datetime import timedelta
 
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -35,8 +36,8 @@ from apps.livestock.models import (
 )
 from apps.livestock.views import LivestockView
 
-COST_DENIED = "Only farm owners and managers can record costs."
-OWN_ONLY = "Workers can only change care records they created that have no cost."
+COST_DENIED = _("Only farm owners and managers can record costs.")
+OWN_ONLY = _("Workers can only change care records they created that have no cost.")
 REMINDER_DAYS_MAX = 366
 
 
@@ -66,7 +67,9 @@ class CareListView(LivestockView):
             qs = qs.filter(date__lte=date_to)
         if self.filter_field and (value := request.query_params.get(self.filter_field)):
             if value not in self.filter_choices:
-                raise ValidationError({self.filter_field: [f'"{value}" is not a valid choice.']})
+                raise ValidationError(
+                    {self.filter_field: [_('"{input}" is not a valid choice.').format(input=value)]}
+                )
             qs = qs.filter(**{self.filter_field: value})
         return self.paginated(qs.order_by("-date", "-id"))
 

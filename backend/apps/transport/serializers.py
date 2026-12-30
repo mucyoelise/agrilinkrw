@@ -8,6 +8,7 @@ Pickup/drop-off details are shared only between the two parties of a request.
 from decimal import Decimal
 
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.commerce.models import Order, OrderStatus
@@ -103,12 +104,14 @@ class MyProviderSerializer(serializers.ModelSerializer):
     def validate_business_name(self, value: str) -> str:
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("This field may not be blank.")
+            raise serializers.ValidationError(_("This field may not be blank."))
         clash = TransportProvider.objects.filter(business_name__iexact=value)
         if self.instance is not None:
             clash = clash.exclude(pk=self.instance.pk)
         if clash.exists():
-            raise serializers.ValidationError("Another transport provider already uses this name.")
+            raise serializers.ValidationError(
+                _("Another transport provider already uses this name.")
+            )
         return value
 
     def validate_vehicle_types(self, value):
@@ -116,14 +119,14 @@ class MyProviderSerializer(serializers.ModelSerializer):
 
     def validate_service_districts(self, value):
         if not value:
-            raise serializers.ValidationError("Choose at least one district you serve.")
+            raise serializers.ValidationError(_("Choose at least one district you serve."))
         if len(value) > MAX_SERVICE_DISTRICTS:
-            raise serializers.ValidationError("Choose at most 30 districts.")
+            raise serializers.ValidationError(_("Choose at most 30 districts."))
         return value
 
     def validate_max_load_kg(self, value):
         if value is not None and value <= 0:
-            raise serializers.ValidationError("Enter a load greater than 0, or leave it empty.")
+            raise serializers.ValidationError(_("Enter a load greater than 0, or leave it empty."))
         return value
 
 
@@ -149,13 +152,13 @@ class RequestInputSerializer(serializers.Serializer):
 
     def validate_preferred_date(self, value):
         if value < timezone.localdate():
-            raise serializers.ValidationError("Choose today or a later date.")
+            raise serializers.ValidationError(_("Choose today or a later date."))
         return value
 
     def validate_load_description(self, value: str) -> str:
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("Describe what needs to be transported.")
+            raise serializers.ValidationError(_("Describe what needs to be transported."))
         return value
 
     def validate_order(self, value):
@@ -173,7 +176,7 @@ class RequestInputSerializer(serializers.Serializer):
             .first()
         )
         if order is None:
-            raise serializers.ValidationError("Choose one of your own marketplace orders.")
+            raise serializers.ValidationError(_("Choose one of your own marketplace orders."))
         return order
 
 

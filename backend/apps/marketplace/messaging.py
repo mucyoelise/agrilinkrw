@@ -1,5 +1,6 @@
 """What product chats and transport chats share: replies, forwarding and reactions (DEC-71)."""
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import ValidationError
 
 PRODUCT = "product"
@@ -22,7 +23,7 @@ def forwarded_text(user, chat: str, message_id: int) -> str:
         found = TransportMessage.objects.filter(chat__in=party_chats(user))
     body = found.filter(pk=message_id).values_list("body", flat=True).first()
     if body is None:
-        raise ValidationError({"forward": "This message was not found."})
+        raise ValidationError({"forward": _("This message was not found.")})
     return body
 
 
@@ -32,7 +33,7 @@ def replied_message(conversation, message_id: int | None):
         return None
     message = conversation.messages.filter(pk=message_id).first()
     if message is None:
-        raise ValidationError({"reply_to": "The message you are replying to was not found."})
+        raise ValidationError({"reply_to": _("The message you are replying to was not found.")})
     return message
 
 

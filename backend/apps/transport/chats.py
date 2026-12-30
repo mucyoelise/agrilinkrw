@@ -9,6 +9,8 @@ import logging
 from django.db import transaction
 from django.db.models import F, OuterRef, Q, Subquery
 from django.utils import timezone
+from django.utils.text import format_lazy
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from apps.marketplace.messaging import replied_message, set_reaction
@@ -17,7 +19,7 @@ from apps.transport.models import TransportChat, TransportMessage, TransportProv
 
 audit = logging.getLogger("agrilink.audit")
 
-SUSPENDED = "This transport company is suspended, so no new messages can be sent."
+SUSPENDED = _("This transport company is suspended, so no new messages can be sent.")
 
 
 def party_chats(user):
@@ -65,7 +67,7 @@ def _open_chat(customer, provider: TransportProvider, user) -> tuple[TransportCh
 
 def record_request_activity(req, user) -> None:
     """A step of a request moves the chat up for the other side. The request sends the email."""
-    chat, _ = _open_chat(req.requester, req.provider, user)
+    chat, _created = _open_chat(req.requester, req.provider, user)
     _touch(chat, user, timezone.now())
 
 
@@ -74,7 +76,7 @@ def start_chat(
     provider: TransportProvider, customer, body: str, *, forwarded: bool = False
 ) -> TransportChat:
     if provider.user_id == customer.pk:
-        raise ValidationError({"detail": "You cannot send a message to your own company."})
+        raise ValidationError({"detail": _("You cannot send a message to your own company.")})
     chat, created = _open_chat(customer, provider, customer)
     _send(chat, customer, body, first=created, forwarded=forwarded)
     if created:
@@ -115,12 +117,14 @@ def _send(
     if send_email:
         recipient = chat.provider.user if other == "provider" else chat.customer
         line = (
-            "A customer sent your transport company a message."
+            _("A customer sent your transport company a message.")
             if other == "provider"
-            else f"There is a new message from “{chat.provider.business_name}”."
+            else format_lazy(
+                _("There is a new message from “{name}”."), name=chat.provider.business_name
+            )
         )
         path = chat_path(chat, other)
-        transaction.on_commit(lambda: notify(recipient, "New message", line, path))
+        transaction.on_commit(lambda: notify(recipient, _("New message"), line, path))
 
 
 def mark_read(chat: TransportChat, user) -> None:

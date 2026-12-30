@@ -1,0 +1,1488 @@
+# Kinyarwanda server messages and emails. DRAFT: needs review by fluent speakers.
+# After a change run `python manage.py compilemessages -l rw` (needs GNU gettext).
+msgid ""
+msgstr ""
+"Project-Id-Version: AgriLink Rwanda\n"
+"Language: rw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/accounts/emails.py
+#, python-format
+msgid "%(count)d hour"
+msgid_plural "%(count)d hours"
+msgstr[0] "isaha %(count)d"
+msgstr[1] "amasaha %(count)d"
+
+#: apps/accounts/emails.py
+#, python-format
+msgid "%(count)d day"
+msgid_plural "%(count)d days"
+msgstr[0] "umunsi %(count)d"
+msgstr[1] "iminsi %(count)d"
+
+#: apps/accounts/emails.py
+msgid "Confirm your email address — AgriLink Rwanda"
+msgstr "Emeza imeyili yawe — AgriLink Rwanda"
+
+#: apps/accounts/emails.py
+msgid "Reset your AgriLink Rwanda password"
+msgstr "Hindura ijambobanga ryawe rya AgriLink Rwanda"
+
+#: apps/accounts/emails.py
+msgid "Your AgriLink Rwanda account is approved"
+msgstr "Konti yawe ya AgriLink Rwanda yemejwe"
+
+#: apps/accounts/emails.py
+msgid "Your AgriLink Rwanda registration"
+msgstr "Kwiyandikisha kwawe kuri AgriLink Rwanda"
+
+#: apps/accounts/emails.py
+msgid "Your role request on AgriLink Rwanda"
+msgstr "Ubusabe bwawe bw'inshingano kuri AgriLink Rwanda"
+
+#: apps/accounts/models.py
+msgid "email address"
+msgstr "imeyili"
+
+#: apps/accounts/models.py
+msgid "Farmer"
+msgstr "Umuhinzi-mworozi"
+
+#: apps/accounts/models.py
+msgid "Buyer"
+msgstr "Umuguzi"
+
+#: apps/accounts/models.py
+msgid "Supplier"
+msgstr "Umucuruzi w'inyongeramusaruro"
+
+#: apps/accounts/models.py
+msgid "Transport company"
+msgstr "Ikigo cy'ubwikorezi"
+
+#: apps/accounts/phone.py
+msgid "Enter a valid Rwandan mobile number, for example 078 123 4567."
+msgstr "Andika nimero ya telefone igendanwa yo mu Rwanda, urugero 078 123 4567."
+
+#: apps/accounts/roles.py
+msgid "You need the Farmer role to register a farm."
+msgstr "Ukeneye inshingano y'Umuhinzi-mworozi kugira ngo wandikishe umurima."
+
+#: apps/accounts/roles.py
+msgid "You need the Farmer or Supplier role to open a shop."
+msgstr "Ukeneye inshingano y'Umuhinzi-mworozi cyangwa y'Umucuruzi w'inyongeramusaruro kugira ngo ufungure iduka."
+
+#: apps/accounts/roles.py
+msgid "You need the Transport company role to offer transport."
+msgstr "Ukeneye inshingano y'Ikigo cy'ubwikorezi kugira ngo utange serivisi z'ubwikorezi."
+
+#: apps/accounts/roles.py
+msgid "Ask for it under Account."
+msgstr "Yisabe unyuze muri Konti."
+
+#: apps/accounts/roles.py
+msgid "Administrators don't use platform roles."
+msgstr "Abayobozi ba sisitemu ntibakoresha inshingano zo ku rubuga."
+
+#: apps/accounts/roles.py
+msgid "You already have this role."
+msgstr "Usanzwe ufite iyi nshingano."
+
+#: apps/accounts/roles.py
+msgid "You already asked for this role."
+msgstr "Wamaze gusaba iyi nshingano."
+
+#: apps/accounts/serializers.py
+msgid "An account with this email already exists."
+msgstr "Hasanzwe hari konti ikoresha iyi meyili."
+
+#: apps/accounts/serializers.py
+msgid "This field may not be blank."
+msgstr "Aha ntihashobora gusigara ubusa."
+
+#: apps/accounts/serializers.py
+msgid "Your current password is incorrect."
+msgstr "Ijambobanga usanzwe ukoresha si ryo."
+
+#: apps/accounts/views.py
+msgid "Your registration was received. An administrator will review it."
+msgstr "Kwiyandikisha kwawe kwakiriwe. Umuyobozi azagusuzuma."
+
+#: apps/accounts/views.py
+msgid "Your account is waiting for approval by an administrator. We will email you when it is approved."
+msgstr "Konti yawe itegereje kwemezwa n'umuyobozi. Tuzakwandikira kuri imeyili nimara kwemezwa."
+
+#: apps/accounts/views.py
+msgid "Your registration was not approved."
+msgstr "Kwiyandikisha kwawe ntikwemejwe."
+
+#: apps/accounts/views.py
+msgid "Password changed."
+msgstr "Ijambobanga ryahinduwe."
+
+#: apps/accounts/views.py
+msgid "If an account exists for this email, a reset link has been sent."
+msgstr "Niba hari konti ikoresha iyi meyili, twohereje umurongo wo guhindura ijambobanga."
+
+#: apps/accounts/views.py
+msgid "Your password has been reset. You can now sign in."
+msgstr "Ijambobanga ryawe ryahinduwe. Ubu ushobora kwinjira."
+
+#: apps/accounts/views.py
+msgid "Your email address is confirmed."
+msgstr "Imeyili yawe yemejwe."
+
+#: apps/accounts/views.py
+msgid "Verification email sent."
+msgstr "Imeyili yo kwemeza yoherejwe."
+
+#: apps/accounts/views.py
+msgid "Registration is limited to invited testers during staging."
+msgstr "Muri iki gihe cy'igerageza, kwiyandikisha byemerewe gusa abatumiwe."
+
+#: apps/accounts/views.py
+msgid "Invalid email or password."
+msgstr "Imeyili cyangwa ijambobanga si byo."
+
+#: apps/accounts/views.py
+msgid "This reset link is invalid or has expired."
+msgstr "Uyu murongo wo guhindura ijambobanga si wo cyangwa wararangiye."
+
+#: apps/accounts/views.py
+msgid "This verification link is invalid or has expired."
+msgstr "Uyu murongo wo kwemeza si wo cyangwa wararangiye."
+
+#: apps/accounts/views.py
+msgid "Your email address is already confirmed."
+msgstr "Imeyili yawe yaremejwe."
+
+#: apps/accounts/views.py
+msgid "A verification email was sent recently. Please wait a minute and try again."
+msgstr "Hashize akanya gato twohereje imeyili yo kwemeza. Tegereza umunota, wongere ugerageze."
+
+#: apps/accounts/views.py
+msgid "We could not send the email right now. Please try again later."
+msgstr "Ntitwabashije kohereza imeyili ubu. Ongera ugerageze nyuma."
+
+#: apps/commerce/services.py
+msgid "This change is not possible in the current state."
+msgstr "Iri hinduka ntirishoboka uko bimeze ubu."
+
+#: apps/commerce/services.py
+msgid "Order handed over"
+msgstr "Ibyatumijwe byatanzwe"
+
+#: apps/commerce/services.py
+msgid "Order completed"
+msgstr "Icyatumijwe cyarangiye"
+
+#: apps/commerce/services.py
+msgid "Order cancelled"
+msgstr "Icyatumijwe cyahagaritswe"
+
+#: apps/commerce/services.py
+msgid "Only farm owners and managers can record finance."
+msgstr "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora kwandika imari."
+
+#: apps/commerce/services.py
+msgid "Only farm owners and managers can change finance."
+msgstr "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora guhindura imari."
+
+#: apps/commerce/services.py
+msgid "This inquiry is closed."
+msgstr "Iki kiganiro cyarafunzwe."
+
+#: apps/commerce/services.py
+msgid "This listing is no longer published, so it cannot take offers."
+msgstr "Iki gicuruzwa ntikikiri ku isoko, ku buryo nta byifuzo by'igiciro byatangwa."
+
+#: apps/commerce/services.py
+msgid "You cannot accept your own offer."
+msgstr "Ntushobora kwemera icyifuzo cyawe bwite."
+
+#: apps/commerce/services.py
+msgid "This offer is no longer open."
+msgstr "Iki cyifuzo ntikigitegereje igisubizo."
+
+#: apps/commerce/services.py
+msgid "This listing is no longer published, so it cannot take orders."
+msgstr "Iki gicuruzwa ntikikiri ku isoko, ku buryo kitatumizwa."
+
+#: apps/commerce/services.py
+msgid "Withdraw your own offer instead."
+msgstr "Ahubwo kuramo icyifuzo cyawe."
+
+#: apps/commerce/services.py
+msgid "Only the person who made the offer can withdraw it."
+msgstr "Uwatanze icyifuzo ni we wenyine ushobora kugikuramo."
+
+#: apps/commerce/services.py
+msgid "Only the seller marks an order as handed over."
+msgstr "Ugurisha ni we wenyine wemeza ko yatanze ibyatumijwe."
+
+#: apps/commerce/services.py
+msgid "A cancelled order cannot be handed over."
+msgstr "Icyatumijwe cyahagaritswe ntigishobora gutangwa."
+
+#: apps/commerce/services.py
+msgid "The seller marked order #{id} as handed over. Please confirm receipt."
+msgstr "Ugurisha yemeje ko yatanze icyatumijwe #{id}. Emeza ko wakibonye."
+
+#: apps/commerce/services.py
+msgid "Only the buyer confirms receipt."
+msgstr "Umuguzi ni we wenyine wemeza ko yabonye ibyo yatumije."
+
+#: apps/commerce/services.py
+msgid "The seller has to mark the order as handed over first."
+msgstr "Ugurisha agomba kubanza kwemeza ko yatanze ibyatumijwe."
+
+#: apps/commerce/services.py
+msgid "The buyer confirmed receipt of order #{id}."
+msgstr "Umuguzi yemeje ko yabonye icyatumijwe #{id}."
+
+#: apps/commerce/services.py
+msgid "An order can only be cancelled before it is handed over."
+msgstr "Icyatumijwe gihagarikwa gusa mbere y'uko gitangwa."
+
+#: apps/commerce/services.py
+msgid "This order is marked as paid. The seller must remove the payment mark (after refunding offline) before it can be cancelled."
+msgstr "Iki cyatumijwe cyanditswe ko cyishyuwe. Ugurisha agomba kubanza gukuraho ko cyishyuwe (amaze gusubiza amafaranga hanze ya AgriLink) kugira ngo gihagarikwe."
+
+#: apps/commerce/services.py
+msgid "Order #{id} (“{title}”) was cancelled."
+msgstr "Icyatumijwe #{id} (“{title}”) cyahagaritswe."
+
+#: apps/commerce/services.py
+msgid "Only the seller records that payment was received."
+msgstr "Ugurisha ni we wenyine wandika ko yishyuwe."
+
+#: apps/commerce/services.py
+msgid "This order is cancelled."
+msgstr "Iki cyatumijwe cyarahagaritswe."
+
+#: apps/commerce/services.py
+msgid "Only completed orders can be recorded in farm finance."
+msgstr "Ibyatumijwe byarangiye ni byo byonyine byandikwa mu mari y'umurima."
+
+#: apps/commerce/services.py
+msgid "This order is already recorded in another farm. Remove it there first."
+msgstr "Iki cyatumijwe cyanditswe mu wundi murima. Banza ugikureyo."
+
+#: apps/commerce/services.py
+msgid "New offer"
+msgstr "Icyifuzo gishya cy'igiciro"
+
+#: apps/commerce/services.py
+msgid "Offer accepted"
+msgstr "Icyifuzo cyemewe"
+
+#: apps/commerce/services.py
+msgid "Offer declined"
+msgstr "Icyifuzo cyanzwe"
+
+#: apps/commerce/services.py
+msgid "You received an offer about “{title}”."
+msgstr "Wabonye icyifuzo cy'igiciro kuri “{title}”."
+
+#: apps/commerce/services.py
+msgid "Your offer about “{title}” was accepted. Order #{id} is confirmed."
+msgstr "Icyifuzo cyawe kuri “{title}” cyemewe. Icyatumijwe #{id} cyemejwe."
+
+#: apps/commerce/services.py
+msgid "Your offer about “{title}” was declined."
+msgstr "Icyifuzo cyawe kuri “{title}” cyanzwe."
+
+#: apps/commerce/stock.py
+msgid "Only {available} {unit} available."
+msgstr "Ingano isigaye ni {available} gusa."
+
+#: apps/commerce/stock.py
+msgid "Choose restock or adjustment."
+msgstr "Hitamo kongera ububiko cyangwa gukosora."
+
+#: apps/commerce/stock.py
+msgid "A restock adds a positive quantity."
+msgstr "Iyo wongera ububiko, ingano igomba kurenga zeru."
+
+#: apps/commerce/stock.py
+msgid "Enter a quantity other than 0."
+msgstr "Andika ingano itari 0."
+
+#: apps/community/services.py
+msgid "Only AgriLink moderators can do this."
+msgstr "Abagenzuzi ba AgriLink ni bo bonyine bashobora gukora ibi."
+
+#: apps/community/services.py
+msgid "Only AgriLink experts can write articles."
+msgstr "Inzobere za AgriLink ni zo zonyine zishobora kwandika inyandiko."
+
+#: apps/community/services.py
+msgid "This article was hidden by a moderator and can't be edited."
+msgstr "Iyi nyandiko yahishwe n'umugenzuzi, ntishobora guhindurwa."
+
+#: apps/community/services.py
+msgid "You can only edit what you wrote."
+msgstr "Ushobora guhindura gusa ibyo wanditse."
+
+#: apps/community/services.py
+msgid "This was hidden by a moderator and can't be edited."
+msgstr "Ibi byahishwe n'umugenzuzi, ntibishobora guhindurwa."
+
+#: apps/community/services.py
+msgid "You can't report your own post."
+msgstr "Ntushobora kumenyesha ikibazo ku byo wanditse ubwawe."
+
+#: apps/community/services.py
+msgid "New answer"
+msgstr "Igisubizo gishya"
+
+#: apps/community/services.py
+msgid "Someone answered your question “{title}”."
+msgstr "Hari uwasubije ikibazo cyawe “{title}”."
+
+#: apps/community/services.py
+msgid "Give a reason; the author sees it."
+msgstr "Tanga impamvu; uwabyanditse arayibona."
+
+#: apps/community/services.py
+msgid "Only Kinyarwanda articles get a language review."
+msgstr "Inyandiko z'Ikinyarwanda ni zo zonyine zisuzumwa ururimi."
+
+#: apps/community/services.py
+msgid "Unknown action."
+msgstr "Icyo gikorwa ntikizwi."
+
+#: apps/cooperatives/emails.py
+msgid "Your cooperative on AgriLink Rwanda"
+msgstr "Koperative yawe kuri AgriLink Rwanda"
+
+#: apps/cooperatives/serializers.py
+msgid "A cooperative with this name already exists."
+msgstr "Hasanzwe hari koperative ifite iri zina."
+
+#: apps/cooperatives/serializers.py
+msgid "This cooperative already has a centre by this name."
+msgstr "Iyi koperative isanzwe ifite ikusanyirizo ryitwa iri zina."
+
+#: apps/cooperatives/services.py
+msgid "Only managers of this cooperative can do this."
+msgstr "Abayobozi b'iyi koperative ni bo bonyine bashobora gukora ibi."
+
+#: apps/cooperatives/services.py
+msgid "Confirm your email address first."
+msgstr "Banza wemeze imeyili yawe."
+
+#: apps/cooperatives/services.py
+msgid "A cooperative needs a manager. Make another member a manager first."
+msgstr "Koperative igomba kugira umuyobozi. Banza ugire undi munyamuryango umuyobozi."
+
+#: apps/cooperatives/services.py
+msgid "You already asked to join or are a member."
+msgstr "Wamaze gusaba kwinjira cyangwa usanzwe uri umunyamuryango."
+
+#: apps/cooperatives/services.py
+msgid "This person is not a member yet."
+msgstr "Uyu muntu ntaraba umunyamuryango."
+
+#: apps/cooperatives/services.py
+msgid "You already have an application waiting for approval."
+msgstr "Usanzwe ufite ubusabe butegereje kwemezwa."
+
+#: apps/cooperatives/services.py
+msgid "The applicant's account is no longer active, so nobody could manage it."
+msgstr "Konti y'uwasabye ntigikora, ku buryo nta wayobora iyi koperative."
+
+#: apps/cooperatives/services.py
+msgid "This name is taken or you already have an application waiting."
+msgstr "Iri zina ryarafashwe cyangwa usanzwe ufite ubusabe butegereje."
+
+#: apps/cooperatives/views.py
+msgid "Request sent."
+msgstr "Ubusabe bwoherejwe."
+
+#: apps/cooperatives/views.py
+msgid "This person is already a member."
+msgstr "Uyu muntu asanzwe ari umunyamuryango."
+
+#: apps/cooperatives/views.py
+msgid "This name is already used."
+msgstr "Iri zina risanzwe rikoreshwa."
+
+#: apps/core/views.py
+msgid "Something went wrong on our side. Please try again."
+msgstr "Habaye ikibazo ku ruhande rwacu. Ongera ugerageze."
+
+#: apps/core/views.py
+msgid "Not found."
+msgstr "Ntibibonetse."
+
+#: apps/crops/serializers.py
+msgid "This crop is already in the list."
+msgstr "Iki gihingwa gisanzwe kiri ku rutonde."
+
+#: apps/crops/serializers.py
+msgid "Give both the season and its year, or neither."
+msgstr "Andika igihembwe n'umwaka wacyo byombi, cyangwa ubireke byombi."
+
+#: apps/crops/serializers.py
+msgid "A harvest cannot be before the planting date."
+msgstr "Isarura ntirishobora kubanziriza itariki yo gutera."
+
+#: apps/crops/serializers.py
+msgid "This date cannot be before the planting date."
+msgstr "Iyi tariki ntishobora kubanziriza iyo gutera."
+
+#: apps/crops/serializers.py
+msgid "The plot cannot change once inputs or harvests are recorded."
+msgstr "Ikibanza ntigishobora guhindurwa iyo inyongeramusaruro cyangwa isarura byamaze kwandikwa."
+
+#: apps/crops/views.py
+msgid "Only farm owners and managers can change crop types and planting cycles."
+msgstr "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora guhindura ibihingwa n'ibyiciro byo guhinga."
+
+#: apps/crops/views.py
+msgid "Only farm owners and managers can record costs."
+msgstr "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora kwandika ikiguzi."
+
+#: apps/crops/views.py
+msgid "Workers can only change records they created themselves."
+msgstr "Abakozi bashobora guhindura gusa ibyo banditse ubwabo."
+
+#: apps/crops/views.py
+msgid "This input has a cost in Finance. Ask an owner or manager to change it."
+msgstr "Iyi nyongeramusaruro ifite ikiguzi mu Mari. Saba nyir'umurima cyangwa umucungamurima kuyihindura."
+
+#: apps/crops/views.py
+msgid "Only farm owners and managers can see crop finances."
+msgstr "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora kubona imari y'ibihingwa."
+
+#: apps/crops/views.py
+msgid "Crops from the shared catalog cannot be changed."
+msgstr "Ibihingwa byo ku rutonde rusange ntibishobora guhindurwa."
+
+#: apps/crops/views.py
+msgid "This cycle has records. Mark it as failed or harvested instead of deleting it."
+msgstr "Iki cyiciro gifite ibyanditswe. Aho kugisiba, andika ko cyahombye cyangwa cyasaruwe."
+
+#: apps/crops/views.py
+msgid "This crop is used by planting cycles and cannot be deleted."
+msgstr "Iki gihingwa gikoreshwa mu byiciro byo guhinga, ntigishobora gusibwa."
+
+#: apps/farms/record_serializers.py
+msgid "This farm already has a plot with this name."
+msgstr "Uyu murima usanzwe ufite ikibanza cyitwa iri zina."
+
+#: apps/farms/record_serializers.py
+msgid "This category cannot be used for {kind} entries."
+msgstr "Iki cyiciro ntigikoreshwa kuri ubu bwoko bw'inyandiko."
+
+#: apps/farms/record_serializers.py
+msgid "This plot does not match the planting cycle's plot."
+msgstr "Iki kibanza si cyo cy'iki cyiciro cyo guhinga."
+
+#: apps/farms/record_views.py
+msgid "Only farm owners and managers can see or record farm finances."
+msgstr "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora kureba cyangwa kwandika imari y'umurima."
+
+#: apps/farms/record_views.py
+msgid "Only farm owners and managers can change plots."
+msgstr "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora guhindura ibibanza."
+
+#: apps/farms/record_views.py
+msgid "Workers can only edit or delete activities they recorded themselves."
+msgstr "Abakozi bashobora guhindura cyangwa gusiba gusa ibikorwa banditse ubwabo."
+
+#: apps/farms/record_views.py
+msgid "This entry was recorded from a crop input, a livestock record, a marketplace order or a transport job. Change or remove it there instead."
+msgstr "Iyi nyandiko yavuye ku nyongeramusaruro, ku matungo, ku cyatumijwe ku isoko cyangwa ku bwikorezi. Yihindurire cyangwa uyikurire aho yavuye."
+
+#: apps/farms/record_views.py
+msgid "The date range may cover at most five years."
+msgstr "Igihe uhisemo ntikigomba kurenza imyaka itanu."
+
+#: apps/farms/scoped.py
+msgid "The end date must not be before the start date."
+msgstr "Itariki yo kurangiza ntishobora kubanziriza iyo gutangira."
+
+#: apps/farms/scoped.py
+msgid "Must be a numeric id."
+msgstr "Hagomba kuba nimero."
+
+#: apps/farms/scoped.py
+msgid "Use the date format YYYY-MM-DD."
+msgstr "Andika itariki muri ubu buryo: YYYY-MM-DD."
+
+#: apps/farms/scoped.py
+msgid "\"{input}\" is not a valid choice."
+msgstr "\"{input}\" ntiri mu byo wahitamo."
+
+#: apps/farms/serializers.py
+msgid "Select a {parent} first."
+msgstr "Banza uhitemo urwego rubanziriza uru."
+
+#: apps/farms/serializers.py
+msgid "This {child} is not in the selected {parent}."
+msgstr "Aha hantu ntihari mu ho wahisemo hejuru."
+
+#: apps/farms/views.py
+msgid "A farm must keep at least one owner. Add another owner first."
+msgstr "Umurima ugomba kugira nibura nyirawo umwe. Banza wongereho undi."
+
+#: apps/farms/views.py
+msgid "Only farm owners and managers can edit the farm."
+msgstr "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora guhindura umurima."
+
+#: apps/farms/views.py
+msgid "Only farm owners can archive the farm."
+msgstr "Ba nyir'umurima ni bo bonyine bashobora kuwubika mu bitagikoreshwa."
+
+#: apps/farms/views.py
+msgid "Only farm owners can change member roles."
+msgstr "Ba nyir'umurima ni bo bonyine bashobora guhindura inshingano z'abawurimo."
+
+#: apps/farms/views.py
+msgid "You are not allowed to add members with this role."
+msgstr "Ntiwemerewe kongeraho umuntu ufite iyi nshingano."
+
+#: apps/farms/views.py
+msgid "You are not allowed to remove this member."
+msgstr "Ntiwemerewe gukuramo uyu muntu."
+
+#: apps/farms/views.py
+msgid "No account with a confirmed email address was found for this email."
+msgstr "Nta konti ifite imeyili yemejwe yabonetse kuri iyi meyili."
+
+#: apps/farms/views.py
+msgid "This person is already a member of this farm."
+msgstr "Uyu muntu asanzwe ari muri uyu murima."
+
+#: apps/livestock/care.py
+msgid "This date is in the future."
+msgstr "Iyi tariki ntiragera."
+
+#: apps/livestock/care.py
+msgid "This date is before the animal arrived."
+msgstr "Iyi tariki ibanziriza igihe itungo ryaziye."
+
+#: apps/livestock/care.py
+msgid "This date is after the animal left the farm."
+msgstr "Iyi tariki iri nyuma y'igihe itungo ryaviriye mu murima."
+
+#: apps/livestock/care.py
+msgid "This date is before the batch started."
+msgstr "Iyi tariki ibanziriza igihe itsinda ryatangiriye."
+
+#: apps/livestock/care_serializers.py
+msgid "Choose either one animal or one batch."
+msgstr "Hitamo itungo rimwe cyangwa itsinda rimwe."
+
+#: apps/livestock/care_serializers.py
+msgid "The next due date must be after the date of this record."
+msgstr "Itariki y'ubutaha igomba kuba nyuma y'itariki y'iyi nyandiko."
+
+#: apps/livestock/care_serializers.py
+msgid "Breeding is recorded on a female."
+msgstr "Kororoka byandikwa ku ngore."
+
+#: apps/livestock/care_serializers.py
+msgid "The sire must be a male."
+msgstr "Isekurume igomba kuba ingabo."
+
+#: apps/livestock/care_serializers.py
+msgid "The sire must be the same species."
+msgstr "Isekurume igomba kuba iyo mu bwoko bumwe."
+
+#: apps/livestock/care_serializers.py
+msgid "The expected birth must be after the mating date."
+msgstr "Itariki yo kubyara igomba kuba nyuma y'iyo kubangurira."
+
+#: apps/livestock/care_serializers.py
+msgid "Give the date of the outcome."
+msgstr "Andika itariki byabereyeho."
+
+#: apps/livestock/care_serializers.py
+msgid "The outcome cannot be before the mating date."
+msgstr "Uko byagenze ntibishobora kubanziriza itariki yo kubangurira."
+
+#: apps/livestock/care_serializers.py
+msgid "This unit cannot be used for {product}."
+msgstr "Iki gipimo ntigikoreshwa kuri uyu musaruro."
+
+#: apps/livestock/care_views.py
+msgid "Workers can only change care records they created that have no cost."
+msgstr "Abakozi bashobora guhindura gusa inyandiko zo kwita ku matungo banditse kandi zidafite ikiguzi."
+
+#: apps/livestock/serializers.py
+msgid "This species is already in the list."
+msgstr "Ubu bwoko bw'itungo busanzwe buri ku rutonde."
+
+#: apps/livestock/serializers.py
+msgid "Another animal on this farm has this tag."
+msgstr "Hari irindi tungo ryo muri uyu murima rifite aka kamenyetso."
+
+#: apps/livestock/serializers.py
+msgid "The birth date cannot be in the future."
+msgstr "Itariki yavukiyeho ntishobora kuba iri imbere."
+
+#: apps/livestock/serializers.py
+msgid "Another batch on this farm has this name."
+msgstr "Hari irindi tsinda ryo muri uyu murima ryitwa iri zina."
+
+#: apps/livestock/serializers.py
+msgid "Movements cannot be recorded in the future."
+msgstr "Impinduka ntizishobora kwandikwa ku itariki iri imbere."
+
+#: apps/livestock/serializers.py
+msgid "Only purchases and sales have a price."
+msgstr "Igiciro cyandikwa gusa ku kugura no kugurisha."
+
+#: apps/livestock/serializers.py
+msgid "An animal cannot be its own mother."
+msgstr "Itungo ntirishobora kuba nyina waryo."
+
+#: apps/livestock/serializers.py
+msgid "The mother must be of the same species."
+msgstr "Nyina igomba kuba iyo mu bwoko bumwe."
+
+#: apps/livestock/serializers.py
+msgid "The mother must be female."
+msgstr "Nyina igomba kuba ingore."
+
+#: apps/livestock/serializers.py
+msgid "The arrival date cannot be before the birth date."
+msgstr "Itariki yaziyeho ntishobora kubanziriza iyo yavukiyeho."
+
+#: apps/livestock/serializers.py
+msgid "Only bought animals have a purchase price."
+msgstr "Amatungo yaguzwe ni yo yonyine agira igiciro yaguzweho."
+
+#: apps/livestock/serializers.py
+msgid "The start date cannot be in the future."
+msgstr "Itariki yo gutangira ntishobora kuba iri imbere."
+
+#: apps/livestock/serializers.py
+msgid "Say whether the correction adds or removes animals."
+msgstr "Hitamo niba gukosora byongera cyangwa bigabanya amatungo."
+
+#: apps/livestock/services.py
+msgid "This would leave the batch with fewer than 0 animals (it has {count})."
+msgstr "Ibi byatuma itsinda rijya munsi ya 0 (ubu ririmo {count})."
+
+#: apps/livestock/services.py
+msgid "This animal is no longer on the farm."
+msgstr "Iri tungo ntirikiri mu murima."
+
+#: apps/livestock/services.py
+msgid "This has recorded movements. Record a sale, death or transfer instead."
+msgstr "Hari impinduka zanditswe. Ahubwo andika ko byagurishijwe, byapfuye cyangwa byimuriwe ahandi."
+
+#: apps/livestock/services.py
+msgid "A batch keeps at least one movement. Delete the batch instead."
+msgstr "Itsinda rigumana nibura impinduka imwe. Ahubwo siba itsinda."
+
+#: apps/livestock/services.py
+msgid "An animal's arrival cannot be removed. Delete the animal instead."
+msgstr "Uko itungo ryaje ntibishobora gukurwaho. Ahubwo siba itungo."
+
+#: apps/livestock/services.py
+msgid "This date is before the animal arrived on the farm."
+msgstr "Iyi tariki ibanziriza igihe itungo ryagereye mu murima."
+
+#: apps/livestock/services.py
+msgid "This has care records. Record a sale, death or transfer instead."
+msgstr "Hari inyandiko zo kwita ku matungo. Ahubwo andika ko byagurishijwe, byapfuye cyangwa byimuriwe ahandi."
+
+#: apps/livestock/views.py
+msgid "Only farm owners and managers can register or change animals and batches."
+msgstr "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora kwandika cyangwa guhindura amatungo n'amatsinda."
+
+#: apps/livestock/views.py
+msgid "Workers can record births and deaths only, without a price."
+msgstr "Abakozi bashobora kwandika gusa ibyavutse n'ibyapfuye, nta giciro."
+
+#: apps/livestock/views.py
+msgid "Only farm owners and managers can change or remove recorded movements."
+msgstr "Ba nyir'umurima n'abacungamurima ni bo bonyine bashobora guhindura cyangwa gukuramo impinduka zanditswe."
+
+#: apps/livestock/views.py
+msgid "Species from the shared catalog cannot be changed."
+msgstr "Amoko y'amatungo yo ku rutonde rusange ntashobora guhindurwa."
+
+#: apps/livestock/views.py
+msgid "This species has animals or batches and cannot be deleted."
+msgstr "Ubu bwoko bufite amatungo cyangwa amatsinda, ntibushobora gusibwa."
+
+#: apps/livestock/views.py
+msgid "An animal's arrival is recorded when it is registered."
+msgstr "Uko itungo ryaje byandikwa igihe ryandikwa bwa mbere."
+
+#: apps/livestock/views.py
+msgid "The arrival cannot be after the departure."
+msgstr "Itariki yaziyeho ntishobora kuba nyuma y'iyo yagendeyeho."
+
+#: apps/livestock/views.py
+msgid "The arrival cannot be before the birth date."
+msgstr "Itariki yaziyeho ntishobora kubanziriza iyo yavukiyeho."
+
+#: apps/livestock/views.py
+msgid "The departure cannot be before the arrival."
+msgstr "Itariki yagendeyeho ntishobora kubanziriza iyo yaziyeho."
+
+#: apps/livestock/views.py
+msgid "An animal movement always counts one animal."
+msgstr "Impinduka y'itungo rimwe ibarwa buri gihe nk'itungo rimwe."
+
+#: apps/locations/views.py
+msgid "Provide level=province or parent=<id>."
+msgstr "Tanga level=province cyangwa parent=<id>."
+
+#: apps/marketplace/messaging.py
+msgid "This message was not found."
+msgstr "Ubu butumwa ntibubonetse."
+
+#: apps/marketplace/messaging.py
+msgid "The message you are replying to was not found."
+msgstr "Ubutumwa ushaka gusubiza ntibubonetse."
+
+#: apps/marketplace/photos.py
+msgid "Photos must be 5 MB or smaller."
+msgstr "Amafoto ntagomba kurenza MB 5."
+
+#: apps/marketplace/photos.py
+msgid "This file is not a valid photo."
+msgstr "Iyi dosiye si ifoto yemewe."
+
+#: apps/marketplace/photos.py
+msgid "Use a JPEG, PNG or WebP photo."
+msgstr "Koresha ifoto ya JPEG, PNG cyangwa WebP."
+
+#: apps/marketplace/photos.py
+msgid "This photo is too large."
+msgstr "Iyi foto ni nini cyane."
+
+#: apps/marketplace/serializers.py
+msgid "Another shop already uses this name."
+msgstr "Hari irindi duka risanzwe rikoresha iri zina."
+
+#: apps/marketplace/serializers.py
+msgid "Close the listings that do not fit this type first."
+msgstr "Banza ufunge ibicuruzwa bidahuye n'ubu bwoko."
+
+#: apps/marketplace/serializers.py
+msgid "Choose one of your own farm records."
+msgstr "Hitamo kimwe mu byanditswe by'umurima wawe."
+
+#: apps/marketplace/serializers.py
+msgid "Write a message or forward one."
+msgstr "Andika ubutumwa cyangwa wohereze ubwo wahawe."
+
+#: apps/marketplace/serializers.py
+msgid "Your shop type ({type}) cannot list this category. Change the shop type in your seller profile."
+msgstr "Ubwoko bw'iduka ryawe ntibwemera iki cyiciro. Hindura ubwoko bw'iduka mu makuru y'iduka ryawe."
+
+#: apps/marketplace/serializers.py
+msgid "Link a listing to at most one farm record."
+msgstr "Huza igicuruzwa n'inyandiko imwe gusa y'umurima."
+
+#: apps/marketplace/services.py
+msgid "Confirm your email address before using the marketplace."
+msgstr "Emeza imeyili yawe mbere yo gukoresha isoko."
+
+#: apps/marketplace/services.py
+msgid "Create your seller profile first."
+msgstr "Banza ufungure iduka."
+
+#: apps/marketplace/services.py
+msgid "This shop is suspended. Contact AgriLink support."
+msgstr "Iri duka ryarahagaritswe. Andikira ubufasha bwa AgriLink."
+
+#: apps/marketplace/services.py
+msgid "You cannot send an inquiry about your own listing."
+msgstr "Ntushobora kwandika ubaza ku gicuruzwa cyawe bwite."
+
+#: apps/marketplace/services.py
+msgid "New inquiry"
+msgstr "Ikibazo gishya cy'umuguzi"
+
+#: apps/marketplace/services.py
+msgid "You already have an open inquiry about this listing."
+msgstr "Usanzwe ufite ikiganiro gifunguye kuri iki gicuruzwa."
+
+#: apps/marketplace/services.py
+msgid "A buyer sent an inquiry about your listing “{title}”."
+msgstr "Umuguzi yabajije ku gicuruzwa cyawe “{title}”."
+
+#: apps/marketplace/services.py
+msgid "New reply"
+msgstr "Igisubizo gishya"
+
+#: apps/marketplace/services.py
+msgid "There is a new message about “{title}”."
+msgstr "Hari ubutumwa bushya kuri “{title}”."
+
+#: apps/marketplace/views.py
+msgid "Enter a positive number."
+msgstr "Andika umubare urenze zeru."
+
+#: apps/marketplace/views.py
+msgid "You already have a seller profile."
+msgstr "Usanzwe ufite iduka."
+
+#: apps/marketplace/views.py
+msgid "This listing has inquiries. Close it instead of deleting it."
+msgstr "Iki gicuruzwa gifite ibiganiro by'abaguzi. Aho kugisiba, gifunge."
+
+#: apps/marketplace/views.py
+msgid "Enter a number."
+msgstr "Andika umubare."
+
+#: apps/marketplace/views.py
+msgid "Enter a quantity greater than 0."
+msgstr "Andika ingano irenze 0."
+
+#: apps/marketplace/views.py
+msgid "Choose a photo to upload."
+msgstr "Hitamo ifoto wohereza."
+
+#: apps/marketplace/views.py
+msgid "A listing can have at most {max} photos."
+msgstr "Igicuruzwa ntigishobora kurenza amafoto {max}."
+
+#: apps/monitoring/views.py
+msgid "It already has the badge."
+msgstr "Gisanzwe gifite ikimenyetso."
+
+#: apps/monitoring/views.py
+msgid "It has no badge to remove."
+msgstr "Nta kimenyetso gifite cyakurwaho."
+
+#: apps/monitoring/views.py
+msgid "This cooperative is already suspended."
+msgstr "Iyi koperative isanzwe ihagaritswe."
+
+#: apps/monitoring/views.py
+msgid "This cooperative is not suspended."
+msgstr "Iyi koperative ntihagaritswe."
+
+#: apps/monitoring/views.py
+msgid "This registration was already decided or does not exist."
+msgstr "Uku kwiyandikisha kwafatiwe icyemezo cyangwa ntikubaho."
+
+#: apps/monitoring/views.py
+msgid "Account approved."
+msgstr "Konti yemejwe."
+
+#: apps/monitoring/views.py
+msgid "Registration rejected."
+msgstr "Kwiyandikisha kwanzwe."
+
+#: apps/monitoring/views.py
+msgid "Badge given."
+msgstr "Ikimenyetso cyatanzwe."
+
+#: apps/monitoring/views.py
+msgid "Badge removed."
+msgstr "Ikimenyetso cyakuweho."
+
+#: apps/monitoring/views.py
+msgid "This application was already decided or does not exist."
+msgstr "Ubu busabe bwafatiwe icyemezo cyangwa ntibubaho."
+
+#: apps/monitoring/views.py
+msgid "Cooperative approved."
+msgstr "Koperative yemejwe."
+
+#: apps/monitoring/views.py
+msgid "Cooperative rejected."
+msgstr "Koperative yanzwe."
+
+#: apps/monitoring/views.py
+msgid "Suspended."
+msgstr "Yahagaritswe."
+
+#: apps/monitoring/views.py
+msgid "Suspension lifted."
+msgstr "Ihagarikwa ryakuweho."
+
+#: apps/monitoring/views.py
+msgid "This request was already decided or does not exist."
+msgstr "Ubu busabe bwafatiwe icyemezo cyangwa ntibubaho."
+
+#: apps/monitoring/views.py
+msgid "Role added."
+msgstr "Inshingano yongeweho."
+
+#: apps/monitoring/views.py
+msgid "Request rejected."
+msgstr "Ubusabe bwanzwe."
+
+#: apps/transport/chats.py
+msgid "This transport company is suspended, so no new messages can be sent."
+msgstr "Iki kigo cy'ubwikorezi cyarahagaritswe, ku buryo nta butumwa bushya bwoherezwa."
+
+#: apps/transport/chats.py
+msgid "A customer sent your transport company a message."
+msgstr "Umukiriya yoherereje ubutumwa ikigo cyawe cy'ubwikorezi."
+
+#: apps/transport/chats.py
+msgid "You cannot send a message to your own company."
+msgstr "Ntushobora koherereza ubutumwa ikigo cyawe bwite."
+
+#: apps/transport/chats.py
+msgid "There is a new message from “{name}”."
+msgstr "Hari ubutumwa bushya bwa “{name}”."
+
+#: apps/transport/chats.py
+msgid "New message"
+msgstr "Ubutumwa bushya"
+
+#: apps/transport/serializers.py
+msgid "Another transport provider already uses this name."
+msgstr "Hari ikindi kigo cy'ubwikorezi gisanzwe gikoresha iri zina."
+
+#: apps/transport/serializers.py
+msgid "Choose at least one district you serve."
+msgstr "Hitamo nibura akarere kamwe ukoreramo."
+
+#: apps/transport/serializers.py
+msgid "Choose at most 30 districts."
+msgstr "Hitamo uturere tutarenze 30."
+
+#: apps/transport/serializers.py
+msgid "Enter a load greater than 0, or leave it empty."
+msgstr "Andika uburemere burenze 0, cyangwa uhasige ubusa."
+
+#: apps/transport/serializers.py
+msgid "Choose today or a later date."
+msgstr "Hitamo uyu munsi cyangwa itariki iri imbere."
+
+#: apps/transport/serializers.py
+msgid "Describe what needs to be transported."
+msgstr "Sobanura ibigomba gutwarwa."
+
+#: apps/transport/serializers.py
+msgid "Choose one of your own marketplace orders."
+msgstr "Hitamo kimwe mu byo watumije cyangwa wagurishije ku isoko."
+
+#: apps/transport/services.py
+msgid "This transport profile is suspended. Contact AgriLink support."
+msgstr "Uyu mwirondoro w'ubwikorezi warahagaritswe. Andikira ubufasha bwa AgriLink."
+
+#: apps/transport/services.py
+msgid "New transport request"
+msgstr "Ubusabe bushya bw'ubwikorezi"
+
+#: apps/transport/services.py
+msgid "You received a new transport request."
+msgstr "Wabonye ubusabe bushya bw'ubwikorezi."
+
+#: apps/transport/services.py
+msgid "Only the provider sends a quote."
+msgstr "Utwara ni we wenyine wohereza igiciro."
+
+#: apps/transport/services.py
+msgid "Transport quote"
+msgstr "Igiciro cy'ubwikorezi"
+
+#: apps/transport/services.py
+msgid "Only the provider declines a request."
+msgstr "Utwara ni we wenyine wanga ubusabe."
+
+#: apps/transport/services.py
+msgid "Only the provider records the pickup."
+msgstr "Utwara ni we wenyine wandika ko yabifashe."
+
+#: apps/transport/services.py
+msgid "Load picked up"
+msgstr "Ibyo gutwara byafashwe"
+
+#: apps/transport/services.py
+msgid "Only the provider records the delivery."
+msgstr "Utwara ni we wenyine wandika ko yabigejejeyo."
+
+#: apps/transport/services.py
+msgid "Load delivered"
+msgstr "Ibyo gutwara byagejejweyo"
+
+#: apps/transport/services.py
+msgid "Only the requester accepts the quote."
+msgstr "Uwasabye ni we wenyine wemera igiciro."
+
+#: apps/transport/services.py
+msgid "Quote accepted"
+msgstr "Igiciro cyemewe"
+
+#: apps/transport/services.py
+msgid "This provider is not taking new requests at the moment."
+msgstr "Uyu utwara ntiyakira ubusabe bushya muri iki gihe."
+
+#: apps/transport/services.py
+msgid "A quote can only be sent before the request is scheduled."
+msgstr "Igiciro cyoherezwa gusa mbere y'uko akazi gateganywa."
+
+#: apps/transport/services.py
+msgid "You received a quote for transport request #{id}."
+msgstr "Wabonye igiciro cy'ubusabe bw'ubwikorezi #{id}."
+
+#: apps/transport/services.py
+msgid "Only requests that are not scheduled yet can be declined."
+msgstr "Ubusabe butarateganywa ni bwo bwonyine bushobora kwangwa."
+
+#: apps/transport/services.py
+msgid "The requester has to accept the quote first."
+msgstr "Uwasabye agomba kubanza kwemera igiciro."
+
+#: apps/transport/services.py
+msgid "The provider picked up the load for request #{id}."
+msgstr "Utwara yafashe ibyo mu busabe #{id}."
+
+#: apps/transport/services.py
+msgid "Record the pickup first."
+msgstr "Banza wandike ko wabifashe."
+
+#: apps/transport/services.py
+msgid "The provider marked request #{id} as delivered."
+msgstr "Utwara yanditse ko ibyo mu busabe #{id} byagejejweyo."
+
+#: apps/transport/services.py
+msgid "There is no quote to accept."
+msgstr "Nta giciro gihari cyo kwemera."
+
+#: apps/transport/services.py
+msgid "Your quote for request #{id} was accepted."
+msgstr "Igiciro watanze ku busabe #{id} cyemewe."
+
+#: apps/transport/services.py
+msgid "A request can only be cancelled before pickup."
+msgstr "Ubusabe buhagarikwa gusa mbere y'uko ibintu bifatwa."
+
+#: apps/transport/services.py
+msgid "Decline the request instead."
+msgstr "Ahubwo anga ubusabe."
+
+#: apps/transport/services.py
+msgid "Transport request declined"
+msgstr "Ubusabe bw'ubwikorezi bwanzwe"
+
+#: apps/transport/services.py
+msgid "Transport request #{id} was declined."
+msgstr "Ubusabe bw'ubwikorezi #{id} bwanzwe."
+
+#: apps/transport/services.py
+msgid "Transport request cancelled"
+msgstr "Ubusabe bw'ubwikorezi bwahagaritswe"
+
+#: apps/transport/services.py
+msgid "Transport request #{id} was cancelled."
+msgstr "Ubusabe bw'ubwikorezi #{id} bwahagaritswe."
+
+#: apps/transport/services.py
+msgid "Only delivered requests can be recorded in farm finance."
+msgstr "Ubwikorezi bwarangiye ni bwo bwonyine bwandikwa mu mari y'umurima."
+
+#: apps/transport/services.py
+msgid "This job is already recorded in another farm. Remove it there first."
+msgstr "Aka kazi kanditswe mu wundi murima. Banza ugakureyo."
+
+#: apps/transport/services.py
+msgid "You cannot send a transport request to yourself."
+msgstr "Ntushobora kwiyoherereza ubusabe bw'ubwikorezi."
+
+#: apps/transport/services.py
+msgid "This provider does not serve the pickup or drop-off district."
+msgstr "Uyu utwara ntakorera mu karere bifatirwamo cyangwa bigezwamo."
+
+#: apps/transport/views.py
+msgid "You already have a transport profile."
+msgstr "Usanzwe ufite umwirondoro w'ubwikorezi."
+
+#: apps/accounts/templates/accounts/email/password_reset.html
+msgid "Use this link to choose a new password."
+msgstr "Koresha uyu murongo uhitemo ijambobanga rishya."
+
+#: apps/accounts/templates/accounts/email/password_reset.html
+msgid "Reset your password"
+msgstr "Hindura ijambobanga ryawe"
+
+#: apps/accounts/templates/accounts/email/password_reset.html
+#, python-format
+msgid "Hello %(name)s,"
+msgstr "Muraho %(name)s,"
+
+#: apps/accounts/templates/accounts/email/password_reset.html
+msgid "Hello,"
+msgstr "Muraho,"
+
+#: apps/accounts/templates/accounts/email/password_reset.html
+#, python-format
+msgid "We received a request to reset the password for your %(app_name)s account. Choose a new password with the button below."
+msgstr "Twakiriye ubusabe bwo guhindura ijambobanga rya konti yawe ya %(app_name)s. Hitamo ijambobanga rishya ukoresheje buto iri hasi."
+
+#: apps/accounts/templates/accounts/email/password_reset.html
+msgid "Choose a new password"
+msgstr "Hitamo ijambobanga rishya"
+
+#: apps/accounts/templates/accounts/email/password_reset.html
+#, python-format
+msgid "The link expires in %(expires)s and can be used once."
+msgstr "Uyu murongo umara %(expires)s kandi ukoreshwa rimwe gusa."
+
+#: apps/accounts/templates/accounts/email/password_reset.html
+msgid "If you did not request a reset, you can ignore this email; your password will not change."
+msgstr "Niba atari wowe wabisabye, irengagize iyi meyili; ijambobanga ryawe ntirizahinduka."
+
+#: apps/accounts/templates/accounts/email/password_reset.txt
+#, python-format
+msgid "We received a request to reset the password for your %(app_name)s account. Open this link to choose a new password:"
+msgstr "Twakiriye ubusabe bwo guhindura ijambobanga rya konti yawe ya %(app_name)s. Fungura uyu murongo uhitemo ijambobanga rishya:"
+
+#: apps/accounts/templates/accounts/email/password_reset.txt
+#, python-format
+msgid "The link expires in %(expires)s and can be used once. If you did not request a reset, you can ignore this email; your password will not change."
+msgstr "Uyu murongo umara %(expires)s kandi ukoreshwa rimwe gusa. Niba atari wowe wabisabye, irengagize iyi meyili; ijambobanga ryawe ntirizahinduka."
+
+#: apps/accounts/templates/accounts/email/password_reset.txt
+#, python-format
+msgid "This is an automatic message from %(app_name)s. Please do not reply."
+msgstr "Ubu ni ubutumwa bwikoresha bwa %(app_name)s. Ntusubize iyi meyili."
+
+#: apps/accounts/templates/accounts/email/registration_approved.html
+msgid "Your account is approved."
+msgstr "Konti yawe yemejwe."
+
+#: apps/accounts/templates/accounts/email/registration_approved.html
+msgid "Your account is approved"
+msgstr "Konti yawe yemejwe"
+
+#: apps/accounts/templates/accounts/email/registration_approved.html
+#, python-format
+msgid "An administrator approved your %(app_name)s account. You can now sign in."
+msgstr "Umuyobozi yemeje konti yawe ya %(app_name)s. Ubu ushobora kwinjira."
+
+#: apps/accounts/templates/accounts/email/registration_approved.html
+msgid "Sign in"
+msgstr "Injira"
+
+#: apps/accounts/templates/accounts/email/registration_rejected.html
+msgid "Your registration was not approved"
+msgstr "Kwiyandikisha kwawe ntikwemejwe"
+
+#: apps/accounts/templates/accounts/email/registration_rejected.html
+#, python-format
+msgid "An administrator reviewed your %(app_name)s registration and did not approve it. You cannot sign in with this account."
+msgstr "Umuyobozi yasuzumye kwiyandikisha kwawe kuri %(app_name)s ntiyakwemeza. Ntushobora kwinjira ukoresheje iyi konti."
+
+#: apps/accounts/templates/accounts/email/role_decision.html
+msgid "Your new role is approved."
+msgstr "Inshingano yawe nshya yemejwe."
+
+#: apps/accounts/templates/accounts/email/role_decision.html
+msgid "Your role request was not approved."
+msgstr "Ubusabe bwawe bw'inshingano ntibwemejwe."
+
+#: apps/accounts/templates/accounts/email/role_decision.html
+msgid "Your new role is approved"
+msgstr "Inshingano yawe nshya yemejwe"
+
+#: apps/accounts/templates/accounts/email/role_decision.html
+msgid "Your role request was not approved"
+msgstr "Ubusabe bwawe bw'inshingano ntibwemejwe"
+
+#: apps/accounts/templates/accounts/email/role_decision.html
+#, python-format
+msgid "An administrator approved your request. You now also have the %(role)s role on %(app_name)s. Your other roles have not changed."
+msgstr "Umuyobozi yemeje ubusabe bwawe. Ubu ufite n'inshingano ya %(role)s kuri %(app_name)s. Izindi nshingano zawe ntizahindutse."
+
+#: apps/accounts/templates/accounts/email/role_decision.html
+#, python-format
+msgid "An administrator did not approve your request for the %(role)s role on %(app_name)s. Your account and other roles have not changed."
+msgstr "Umuyobozi ntiyemeje ubusabe bwawe bw'inshingano ya %(role)s kuri %(app_name)s. Konti yawe n'izindi nshingano zawe ntibyahindutse."
+
+#: apps/accounts/templates/accounts/email/role_decision.html
+#, python-format
+msgid "Note from the administrator: %(note)s"
+msgstr "Ubutumwa bw'umuyobozi: %(note)s"
+
+#: apps/accounts/templates/accounts/email/role_decision.html
+msgid "Open my account"
+msgstr "Fungura konti yanjye"
+
+#: apps/accounts/templates/accounts/email/verify_email.html
+msgid "Confirm your email address to finish setting up your account."
+msgstr "Emeza imeyili yawe kugira ngo urangize gutegura konti yawe."
+
+#: apps/accounts/templates/accounts/email/verify_email.html
+msgid "Confirm your email address"
+msgstr "Emeza imeyili yawe"
+
+#: apps/accounts/templates/accounts/email/verify_email.html
+#, python-format
+msgid "Welcome to %(app_name)s. Please confirm your email address. A confirmed email lets you join other farms, open a shop and use the marketplace."
+msgstr "Murakaza neza kuri %(app_name)s. Emeza imeyili yawe. Imeyili yemejwe ituma ushobora kujya mu mirima y'abandi, gufungura iduka no gukoresha isoko."
+
+#: apps/accounts/templates/accounts/email/verify_email.html
+msgid "Confirm email address"
+msgstr "Emeza imeyili"
+
+#: apps/accounts/templates/accounts/email/verify_email.html
+#, python-format
+msgid "The link expires in %(expires)s."
+msgstr "Uyu murongo umara %(expires)s."
+
+#: apps/accounts/templates/accounts/email/verify_email.html
+#, python-format
+msgid "If you did not create an %(app_name)s account, you can ignore this email."
+msgstr "Niba atari wowe wafunguye konti ya %(app_name)s, irengagize iyi meyili."
+
+#: apps/accounts/templates/accounts/email/verify_email.txt
+#, python-format
+msgid "Welcome to %(app_name)s. Please confirm your email address by opening this link:"
+msgstr "Murakaza neza kuri %(app_name)s. Emeza imeyili yawe ufungura uyu murongo:"
+
+#: apps/accounts/templates/accounts/email/verify_email.txt
+#, python-format
+msgid "The link expires in %(expires)s. A confirmed email lets you join other farms, open a shop and use the marketplace."
+msgstr "Uyu murongo umara %(expires)s. Imeyili yemejwe ituma ushobora kujya mu mirima y'abandi, gufungura iduka no gukoresha isoko."
+
+#: apps/cooperatives/templates/cooperatives/email/decision.html
+msgid "Your cooperative is approved."
+msgstr "Koperative yawe yemejwe."
+
+#: apps/cooperatives/templates/cooperatives/email/decision.html
+msgid "Your cooperative was not approved."
+msgstr "Koperative yawe ntiyemejwe."
+
+#: apps/cooperatives/templates/cooperatives/email/decision.html
+msgid "Your cooperative is approved"
+msgstr "Koperative yawe yemejwe"
+
+#: apps/cooperatives/templates/cooperatives/email/decision.html
+msgid "Your cooperative was not approved"
+msgstr "Koperative yawe ntiyemejwe"
+
+#: apps/cooperatives/templates/cooperatives/email/decision.html
+#, python-format
+msgid "An administrator approved %(name)s on %(app_name)s. You are its manager and can now accept members."
+msgstr "Umuyobozi wa sisitemu yemeje %(name)s kuri %(app_name)s. Ni wowe muyobozi wayo, kandi ubu ushobora kwakira abanyamuryango."
+
+#: apps/cooperatives/templates/cooperatives/email/decision.html
+#, python-format
+msgid "An administrator did not approve %(name)s on %(app_name)s. You can correct the details and apply again."
+msgstr "Umuyobozi wa sisitemu ntiyemeje %(name)s kuri %(app_name)s. Ushobora gukosora amakuru ukongera ugasaba."
+
+#: apps/cooperatives/templates/cooperatives/email/decision.html
+#, python-format
+msgid "Note from the administrator: %(decision_note)s"
+msgstr "Ubutumwa bw'umuyobozi: %(decision_note)s"
+
+#: apps/cooperatives/templates/cooperatives/email/decision.html
+msgid "Open the cooperative portal"
+msgstr "Fungura urubuga rwa koperative"
+
+#: apps/cooperatives/templates/cooperatives/email/decision.html
+msgid "Open my cooperatives"
+msgstr "Fungura koperative zanjye"
+
+#: apps/core/templates/emails/_button.html
+msgid "If the button does not work, copy this link into your browser:"
+msgstr "Niba buto idakora, koporora uyu murongo uwushyire muri mushakisha yawe:"
+
+#: apps/core/templates/emails/notification.html
+msgid "The details are only in the app, so sign in to read and reply."
+msgstr "Ibisobanuro birambuye biri muri porogaramu gusa; injira ubisome kandi usubize."
+
+#: apps/core/templates/emails/notification.html
+#, python-format
+msgid "Open %(app_name)s"
+msgstr "Fungura %(app_name)s"
+
+#: apps/core/templates/emails/notification.html
+#, python-format
+msgid "You receive this email because of activity on your %(app_name)s account. This is an automatic message; please do not reply."
+msgstr "Wohererejwe iyi meyili kubera ibyabereye kuri konti yawe ya %(app_name)s. Ni ubutumwa bwikoresha; ntuyisubize."
+
+#: apps/core/templates/emails/notification.txt
+#, python-format
+msgid "Open %(app_name)s to read and reply: %(link)s"
+msgstr "Fungura %(app_name)s usome kandi usubize: %(link)s"
+
+#: Django / REST framework
+msgid "This field is required."
+msgstr "Aha hagomba kuzuzwa."
+
+#: Django / REST framework
+msgid "This field may not be null."
+msgstr "Aha hagomba kuzuzwa."
+
+#: Django / REST framework
+msgid "Must be a valid boolean."
+msgstr "Hitamo yego cyangwa oya."
+
+#: Django / REST framework
+msgid "Not a valid string."
+msgstr "Andika amagambo."
+
+#: Django / REST framework
+msgid "Ensure this field has no more than {max_length} characters."
+msgstr "Ntihagomba kurenza inyuguti {max_length}."
+
+#: Django / REST framework
+msgid "Ensure this field has at least {min_length} characters."
+msgstr "Andika nibura inyuguti {min_length}."
+
+#: Django / REST framework
+msgid "Enter a valid email address."
+msgstr "Andika imeyili yuzuye neza, urugero izina@urugero.com."
+
+#: Django / REST framework
+msgid "A valid integer is required."
+msgstr "Andika umubare wuzuye."
+
+#: Django / REST framework
+msgid "A valid number is required."
+msgstr "Andika umubare."
+
+#: Django / REST framework
+msgid "Ensure this value is less than or equal to {max_value}."
+msgstr "Umubare ntugomba kurenza {max_value}."
+
+#: Django / REST framework
+msgid "Ensure this value is greater than or equal to {min_value}."
+msgstr "Umubare ugomba kuba nibura {min_value}."
+
+#: Django / REST framework
+msgid "Ensure that there are no more than {max_digits} digits in total."
+msgstr "Umubare ntugomba kurenza imibare {max_digits} yose hamwe."
+
+#: Django / REST framework
+msgid "Ensure that there are no more than {max_decimal_places} decimal places."
+msgstr "Nyuma y'akadomo ntihagomba kurenza imibare {max_decimal_places}."
+
+#: Django / REST framework
+msgid "Ensure that there are no more than {max_whole_digits} digits before the decimal point."
+msgstr "Mbere y'akadomo ntihagomba kurenza imibare {max_whole_digits}."
+
+#: Django / REST framework
+msgid "String value too large."
+msgstr "Ibyo wanditse ni birebire cyane."
+
+#: Django / REST framework
+msgid "Date has wrong format. Use one of these formats instead: {format}."
+msgstr "Itariki yanditse nabi. Koresha ubu buryo: {format}."
+
+#: Django / REST framework
+msgid "This selection may not be empty."
+msgstr "Hitamo nibura kimwe."
+
+#: Django / REST framework
+msgid "This list may not be empty."
+msgstr "Hitamo nibura kimwe."
+
+#: Django / REST framework
+msgid "Ensure this field has no more than {max_length} elements."
+msgstr "Ntuhitemo ibirenze {max_length}."
+
+#: Django / REST framework
+msgid "Ensure this field has at least {min_length} elements."
+msgstr "Hitamo nibura {min_length}."
+
+#: Django / REST framework
+msgid "No file was submitted."
+msgstr "Nta dosiye yoherejwe."
+
+#: Django / REST framework
+msgid "The submitted data was not a file. Check the encoding type on the form."
+msgstr "Ibyoherejwe si dosiye."
+
+#: Django / REST framework
+msgid "The submitted file is empty."
+msgstr "Dosiye yoherejwe nta kirimo."
+
+#: Django / REST framework
+msgid "Upload a valid image. The file you uploaded was either not an image or a corrupted image."
+msgstr "Iyi dosiye si ifoto yemewe."
+
+#: Django / REST framework
+msgid "Invalid pk \"{pk_value}\" - object does not exist."
+msgstr "Ibyo wahisemo ntibikibaho. Ongera uhitemo."
+
+#: Django / REST framework
+msgid "Incorrect type. Expected pk value, received {data_type}."
+msgstr "Ibyo wahisemo si byo. Ongera uhitemo."
+
+#: Django / REST framework
+msgid "Null characters are not allowed."
+msgstr "Harimo inyuguti zitemewe."
+
+#: Django / REST framework
+msgid "This field must be unique."
+msgstr "Ibi bisanzwe bikoreshwa."
+
+#: Django / REST framework
+msgid "The fields {field_names} must make a unique set."
+msgstr "Ibi bisanzwe byanditswe."
+
+#: Django / REST framework
+msgid "Invalid input."
+msgstr "Ibyo wujuje si byo."
+
+#: Django / REST framework
+msgid "Malformed request."
+msgstr "Ibyoherejwe ntibyumvikana."
+
+#: Django / REST framework
+msgid "Authentication credentials were not provided."
+msgstr "Banza winjire muri konti yawe."
+
+#: Django / REST framework
+msgid "Incorrect authentication credentials."
+msgstr "Ibyo winjiriyeho si byo."
+
+#: Django / REST framework
+msgid "You do not have permission to perform this action."
+msgstr "Nta burenganzira ufite bwo gukora ibi."
+
+#: Django / REST framework
+msgid "A server error occurred."
+msgstr "Habaye ikibazo ku ruhande rwacu."
+
+#: Django / REST framework
+msgid "Request was throttled."
+msgstr "Wagerageje inshuro nyinshi."
+
+#: Django / REST framework
+#, python-format
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "Ijambobanga risa cyane na: %(verbose_name)s."
+
+#: Django / REST framework
+msgid "This password is too common."
+msgstr "Iri jambobanga rizwi na benshi."
+
+#: Django / REST framework
+msgid "This password is entirely numeric."
+msgstr "Ijambobanga ntirigomba kuba imibare gusa."
+
+#: Django / REST framework
+msgid "first name"
+msgstr "izina rya mbere"
+
+#: Django / REST framework
+msgid "last name"
+msgstr "irindi zina"
+
+#: Django / REST framework
+msgid "Expected available in {wait} second."
+msgid_plural "Expected available in {wait} seconds."
+msgstr[0] "Ongera ugerageze nyuma y'isegonda {wait}."
+msgstr[1] "Ongera ugerageze nyuma y'amasegonda {wait}."
+
+#: Django / REST framework
+#, python-format
+msgid "This password is too short. It must contain at least %d character."
+msgid_plural "This password is too short. It must contain at least %d characters."
+msgstr[0] "Ijambobanga ni rigufi cyane. Rigomba kugira nibura inyuguti %d."
+msgstr[1] "Ijambobanga ni rigufi cyane. Rigomba kugira nibura inyuguti %d."

@@ -8,6 +8,8 @@ import logging
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.text import format_lazy
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.accounts.models import ApprovalStatus, PlatformRole, RoleRequest, User, UserRole
@@ -15,9 +17,9 @@ from apps.accounts.models import ApprovalStatus, PlatformRole, RoleRequest, User
 audit = logging.getLogger("agrilink.audit")
 
 ROLE_NEEDED = {
-    PlatformRole.FARMER: "You need the Farmer role to register a farm.",
-    PlatformRole.SUPPLIER: "You need the Farmer or Supplier role to open a shop.",
-    PlatformRole.TRANSPORTER: "You need the Transport company role to offer transport.",
+    PlatformRole.FARMER: _("You need the Farmer role to register a farm."),
+    PlatformRole.SUPPLIER: _("You need the Farmer or Supplier role to open a shop."),
+    PlatformRole.TRANSPORTER: _("You need the Transport company role to offer transport."),
 }
 
 
@@ -26,7 +28,7 @@ def has_role(user: User, *roles: str) -> bool:
 
 
 def _need(role: str) -> PermissionDenied:
-    return PermissionDenied(f"{ROLE_NEEDED[role]} Ask for it under Account.")
+    return PermissionDenied(format_lazy("{} {}", ROLE_NEEDED[role], _("Ask for it under Account.")))
 
 
 def require_farm_role(user: User) -> None:
@@ -48,14 +50,14 @@ def require_transport_role(user: User) -> None:
 
 def request_role(user: User, role: str, reason: str) -> RoleRequest:
     if user.is_superuser:
-        raise PermissionDenied("Administrators don't use platform roles.")
+        raise PermissionDenied(_("Administrators don't use platform roles."))
     if has_role(user, role):
-        raise ValidationError({"role": ["You already have this role."]})
+        raise ValidationError({"role": [_("You already have this role.")]})
     try:
         with transaction.atomic():
             request = RoleRequest.objects.create(user=user, role=role, reason=reason)
     except IntegrityError:
-        raise ValidationError({"role": ["You already asked for this role."]}) from None
+        raise ValidationError({"role": [_("You already asked for this role.")]}) from None
     audit.info("role.requested user=%s role=%s request=%s", user.pk, role, request.pk)
     return request
 

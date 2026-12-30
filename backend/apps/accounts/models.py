@@ -132,10 +132,10 @@ class PlatformRole(models.TextChoices):
     private data.
     """
 
-    FARMER = "farmer", "Farmer"
-    BUYER = "buyer", "Buyer"
-    SUPPLIER = "supplier", "Supplier"
-    TRANSPORTER = "transporter", "Transport company"
+    FARMER = "farmer", _("Farmer")
+    BUYER = "buyer", _("Buyer")
+    SUPPLIER = "supplier", _("Supplier")
+    TRANSPORTER = "transporter", _("Transport company")
 
 
 class UserRole(models.Model):

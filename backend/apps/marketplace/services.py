@@ -6,6 +6,8 @@ from datetime import timedelta
 from django.db import IntegrityError, transaction
 from django.db.models import F, OuterRef, Q, Subquery
 from django.utils import timezone
+from django.utils.text import format_lazy
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from apps.core.emails import frontend_link, send_to_user
@@ -23,9 +25,9 @@ from apps.marketplace.models import (
 
 audit = logging.getLogger("agrilink.audit")
 
-EMAIL_REQUIRED = "Confirm your email address before using the marketplace."
-NO_PROFILE = "Create your seller profile first."
-SUSPENDED = "This shop is suspended. Contact AgriLink support."
+EMAIL_REQUIRED = _("Confirm your email address before using the marketplace.")
+NO_PROFILE = _("Create your seller profile first.")
+SUSPENDED = _("This shop is suspended. Contact AgriLink support.")
 
 
 def require_confirmed_email(user) -> None:
@@ -63,7 +65,7 @@ def notify(user, subject: str, line: str, path: str = "/messages") -> None:
     send_to_user(
         user,
         kind="notification",
-        subject=f"{subject} — AgriLink Rwanda",
+        subject=format_lazy("{} — AgriLink Rwanda", subject),
         template="emails/notification",
         context={"heading": subject, "line": line, "link": frontend_link(path)},
     )
@@ -75,7 +77,7 @@ def start_inquiry(
     listing: Listing, buyer, body: str, quantity, *, forwarded: bool = False
 ) -> Inquiry:
     if listing.seller.user_id == buyer.pk:
-        raise ValidationError({"detail": "You cannot send an inquiry about your own listing."})
+        raise ValidationError({"detail": _("You cannot send an inquiry about your own listing.")})
     now = timezone.now()
     try:
         with transaction.atomic():
@@ -94,7 +96,7 @@ def start_inquiry(
         )
         raise ValidationError(
             {
-                "detail": "You already have an open inquiry about this listing.",
+                "detail": _("You already have an open inquiry about this listing."),
                 "inquiry": existing.values_list("pk", flat=True).first(),
             }
         ) from None
@@ -103,8 +105,10 @@ def start_inquiry(
     transaction.on_commit(
         lambda: notify(
             listing.seller.user,
-            "New inquiry",
-            f"A buyer sent an inquiry about your listing “{listing.title}”.",
+            _("New inquiry"),
+            format_lazy(
+                _("A buyer sent an inquiry about your listing “{title}”."), title=listing.title
+            ),
             f"/messages/{inquiry.pk}",
         )
     )
@@ -152,7 +156,7 @@ def add_message(
 ) -> InquiryMessage:
     inquiry = Inquiry.objects.select_for_update().get(pk=inquiry.pk)
     if inquiry.status == InquiryStatus.CLOSED:
-        raise ValidationError({"detail": "This inquiry is closed."})
+        raise ValidationError({"detail": _("This inquiry is closed.")})
     answered = replied_message(inquiry, reply_to)
     role = role_in(inquiry, user)
     send_email = should_email(inquiry, user, "seller" if role == "buyer" else "buyer")
@@ -170,8 +174,8 @@ def add_message(
         transaction.on_commit(
             lambda: notify(
                 recipient,
-                "New reply",
-                f"There is a new message about “{title}”.",
+                _("New reply"),
+                format_lazy(_("There is a new message about “{title}”."), title=title),
                 f"/messages/{inquiry.pk}",
             )
         )
@@ -185,7 +189,7 @@ def react(inquiry: Inquiry, user, message_id: int, emoji: str | None) -> None:
     if message is None:
         raise NotFound
     if inquiry.status == InquiryStatus.CLOSED:
-        raise ValidationError({"detail": "This inquiry is closed."})
+        raise ValidationError({"detail": _("This inquiry is closed.")})
     set_reaction(message, user, emoji)
 
 

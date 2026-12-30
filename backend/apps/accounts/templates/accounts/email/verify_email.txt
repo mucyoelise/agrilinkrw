@@ -1,14 +1,14 @@
-{% autoescape off %}Hello{% if user.first_name %} {{ user.first_name }}{% endif %},
+{% load i18n %}{% autoescape off %}{% if user.first_name %}{% blocktranslate with name=user.first_name %}Hello {{ name }},{% endblocktranslate %}{% else %}{% translate "Hello," %}{% endif %}
 
-Welcome to {{ app_name }}. Please confirm your email address by opening this link:
+{% blocktranslate trimmed %}Welcome to {{ app_name }}. Please confirm your email address by opening this link:{% endblocktranslate %}
 
 {{ link }}
 
-The link expires in {{ expires }}. A confirmed email lets you join other farms, open a shop
-and use the marketplace.
+{% blocktranslate trimmed %}The link expires in {{ expires }}. A confirmed email lets you join other farms, open a shop
+and use the marketplace.{% endblocktranslate %}
 
-If you did not create an {{ app_name }} account, you can ignore this email.
+{% blocktranslate trimmed %}If you did not create an {{ app_name }} account, you can ignore this email.{% endblocktranslate %}
 
 --
-This is an automatic message from {{ app_name }}. Please do not reply.
+{% blocktranslate trimmed %}This is an automatic message from {{ app_name }}. Please do not reply.{% endblocktranslate %}
 {% endautoescape %}

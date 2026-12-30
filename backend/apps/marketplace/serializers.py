@@ -7,6 +7,7 @@ names or linked farm records (DEC-34).
 
 from decimal import Decimal
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.crops.models import PlantingCycle
@@ -140,12 +141,12 @@ class MySellerProfileSerializer(serializers.ModelSerializer):
     def validate_shop_name(self, value: str) -> str:
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("This field may not be blank.")
+            raise serializers.ValidationError(_("This field may not be blank."))
         clash = SellerProfile.objects.filter(shop_name__iexact=value)
         if self.instance is not None:
             clash = clash.exclude(pk=self.instance.pk)
         if clash.exists():
-            raise serializers.ValidationError("Another shop already uses this name.")
+            raise serializers.ValidationError(_("Another shop already uses this name."))
         return value
 
     def validate_seller_type(self, value):
@@ -157,7 +158,7 @@ class MySellerProfileSerializer(serializers.ModelSerializer):
                 .exists()
             ):
                 raise serializers.ValidationError(
-                    "Close the listings that do not fit this type first."
+                    _("Close the listings that do not fit this type first.")
                 )
         return value
 
@@ -177,7 +178,7 @@ class _OwnRecordField(serializers.PrimaryKeyRelatedField):
         try:
             return super().to_internal_value(data)
         except serializers.ValidationError:
-            raise serializers.ValidationError("Choose one of your own farm records.") from None
+            raise serializers.ValidationError(_("Choose one of your own farm records.")) from None
 
 
 class OwnCycleField(_OwnRecordField):
@@ -261,15 +262,17 @@ class MyListingSerializer(serializers.ModelSerializer):
     def validate_title(self, value: str) -> str:
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("This field may not be blank.")
+            raise serializers.ValidationError(_("This field may not be blank."))
         return value
 
     def validate_category(self, value):
         seller = self.context["seller"]
         if value not in CATEGORIES_FOR_SELLER[seller.seller_type]:
             raise serializers.ValidationError(
-                f"Your shop type ({seller.get_seller_type_display().lower()}) cannot list this "
-                "category. Change the shop type in your seller profile."
+                _(
+                    "Your shop type ({type}) cannot list this category. "
+                    "Change the shop type in your seller profile."
+                ).format(type=seller.get_seller_type_display().lower())
             )
         return value
 
@@ -277,7 +280,7 @@ class MyListingSerializer(serializers.ModelSerializer):
         chosen = [f for f in ("source_cycle", "source_batch", "source_animal") if attrs.get(f)]
         if len(chosen) > 1:
             raise serializers.ValidationError(
-                {"source": ["Link a listing to at most one farm record."]}
+                {"source": [_("Link a listing to at most one farm record.")]}
             )
         if chosen:
             # Setting one source clears the others.
@@ -304,7 +307,7 @@ class FirstMessageSerializer(serializers.Serializer):
     def validate(self, attrs):
         forward = attrs.pop("forward", None)
         if (forward is None) == ("message" not in attrs):
-            raise serializers.ValidationError({"message": "Write a message or forward one."})
+            raise serializers.ValidationError({"message": _("Write a message or forward one.")})
         attrs["forwarded"] = forward is not None
         if forward:
             attrs["message"] = forwarded_text(

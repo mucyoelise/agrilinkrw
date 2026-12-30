@@ -7,6 +7,7 @@ the farm, so another farm's animal or batch is rejected like a missing one.
 from datetime import timedelta
 from decimal import Decimal
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.livestock import care
@@ -88,7 +89,7 @@ class CareSerializer(serializers.ModelSerializer):
         batch = _final(self, attrs, "batch") if "batch" in self.fields else None
         if bool(animal) == bool(batch):
             raise serializers.ValidationError(
-                {"animal": ["Choose either one animal or one batch."]}
+                {"animal": [_("Choose either one animal or one batch.")]}
             )
         when = _final(self, attrs, "date")
         if when is not None:
@@ -131,12 +132,12 @@ class HealthRecordSerializer(CareSerializer):
     def validate(self, attrs):
         attrs = super().validate(attrs)
         if not (attrs.get("title") or getattr(self.instance, "title", "")):
-            raise serializers.ValidationError({"title": ["This field may not be blank."]})
+            raise serializers.ValidationError({"title": [_("This field may not be blank.")]})
         due = _final(self, attrs, "next_due_date")
         when = _final(self, attrs, "date")
         if due and when and due <= when:
             raise serializers.ValidationError(
-                {"next_due_date": ["The next due date must be after the date of this record."]}
+                {"next_due_date": [_("The next due date must be after the date of this record.")]}
             )
         if "next_due_date" in attrs and self.instance is not None:
             attrs["reminder_resolved_at"] = None  # a new due date opens the reminder again
@@ -154,7 +155,7 @@ class FeedingRecordSerializer(CareSerializer):
     def validate(self, attrs):
         attrs = super().validate(attrs)
         if not (attrs.get("feed") or getattr(self.instance, "feed", "")):
-            raise serializers.ValidationError({"feed": ["This field may not be blank."]})
+            raise serializers.ValidationError({"feed": [_("This field may not be blank.")]})
         return attrs
 
 
@@ -171,7 +172,13 @@ class ProductionRecordSerializer(CareSerializer):
         unit = _final(self, attrs, "unit")
         if product and unit and unit not in UNITS_FOR_PRODUCT[product]:
             raise serializers.ValidationError(
-                {"unit": [f"This unit cannot be used for {ProductType(product).label.lower()}."]}
+                {
+                    "unit": [
+                        _("This unit cannot be used for {product}.").format(
+                            product=ProductType(product).label.lower()
+                        )
+                    ]
+                }
             )
         return attrs
 
@@ -205,20 +212,22 @@ class BreedingRecordSerializer(CareSerializer):
         attrs = super().validate(attrs)
         mother = _final(self, attrs, "animal")
         if mother.sex != Sex.FEMALE:
-            raise serializers.ValidationError({"animal": ["Breeding is recorded on a female."]})
+            raise serializers.ValidationError({"animal": [_("Breeding is recorded on a female.")]})
         sire = attrs.get("sire")
         if sire is not None:
             if sire.sex != Sex.MALE:
-                raise serializers.ValidationError({"sire": ["The sire must be a male."]})
+                raise serializers.ValidationError({"sire": [_("The sire must be a male.")]})
             if sire.species_id != mother.species_id:
-                raise serializers.ValidationError({"sire": ["The sire must be the same species."]})
+                raise serializers.ValidationError(
+                    {"sire": [_("The sire must be the same species.")]}
+                )
         when = _final(self, attrs, "date")
         expected = _final(self, attrs, "expected_birth_date")
         if self.instance is None and expected is None and mother.species.gestation_days:
             attrs["expected_birth_date"] = when + timedelta(days=mother.species.gestation_days)
         elif expected and when and expected <= when:
             raise serializers.ValidationError(
-                {"expected_birth_date": ["The expected birth must be after the mating date."]}
+                {"expected_birth_date": [_("The expected birth must be after the mating date.")]}
             )
         outcome = _final(self, attrs, "outcome") or BreedingOutcome.PENDING
         outcome_date = _final(self, attrs, "outcome_date")
@@ -228,11 +237,11 @@ class BreedingRecordSerializer(CareSerializer):
         else:
             if outcome_date is None:
                 raise serializers.ValidationError(
-                    {"outcome_date": ["Give the date of the outcome."]}
+                    {"outcome_date": [_("Give the date of the outcome.")]}
                 )
             if outcome_date < when:
                 raise serializers.ValidationError(
-                    {"outcome_date": ["The outcome cannot be before the mating date."]}
+                    {"outcome_date": [_("The outcome cannot be before the mating date.")]}
                 )
             if outcome != BreedingOutcome.BORN:
                 attrs["offspring_count"] = None

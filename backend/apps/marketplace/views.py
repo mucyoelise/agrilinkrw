@@ -12,6 +12,7 @@ from django.db import transaction
 from django.db.models import Count, Q
 from django.http import Http404
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -94,9 +95,9 @@ def _decimal_param(request: Request, name: str):
     try:
         value = Decimal(raw)
     except InvalidOperation:
-        raise ValidationError({name: ["Enter a number."]}) from None
+        raise ValidationError({name: [_("Enter a number.")]}) from None
     if value < 0:
-        raise ValidationError({name: ["Enter a positive number."]})
+        raise ValidationError({name: [_("Enter a positive number.")]})
     return value
 
 
@@ -211,7 +212,7 @@ class MyProfileView(MarketView):
     def post(self, request: Request) -> Response:
         services.require_confirmed_email(request.user)
         if SellerProfile.objects.filter(user=request.user).exists():
-            raise ValidationError({"detail": "You already have a seller profile."})
+            raise ValidationError({"detail": _("You already have a seller profile.")})
         require_seller_role(request.user)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -279,7 +280,7 @@ class MyListingsView(MyListingQuerysetMixin, MarketView):
         serializer.is_valid(raise_exception=True)
         listing = Listing(seller=self._seller, **serializer.validated_data)
         if listing.quantity <= 0:
-            raise ValidationError({"quantity": ["Enter a quantity greater than 0."]})
+            raise ValidationError({"quantity": [_("Enter a quantity greater than 0.")]})
         if listing.status == ListingStatus.PUBLISHED:
             listing.published_at = timezone.now()
         with transaction.atomic():
@@ -333,7 +334,7 @@ class MyListingDetailView(MyListingQuerysetMixin, MarketView):
         listing = self._listing(listing_id)
         if listing.inquiries.exists():
             raise ValidationError(
-                {"detail": "This listing has inquiries. Close it instead of deleting it."}
+                {"detail": _("This listing has inquiries. Close it instead of deleting it.")}
             )
         with transaction.atomic():
             for photo in listing.photos.all():
@@ -366,9 +367,11 @@ class MyListingPhotosView(MarketView):
             raise Http404
         upload = request.FILES.get("image")
         if upload is None:
-            raise ValidationError({"image": ["Choose a photo to upload."]})
+            raise ValidationError({"image": [_("Choose a photo to upload.")]})
         if listing.photos.count() >= MAX_PHOTOS:
-            raise ValidationError({"image": [f"A listing can have at most {MAX_PHOTOS} photos."]})
+            raise ValidationError(
+                {"image": [_("A listing can have at most {max} photos.").format(max=MAX_PHOTOS)]}
+            )
         cleaned = clean_photo(upload)
         position = (
             listing.photos.order_by("-position").values_list("position", flat=True).first() or 0

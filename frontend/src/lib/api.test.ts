@@ -29,3 +29,22 @@ describe('apiFetch on a poor network', () => {
     expect(toFormErrors(error, i18n.t.bind(i18n)).form).toMatch(/could not reach/i)
   })
 })
+
+describe('language of server messages', () => {
+  afterEach(() => i18n.changeLanguage('en'))
+
+  it('asks the server for the language on screen', async () => {
+    const fetched = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(
+        async () =>
+          new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }),
+      )
+    const sent = () => new Headers(fetched.mock.lastCall?.[1]?.headers).get('Accept-Language')
+    await apiFetch('/health/')
+    expect(sent()).toBe('en')
+    await i18n.changeLanguage('rw')
+    await apiFetch('/health/')
+    expect(sent()).toBe('rw')
+  })
+})

@@ -1,3 +1,5 @@
+import i18n from '@/i18n'
+
 import { idleMs } from './activity'
 
 /**
@@ -47,6 +49,8 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const method = (init.method ?? 'GET').toUpperCase()
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
+  // The server writes its messages in the language on screen.
+  headers.set('Accept-Language', i18n.language)
   // Lets the server tell background refreshes from someone using the app (DEC-69).
   headers.set('X-Idle-Seconds', String(Math.ceil(idleMs() / 1000)))
   if (!SAFE_METHODS.has(method)) {

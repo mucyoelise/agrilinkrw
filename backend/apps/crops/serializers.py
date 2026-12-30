@@ -6,6 +6,7 @@ rejected exactly like ids that do not exist.
 
 from decimal import Decimal
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.crops.finance import input_cost
@@ -41,12 +42,12 @@ class CropTypeSerializer(serializers.ModelSerializer):
     def validate_name(self, value: str) -> str:
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("This field may not be blank.")
+            raise serializers.ValidationError(_("This field may not be blank."))
         clash = CropType.objects.available_to(self.context["farm"]).filter(name__iexact=value)
         if self.instance is not None:
             clash = clash.exclude(pk=self.instance.pk)
         if clash.exists():
-            raise serializers.ValidationError("This crop is already in the list.")
+            raise serializers.ValidationError(_("This crop is already in the list."))
         return value
 
 
@@ -132,13 +133,13 @@ class PlantingCycleSerializer(serializers.ModelSerializer):
         season = _final(self, attrs, "season") or ""
         if bool(year) != bool(season):
             errors["season" if year else "season_year"] = [
-                "Give both the season and its year, or neither."
+                _("Give both the season and its year, or neither.")
             ]
         planting = _final(self, attrs, "planting_date")
         for field in ("expected_harvest_date", "ended_on"):
             value = _final(self, attrs, field)
             if planting and value and value < planting:
-                errors[field] = ["This date cannot be before the planting date."]
+                errors[field] = [_("This date cannot be before the planting date.")]
         if errors:
             raise serializers.ValidationError(errors)
         if not season:
@@ -150,7 +151,7 @@ class PlantingCycleSerializer(serializers.ModelSerializer):
             and (self.instance.inputs.exists() or self.instance.harvests.exists())
         ):
             raise serializers.ValidationError(
-                {"plot": ["The plot cannot change once inputs or harvests are recorded."]}
+                {"plot": [_("The plot cannot change once inputs or harvests are recorded.")]}
             )
         return attrs
 
@@ -190,7 +191,7 @@ class CropInputSerializer(serializers.ModelSerializer):
     def validate_product_name(self, value: str) -> str:
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("This field may not be blank.")
+            raise serializers.ValidationError(_("This field may not be blank."))
         return value
 
     def to_representation(self, instance):
@@ -235,5 +236,5 @@ class HarvestSerializer(serializers.ModelSerializer):
     def validate_date(self, value):
         cycle = self.context["cycle"]
         if value < cycle.planting_date:
-            raise serializers.ValidationError("A harvest cannot be before the planting date.")
+            raise serializers.ValidationError(_("A harvest cannot be before the planting date."))
         return value
