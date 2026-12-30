@@ -943,13 +943,35 @@ Requested by the product owner (DEC-71). Two additive migrations (`marketplace.0
 ## Phone and tablet layout (2026-12-30)
 Requested by the product owner. Frontend only; no new dependencies.
 
-- Below 1024 px the sideways-scrolling links and the row of dropdowns are replaced by one bar: a menu button, the brand and, once signed in, a bell with the number of waiting items. `MobileMenu.tsx` holds all links, the language switcher, sign-out and one list for choosing a portal or farm (`WorkspaceMenu.tsx`; computers keep the two separate dropdowns). Visitors get the same bar with their own links. From 1024 px the layout is as before, except for the bell.
+- Below 1024 px the sideways-scrolling links and the row of dropdowns are replaced by one bar: a menu button, the brand and, once signed in, a bell with the number of waiting items. `MobileMenu.tsx` holds all links, the language switcher, sign-out and the portal switcher (`PortalMenu.tsx`). Visitors get the same bar with their own links. From 1024 px the layout is as before, except for the bell.
 - Notifications are no longer a link in the navigation, on any screen size; the bell in the top bar opens them. It is on every page of every portal, and `/notifications` is open to all signed-in accounts. It counts everything the account has waiting in all its portals, now with join requests for cooperative managers and approvals and reviews for administrators.
 - On phones, all sections of a farm fit on the screen without scrolling, number cards are two per row, filters have their label on top and sit side by side, and an open chat uses the space the old header took.
 - Changing the language no longer jumps back to the profile's saved one before the new choice is stored. The phone menu has a button per language and a full-width sign-out button. `rw.json` now has draft Kinyarwanda for the navigation, sign-in, overview, home page and common buttons (109 of 1,797 texts); the rest falls back to English.
 - All dropdowns share `components/ui/select.tsx`. Below 1024 px they open our own list (44 px rows, tick on the current choice, scrolls, keyboard support) instead of the browser's pop-up; computers keep the native control. A long choice no longer makes the page wider than the screen.
+- The dropdown at the top only switches between the portals of the account (farmer, cooperative, transport company), on all screen sizes, and is hidden when there is one. The farm dropdown is gone: farms open from their list, and Farm finance has its own farm filter. "Farm management" is now "Crop Farms" and "Livestock" is "Livestock Farms"; the addresses are unchanged.
+- Opening the phone menu no longer draws a focus ring around the logo in Safari.
 - Links back to the page above are one shared button with an arrow icon (`components/ui/back-link.tsx`), on all screen sizes.
 
 **Caveats**: the Kinyarwanda is a draft that needs review by a native speaker. The admin tables still scroll sideways on phones.
 
 **Checks executed (actual results)**: frontend format, lint, types and build pass, 297 tests passed. The menu (focus, closing, back button) and the main pages checked in Chrome at 320 and 375 px, and some at 768 and 1280 px, on a throwaway database, since removed. The portal and farm list and the language buttons were checked by touch in Chrome at 320 and 375 px with made-up API answers, as was the bell across all four portals. Every dropdown reachable by opening the pages and their forms was opened and changed in Chrome at 320 and 375 px against the real API on a temporary database, since removed.
+
+## Farm finance by type of farm (2026-12-30)
+Requested by the product owner. No migration and no new dependencies.
+
+- Farm finance has a "Farm type" filter (all, Crop Farms, Livestock Farms) next to "Farm", which then lists only farms of that type, with "All crop farms" or "All livestock farms" as the total. The choice is kept in the address (`?section=`).
+- API: `farm_type` on `/finance/transactions/` and `/finance/summary/`, still limited to farms the user owns or manages.
+
+**Caveats**: a farm with both crops and animals has one set of books, so it counts in full under both types; the two totals can add up to more than "All types". The page says so. Deploy the API with or before the frontend: an older API ignores the filter and would show totals of all farms.
+
+**Checks executed (actual results)**: ruff, format, migrations check and OpenAPI validation clean; backend 537 passed; frontend format, lint, types and build pass, 299 tests passed (one chat test timed out once while all checks ran at the same time, and passed when the suite ran alone). Both filters used in WebKit at 390, 768 and 1280 px with made-up API answers; not tried on a real phone.
+
+## Own dropdown lists on computers (2026-12-30)
+Requested by the product owner. Frontend only; no new dependencies.
+
+- `components/ui/select.tsx` now opens our own list on every screen size, not only below 1024 px: rounded panel, tick on the current choice, one highlight for mouse and keyboard, group headings, typing jumps to an option. On computers the rows are more compact, the page is not dimmed, and scrolling the page closes the list.
+- Closing a list returns the focus to its dropdown, also in Safari. The two dropdowns in the Community search no longer shrink to nothing on tablets.
+
+**Caveats**: the automated page tests run without `matchMedia` and still use the native control; our own list has its own tests (`select.test.tsx`).
+
+**Checks executed (actual results)**: frontend format, lint, types and build pass, 299 tests passed. In WebKit at 1280 px with made-up API answers, every enabled dropdown on Farm finance, Marketplace, Community, Transport and Register a farm opened inside the window. Not checked in a browser at this size: the other forms.

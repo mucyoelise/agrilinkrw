@@ -350,7 +350,7 @@ describe('transport company portal', () => {
       expect(router.state.location.pathname).toBe('/transport/dashboard')
       const nav = screen.getByRole('navigation', { name: 'Main' })
       expect(await within(nav).findByRole('link', { name: /Jobs 3/ })).toBeInTheDocument()
-      expect(within(nav).queryByRole('link', { name: 'Farm management' })).not.toBeInTheDocument()
+      expect(within(nav).queryByRole('link', { name: 'Crop Farms' })).not.toBeInTheDocument()
       expect(screen.getByRole('link', { name: /Musanze → Burera/ })).toHaveAttribute(
         'href',
         '/transport/requests/8',

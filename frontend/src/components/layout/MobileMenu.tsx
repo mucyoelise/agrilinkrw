@@ -24,19 +24,24 @@ export function MobileMenu({
 
   useEffect(() => {
     const box = dialog.current
-    if (box && !box.open) box.showModal()
+    if (!box || box.open) return
+    box.showModal()
+    // The browser focuses the first link, and Safari then draws a ring around the logo even after
+    // a tap. The panel takes the focus instead; Tab still goes to the first link.
+    box.focus()
   }, [])
 
   return (
     <dialog
       ref={dialog}
+      tabIndex={-1}
       aria-label={t('nav.menu')}
       onClose={onClose}
       // The panel fills the dialog, so a click on the dialog itself is one on the backdrop.
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close()
       }}
-      className="mobile-menu bg-sidebar text-sidebar-foreground motion-safe:animate-menu fixed inset-y-0 right-auto left-0 m-0 h-dvh max-h-none w-[min(20rem,85vw)] max-w-none p-0 shadow-lg backdrop:bg-black/50 print:hidden [&_:focus-visible]:outline-white"
+      className="mobile-menu bg-sidebar text-sidebar-foreground motion-safe:animate-menu fixed inset-y-0 right-auto left-0 m-0 h-dvh max-h-none w-[min(20rem,85vw)] max-w-none p-0 shadow-lg outline-none backdrop:bg-black/50 print:hidden [&_:focus-visible]:outline-white"
     >
       <div className="flex h-full flex-col">
         <div className="border-sidebar-border flex min-h-14 shrink-0 items-center justify-between gap-3 border-b py-2 pr-2 pl-4">

@@ -65,14 +65,13 @@
   },
   "portals": {
     "switch": "Hindura urubuga",
-    "workspace": "Hindura urubuga cyangwa umurima",
     "farmer": "Umuhinzi-mworozi",
     "trader": "Umuguzi n'umucuruzi",
     "transport": "Ikigo cy'ubwikorezi",
     "system": "Ubuyobozi bwa sisitemu",
     "coop": "Koperative"
   },
-  "farms": { "switcher": { "label": "Hindura umurima", "all": "Imirima yose" } },
+  "farms": { "switcher": { "all": "Imirima yose" } },
   "farmNav": {
     "overview": "Incamake",
     "plots": "Ibibanza",
@@ -85,14 +84,14 @@
   },
   "sections": {
     "crop": {
-      "title": "Gucunga imirima",
+      "title": "Imirima y'ibihingwa",
       "description": "Imirima ihingwamo: ibibanza, gutera n'ibikorwa.",
       "all": "Imirima y'ibihingwa yose",
       "register": "Andikisha umurima w'ibihingwa",
       "emptyTitle": "Nta murima w'ibihingwa ufite"
     },
     "livestock": {
-      "title": "Ubworozi",
+      "title": "Ahantu h'ubworozi",
       "description": "Ahororerwa amatungo: itungo rimwe rimwe, amatsinda no kuyitaho.",
       "all": "Ahantu h'ubworozi hose",
       "register": "Andikisha ahantu h'ubworozi",
@@ -102,9 +101,9 @@
   "overview": {
     "title": "Murakaza neza, {{name}}",
     "cropFarms": "Imirima y'ibihingwa",
-    "cropFarmsHint": "Muri Gucunga imirima",
+    "cropFarmsHint": "Ibibanza, gutera no gusarura",
     "livestockFarms": "Ahantu h'ubworozi",
-    "livestockFarmsHint": "Muri Ubworozi",
+    "livestockFarmsHint": "Amatungo, amatsinda no kuyitaho",
     "waiting": "Ibigutegereje",
     "waitingHint": "Ubutumwa, ibyatumijwe n'ibiciro",
     "start": "Urifuza gukora iki?",

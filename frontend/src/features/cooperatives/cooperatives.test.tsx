@@ -251,7 +251,7 @@ describe('cooperative portal', () => {
       await within(menu).findByRole('link', { name: /Members 2 waiting for your answer/ }),
     ).toHaveAttribute('href', '/coop/members')
     expect(within(menu).getByRole('link', { name: 'Collection centres' })).toBeInTheDocument()
-    for (const name of ['Farm management', 'Farm finance', 'Marketplace', 'My cooperatives']) {
+    for (const name of ['Crop Farms', 'Farm finance', 'Marketplace', 'My cooperatives']) {
       expect(within(menu).queryByRole('link', { name })).not.toBeInTheDocument()
     }
     expect(await screen.findByText('1 manager')).toBeInTheDocument()

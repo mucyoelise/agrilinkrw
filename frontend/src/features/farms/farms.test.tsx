@@ -39,7 +39,7 @@ describe('farm list', () => {
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeInTheDocument()
   })
 
-  it('lists farms with role and type, and switches farms from the header', async () => {
+  it('lists farms with role and type, and opens a farm', async () => {
     const user = userEvent.setup()
     mockApi({
       ...signedIn,
@@ -61,7 +61,7 @@ describe('farm list', () => {
     expect(within(list).getByText('Livestock farm')).toBeInTheDocument()
     expect(within(list).getByText('Worker')).toBeInTheDocument()
 
-    await user.selectOptions(screen.getByLabelText('Switch farm'), '11')
+    await user.click(within(list).getByRole('link', { name: /Inka Ranch/ }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/farms/11'))
     expect(await screen.findByRole('heading', { name: 'Inka Ranch' })).toBeInTheDocument()
     expect(window.localStorage.getItem('agrilink.lastFarmId')).toBe('11')
