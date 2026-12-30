@@ -16,6 +16,7 @@ from datetime import timedelta
 from django.db.models import Count, ProtectedError, Q, Sum
 from django.db.models.functions import Coalesce
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -46,10 +47,10 @@ from apps.livestock.serializers import (
 )
 from apps.livestock.summaries import livestock_counts
 
-EDIT_LIVESTOCK = "Only farm owners and managers can register or change animals and batches."
+EDIT_LIVESTOCK = _("Only farm owners and managers can register or change animals and batches.")
 WORKER_MOVEMENTS = frozenset({MovementType.BIRTH, MovementType.DEATH})
-WORKER_DENIED = "Workers can record births and deaths only, without a price."
-EDIT_MOVEMENTS = "Only farm owners and managers can change or remove recorded movements."
+WORKER_DENIED = _("Workers can record births and deaths only, without a price.")
+EDIT_MOVEMENTS = _("Only farm owners and managers can change or remove recorded movements.")
 
 
 class LivestockView(FarmScopedView):
@@ -94,7 +95,7 @@ class SpeciesDetailView(LivestockView):
         species = self.get_object_or_404(Species.objects.available_to(self.farm), species_id)
         self.require_editor()
         if species.farm_id is None:
-            raise PermissionDenied("Species from the shared catalog cannot be changed.")
+            raise PermissionDenied(_("Species from the shared catalog cannot be changed."))
         return species
 
     @extend_schema(summary="Rename this farm's species (owner/manager)")
@@ -112,7 +113,7 @@ class SpeciesDetailView(LivestockView):
             species.delete()
         except ProtectedError:
             raise ValidationError(
-                {"detail": "This species has animals or batches and cannot be deleted."}
+                {"detail": _("This species has animals or batches and cannot be deleted.")}
             ) from None
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -337,7 +338,7 @@ class AnimalMovementListView(TargetMovementListMixin, TargetMovementView):
         self.check_worker_movement(data)
         if data["movement_type"] not in OUT_TYPES:
             raise ValidationError(
-                {"movement_type": ["An animal's arrival is recorded when it is registered."]}
+                {"movement_type": [_("An animal's arrival is recorded when it is registered.")]}
             )
         movement = services.record_departure(
             self.target,
@@ -369,7 +370,7 @@ class BatchMovementListView(TargetMovementListMixin, TargetMovementView):
         data = serializer.validated_data
         self.check_worker_movement(data)
         if data["date"] < self.target.started_on:
-            raise ValidationError({"date": ["This date is before the batch started."]})
+            raise ValidationError({"date": [_("This date is before the batch started.")]})
         movement = services.record_batch_movement(
             self.target,
             data["movement_type"],
@@ -394,20 +395,20 @@ class MovementDetailMixin:
     def _check_dates(self, movement: LivestockMovement, new_date) -> None:
         if self.target_model is AnimalBatch:
             if new_date < self.target.started_on:
-                raise ValidationError({"date": ["This date is before the batch started."]})
+                raise ValidationError({"date": [_("This date is before the batch started.")]})
             return
         others = self.movements().exclude(pk=movement.pk)
         if movement.count_change > 0:
             departure = others.filter(count_change__lt=0).first()
             if departure and new_date > departure.date:
-                raise ValidationError({"date": ["The arrival cannot be after the departure."]})
+                raise ValidationError({"date": [_("The arrival cannot be after the departure.")]})
             birth = self.target.birth_date
             if birth and new_date < birth:
-                raise ValidationError({"date": ["The arrival cannot be before the birth date."]})
+                raise ValidationError({"date": [_("The arrival cannot be before the birth date.")]})
         else:
             arrival = others.filter(count_change__gt=0).first()
             if arrival and new_date < arrival.date:
-                raise ValidationError({"date": ["The departure cannot be before the arrival."]})
+                raise ValidationError({"date": [_("The departure cannot be before the arrival.")]})
 
     @extend_schema(
         summary="Correct a movement (owner/manager)",
@@ -428,7 +429,9 @@ class MovementDetailMixin:
             changes["notes"] = data["notes"]
         if "count" in data:
             if movement.animal_id:
-                raise ValidationError({"count": ["An animal movement always counts one animal."]})
+                raise ValidationError(
+                    {"count": [_("An animal movement always counts one animal.")]}
+                )
             sign = 1 if movement.count_change > 0 else -1
             changes["count_change"] = sign * data["count"]
         price_given = "price_rwf" in data

@@ -7,6 +7,7 @@ State changes are POST actions; invalid ones return 409. No GPS or live tracking
 
 from django.db.models import Q
 from django.http import Http404
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -118,7 +119,7 @@ class MyProviderView(MarketView):
     def post(self, request: Request) -> Response:
         require_confirmed_email(request.user)
         if services.provider_of(request.user) is not None:
-            raise ValidationError({"detail": "You already have a transport profile."})
+            raise ValidationError({"detail": _("You already have a transport profile.")})
         require_transport_role(request.user)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)

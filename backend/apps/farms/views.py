@@ -4,6 +4,7 @@ from django.db import transaction
 from django.db.models import Count, OuterRef, Subquery
 from django.http import Http404
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -26,7 +27,7 @@ from apps.farms.serializers import (
 
 audit = logging.getLogger("agrilink.audit")
 
-LAST_OWNER_MESSAGE = "A farm must keep at least one owner. Add another owner first."
+LAST_OWNER_MESSAGE = _("A farm must keep at least one owner. Add another owner first.")
 
 
 def farms_for(user):
@@ -96,7 +97,7 @@ class FarmDetailView(GenericAPIView):
     @extend_schema(summary="Update farm (owner/manager)", responses=FarmSerializer)
     def patch(self, request: Request, farm_id: int) -> Response:
         membership = get_membership(request.user, farm_id)
-        require_role(membership, EDITORS, "Only farm owners and managers can edit the farm.")
+        require_role(membership, EDITORS, _("Only farm owners and managers can edit the farm."))
         serializer = FarmSerializer(membership.farm, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
@@ -106,7 +107,7 @@ class FarmDetailView(GenericAPIView):
     @extend_schema(summary="Archive farm (owner only)", responses={204: None})
     def delete(self, request: Request, farm_id: int) -> Response:
         membership = get_membership(request.user, farm_id)
-        require_role(membership, OWNERS, "Only farm owners can archive the farm.")
+        require_role(membership, OWNERS, _("Only farm owners can archive the farm."))
         farm = membership.farm
         farm.archived_at = timezone.now()
         farm.save(update_fields=["archived_at", "updated_at"])
@@ -135,7 +136,7 @@ class FarmMemberListView(GenericAPIView):
         serializer.is_valid(raise_exception=True)
         role = serializer.validated_data["role"]
         if not can_manage_member(actor, role):
-            raise PermissionDenied("You are not allowed to add members with this role.")
+            raise PermissionDenied(_("You are not allowed to add members with this role."))
 
         user = User.objects.filter(
             email__iexact=serializer.validated_data["email"].strip(),
@@ -144,10 +145,14 @@ class FarmMemberListView(GenericAPIView):
         ).first()
         if user is None:
             raise ValidationError(
-                {"email": ["No account with a confirmed email address was found for this email."]}
+                {
+                    "email": [
+                        _("No account with a confirmed email address was found for this email.")
+                    ]
+                }
             )
         if FarmMembership.objects.filter(farm=actor.farm, user=user).exists():
-            raise ValidationError({"email": ["This person is already a member of this farm."]})
+            raise ValidationError({"email": [_("This person is already a member of this farm.")]})
 
         member = FarmMembership.objects.create(
             farm=actor.farm, user=user, role=role, added_by=request.user
@@ -197,7 +202,7 @@ class FarmMemberDetailView(GenericAPIView):
     )
     def patch(self, request: Request, farm_id: int, member_id: int) -> Response:
         actor = get_membership(request.user, farm_id)
-        require_role(actor, OWNERS, "Only farm owners can change member roles.")
+        require_role(actor, OWNERS, _("Only farm owners can change member roles."))
         serializer = ChangeRoleSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         new_role = serializer.validated_data["role"]
@@ -229,7 +234,7 @@ class FarmMemberDetailView(GenericAPIView):
             target = self._target(actor, member_id)
             is_self = target.pk == actor.pk
             if not is_self and not can_manage_member(actor, target.role):
-                raise PermissionDenied("You are not allowed to remove this member.")
+                raise PermissionDenied(_("You are not allowed to remove this member."))
             if target.role == FarmRole.OWNER and self._other_owners(target) == 0:
                 raise ValidationError({"detail": LAST_OWNER_MESSAGE})
             target.delete()

@@ -14,6 +14,7 @@ import logging
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import ValidationError
 
 from apps.farms.models import (
@@ -35,7 +36,7 @@ from apps.livestock.models import (
 
 audit = logging.getLogger("agrilink.audit")
 
-NEGATIVE_COUNT = "This would leave the batch with fewer than 0 animals (it has {count})."
+NEGATIVE_COUNT = _("This would leave the batch with fewer than 0 animals (it has {count}).")
 
 
 # --- Finance ----------------------------------------------------------------------------------
@@ -115,7 +116,7 @@ def linked_amount(record):
 def sync_price(movement: LivestockMovement, price, user) -> None:
     """Make the movement's linked Finance entry match ``price`` (None removes it)."""
     if price is not None and movement.movement_type not in PRICED_TYPES:
-        raise ValidationError({"price_rwf": ["Only purchases and sales have a price."]})
+        raise ValidationError({"price_rwf": [_("Only purchases and sales have a price.")]})
     purchase = movement.movement_type == MovementType.PURCHASE
     sync_linked_entry(
         movement,
@@ -211,13 +212,13 @@ def delete_movement(movement: LivestockMovement, user) -> None:
             .exists()
         ):
             raise ValidationError(
-                {"detail": "A batch keeps at least one movement. Delete the batch instead."}
+                {"detail": _("A batch keeps at least one movement. Delete the batch instead.")}
             )
     else:
         animal = Animal.objects.select_for_update().get(pk=movement.animal_id)
         if movement.count_change > 0:
             raise ValidationError(
-                {"detail": "An animal's arrival cannot be removed. Delete the animal instead."}
+                {"detail": _("An animal's arrival cannot be removed. Delete the animal instead.")}
             )
         animal.status = AnimalStatus.ACTIVE
         animal.save(update_fields=["status", "updated_at"])
@@ -247,10 +248,10 @@ def register_animal(data: dict, origin: str, arrived_on, price, user) -> Animal:
 def record_departure(animal: Animal, movement_type, date, price, notes, user) -> LivestockMovement:
     animal = Animal.objects.select_for_update().get(pk=animal.pk)
     if animal.status != AnimalStatus.ACTIVE:
-        raise ValidationError({"detail": "This animal is no longer on the farm."})
+        raise ValidationError({"detail": _("This animal is no longer on the farm.")})
     arrival = animal.movements.filter(count_change__gt=0).first()
     if arrival and date < arrival.date:
-        raise ValidationError({"date": ["This date is before the animal arrived on the farm."]})
+        raise ValidationError({"date": [_("This date is before the animal arrived on the farm.")]})
     movement = LivestockMovement.objects.create(
         farm=animal.farm,
         animal=animal,
@@ -273,13 +274,13 @@ def delete_record(target, user) -> None:
     movements = list(target.movements.select_related("transaction"))
     if len(movements) > 1:
         raise ValidationError(
-            {"detail": "This has recorded movements. Record a sale, death or transfer instead."}
+            {"detail": _("This has recorded movements. Record a sale, death or transfer instead.")}
         )
     for related in ("health_records", "feeding_records", "production_records", "breeding_records"):
         manager = getattr(target, related, None)
         if manager is not None and manager.exists():
             raise ValidationError(
-                {"detail": "This has care records. Record a sale, death or transfer instead."}
+                {"detail": _("This has care records. Record a sale, death or transfer instead.")}
             )
     for movement in movements:
         if movement.transaction is not None and movement.transaction.voided_at is None:

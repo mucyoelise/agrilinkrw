@@ -1,6 +1,7 @@
 """Community serializers. Authors are shown as "First L." with an expert badge when approved;
 never an email or full name (DEC-34, DEC-48). Text is returned as plain text."""
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.community.models import (
@@ -20,7 +21,7 @@ from apps.marketplace.serializers import buyer_label
 def _clean(value: str) -> str:
     value = value.strip()
     if not value:
-        raise serializers.ValidationError("This field may not be blank.")
+        raise serializers.ValidationError(_("This field may not be blank."))
     return value
 
 

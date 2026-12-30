@@ -8,6 +8,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.http import Http404
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -145,7 +146,7 @@ class JoinView(CoopView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         services.join(request.user, cooperative_id, serializer.validated_data["district"])
-        return Response({"detail": "Request sent."}, status=status.HTTP_201_CREATED)
+        return Response({"detail": _("Request sent.")}, status=status.HTTP_201_CREATED)
 
 
 class LeaveView(CoopView):
@@ -299,7 +300,7 @@ class ManageRequestView(ManageView):
         approve = serializer.validated_data["decision"] == "approve"
         if not services.decide_request(request.user, cooperative_id, membership_id, approve):
             return Response(
-                {"detail": "This person is already a member."}, status=status.HTTP_409_CONFLICT
+                {"detail": _("This person is already a member.")}, status=status.HTTP_409_CONFLICT
             )
         return Response({"detail": "Accepted." if approve else "Refused."})
 
@@ -317,7 +318,7 @@ class _ManageListView(ManageView):
             with transaction.atomic():
                 serializer.save(**extra)
         except IntegrityError:  # The same name saved twice at the same moment.
-            raise ValidationError({"name": ["This name is already used."]}) from None
+            raise ValidationError({"name": [_("This name is already used.")]}) from None
 
     def create(self, request: Request, **extra) -> Response:
         serializer = self.get_serializer(data=request.data)

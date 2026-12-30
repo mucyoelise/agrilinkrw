@@ -995,3 +995,14 @@ Requested by the product owner. Frontend only; no new dependencies. **The wordin
 **Still English:** messages written by the server (about 200 validation and permission errors), all emails, descriptions the server saves on finance entries, and the browser's own texts such as date pickers.
 
 **Checks executed (actual results)**: frontend format, lint, types and build pass, 310 tests passed. About 30 pages opened in Kinyarwanda in WebKit with made-up API answers at 390, 768 and 1280 px: no page wider than the screen; dropdown texts that were cut off were shortened. The admin pages and most pages with a filled-in record were not opened. One bell test depended on timing and was corrected. No backend change; backend tests not run.
+
+## Kinyarwanda server messages and emails, first draft (2026-12-30)
+Requested by the product owner. No new dependencies, no migration. **Machine-written draft: needs review by fluent speakers (B5).**
+
+- Error and confirmation messages are marked for Django's translation system and translated in `backend/locale/rw/LC_MESSAGES/django.po`, including the messages of Django and REST framework that forms commonly show.
+- The app sends the language on screen with each request (`Accept-Language`), and the server answers in it.
+- Emails are written in the recipient's own language (`preferred_language`), whoever caused them. The operator's test email stays English.
+
+**Still English:** descriptions the server saves on finance entries and stock history (they are stored text), rare technical errors of the framework, the Django admin, and the browser's own texts.
+
+**Checks executed (actual results)**: backend lint and format pass, 543 tests passed (6 new); frontend format, lint and types pass, 311 tests passed (1 new). A refused sign-in on the local server answered in English and in Kinyarwanda. No email was sent to a real inbox.

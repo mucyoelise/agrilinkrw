@@ -15,6 +15,7 @@ non-members get 404, and every record id is looked up inside the farm in the URL
 
 from django.db import transaction
 from django.db.models import ProtectedError
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -35,11 +36,11 @@ from apps.crops.summaries import harvest_totals, season_summary, with_figures
 from apps.farms.access import EDITORS, require_role
 from apps.farms.scoped import FarmScopedView, choice_param, int_param
 
-EDIT_CROPS = "Only farm owners and managers can change crop types and planting cycles."
-COST_DENIED = "Only farm owners and managers can record costs."
-OWN_ONLY = "Workers can only change records they created themselves."
-COSTED_INPUT = "This input has a cost in Finance. Ask an owner or manager to change it."
-FINANCE_DENIED = "Only farm owners and managers can see crop finances."
+EDIT_CROPS = _("Only farm owners and managers can change crop types and planting cycles.")
+COST_DENIED = _("Only farm owners and managers can record costs.")
+OWN_ONLY = _("Workers can only change records they created themselves.")
+COSTED_INPUT = _("This input has a cost in Finance. Ask an owner or manager to change it.")
+FINANCE_DENIED = _("Only farm owners and managers can see crop finances.")
 
 
 class CropView(FarmScopedView):
@@ -77,7 +78,7 @@ class CropTypeDetailView(CropView):
         crop = self.get_object_or_404(CropType.objects.available_to(self.farm), crop_type_id)
         require_role(self.membership, EDITORS, EDIT_CROPS)
         if crop.farm_id is None:
-            raise PermissionDenied("Crops from the shared catalog cannot be changed.")
+            raise PermissionDenied(_("Crops from the shared catalog cannot be changed."))
         return crop
 
     @extend_schema(summary="Rename or recategorize this farm's crop type (owner/manager)")
@@ -95,7 +96,7 @@ class CropTypeDetailView(CropView):
             crop.delete()
         except ProtectedError:
             raise ValidationError(
-                {"detail": "This crop is used by planting cycles and cannot be deleted."}
+                {"detail": _("This crop is used by planting cycles and cannot be deleted.")}
             ) from None
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -188,8 +189,10 @@ class PlantingCycleDetailView(CycleQuerysetMixin, CropView):
         if cycle.input_count or cycle.harvest_count or cycle.transactions.exists():
             raise ValidationError(
                 {
-                    "detail": "This cycle has records. Mark it as failed or harvested instead "
-                    "of deleting it."
+                    "detail": _(
+                        "This cycle has records. Mark it as failed or harvested instead "
+                        "of deleting it."
+                    )
                 }
             )
         cycle.delete()

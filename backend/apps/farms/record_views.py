@@ -16,6 +16,7 @@ import logging
 from datetime import timedelta
 
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -62,9 +63,9 @@ from apps.farms.summaries import (
 
 audit = logging.getLogger("agrilink.audit")
 
-FINANCE_DENIED = "Only farm owners and managers can see or record farm finances."
-PLOTS_DENIED = "Only farm owners and managers can change plots."
-ACTIVITY_DENIED = "Workers can only edit or delete activities they recorded themselves."
+FINANCE_DENIED = _("Only farm owners and managers can see or record farm finances.")
+PLOTS_DENIED = _("Only farm owners and managers can change plots.")
+ACTIVITY_DENIED = _("Workers can only edit or delete activities they recorded themselves.")
 MAX_RANGE_DAYS = 366 * 5
 
 
@@ -230,7 +231,7 @@ def _summary_range(request: Request):
         date_to = timezone.localdate()
         date_from = date_to - timedelta(days=FINANCE_WINDOW_DAYS - 1)
     if date_from and date_to and (date_to - date_from).days > MAX_RANGE_DAYS:
-        raise ValidationError({"date_from": ["The date range may cover at most five years."]})
+        raise ValidationError({"date_from": [_("The date range may cover at most five years.")]})
     return date_from, date_to
 
 
@@ -287,7 +288,7 @@ class TransactionListView(FinanceView):
         return Response(self.get_serializer(txn).data, status=status.HTTP_201_CREATED)
 
 
-LINKED_ENTRY = (
+LINKED_ENTRY = _(
     "This entry was recorded from a crop input, a livestock record, a marketplace order or a "
     "transport job. "
     "Change or remove it there instead."

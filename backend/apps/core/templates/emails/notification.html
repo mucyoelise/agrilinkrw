@@ -1,9 +1,11 @@
 {% extends "emails/base.html" %}
+{% load i18n %}
 {% block content %}
 <h1 style="margin:0 0 16px;font-size:20px;line-height:28px;color:#1f2a24;">{{ heading }}</h1>
-<p style="margin:0 0 16px;">Hello{% if user.first_name %} {{ user.first_name }}{% endif %},</p>
+<p style="margin:0 0 16px;">{% if user.first_name %}{% blocktranslate with name=user.first_name %}Hello {{ name }},{% endblocktranslate %}{% else %}{% translate "Hello," %}{% endif %}</p>
 <p style="margin:0 0 16px;">{{ line }}</p>
-<p style="margin:0;">The details are only in the app, so sign in to read and reply.</p>
-{% include "emails/_button.html" with label="Open "|add:app_name %}
+<p style="margin:0;">{% translate "The details are only in the app, so sign in to read and reply." %}</p>
+{% blocktranslate asvar open_label %}Open {{ app_name }}{% endblocktranslate %}
+{% include "emails/_button.html" with label=open_label %}
 {% endblock %}
-{% block footer %}You receive this email because of activity on your {{ app_name }} account. This is an automatic message; please do not reply.{% endblock %}
+{% block footer %}{% blocktranslate trimmed %}You receive this email because of activity on your {{ app_name }} account. This is an automatic message; please do not reply.{% endblocktranslate %}{% endblock %}

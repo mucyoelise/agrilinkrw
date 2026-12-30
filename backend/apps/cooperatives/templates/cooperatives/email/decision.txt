@@ -1,11 +1,11 @@
-{% autoescape off %}Hello{% if user.first_name %} {{ user.first_name }}{% endif %},
+{% load i18n %}{% autoescape off %}{% if user.first_name %}{% blocktranslate with name=user.first_name %}Hello {{ name }},{% endblocktranslate %}{% else %}{% translate "Hello," %}{% endif %}
 
-{% if approved %}An administrator approved {{ cooperative.name }} on {{ app_name }}. You are its manager and can now accept members.{% else %}An administrator did not approve {{ cooperative.name }} on {{ app_name }}. You can correct the details and apply again.{% endif %}
+{% if approved %}{% blocktranslate trimmed with name=cooperative.name %}An administrator approved {{ name }} on {{ app_name }}. You are its manager and can now accept members.{% endblocktranslate %}{% else %}{% blocktranslate trimmed with name=cooperative.name %}An administrator did not approve {{ name }} on {{ app_name }}. You can correct the details and apply again.{% endblocktranslate %}{% endif %}
 {% if cooperative.decision_note %}
-Note from the administrator: {{ cooperative.decision_note }}
+{% blocktranslate trimmed with decision_note=cooperative.decision_note %}Note from the administrator: {{ decision_note }}{% endblocktranslate %}
 {% endif %}
 {{ link }}
 
 --
-This is an automatic message from {{ app_name }}. Please do not reply.
+{% blocktranslate trimmed %}This is an automatic message from {{ app_name }}. Please do not reply.{% endblocktranslate %}
 {% endautoescape %}

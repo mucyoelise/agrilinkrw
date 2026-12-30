@@ -2,6 +2,7 @@
 name, phone and district. Never add email, farms or finance to it."""
 
 from django.db.models.functions import Lower
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -79,7 +80,7 @@ class ApplicationInputSerializer(_DistrictOut):
             .filter(lower=value.lower())
         )
         if taken.exists():
-            raise serializers.ValidationError("A cooperative with this name already exists.")
+            raise serializers.ValidationError(_("A cooperative with this name already exists."))
         return value
 
 
@@ -116,7 +117,9 @@ class CentreSerializer(_DistrictOut):
         if self.instance:
             same = same.exclude(pk=self.instance.pk)
         if same.exists():
-            raise serializers.ValidationError("This cooperative already has a centre by this name.")
+            raise serializers.ValidationError(
+                _("This cooperative already has a centre by this name.")
+            )
         return value
 
 

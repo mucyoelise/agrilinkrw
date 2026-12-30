@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.accounts.models import User
@@ -55,7 +56,7 @@ class FarmSerializer(serializers.ModelSerializer):
     def validate_name(self, value: str) -> str:
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("This field may not be blank.")
+            raise serializers.ValidationError(_("This field may not be blank."))
         return value
 
     def validate(self, attrs):
@@ -75,9 +76,13 @@ class FarmSerializer(serializers.ModelSerializer):
             if child is None:
                 continue
             if parent is None:
-                errors[child_name] = [f"Select a {parent_name} first."]
+                errors[child_name] = [_("Select a {parent} first.").format(parent=parent_name)]
             elif child.parent_id != parent.pk:
-                errors[child_name] = [f"This {child_name} is not in the selected {parent_name}."]
+                errors[child_name] = [
+                    _("This {child} is not in the selected {parent}.").format(
+                        child=child_name, parent=parent_name
+                    )
+                ]
         if errors:
             raise serializers.ValidationError(errors)
         return attrs

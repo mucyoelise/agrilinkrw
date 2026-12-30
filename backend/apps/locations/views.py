@@ -1,4 +1,5 @@
 from django.db.models import Exists, OuterRef
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
@@ -38,8 +39,8 @@ class AdministrativeAreaListView(generics.ListAPIView):
         parent = params.get("parent")
         if parent:
             if not parent.isdigit():
-                raise ValidationError({"parent": ["Must be a numeric id."]})
+                raise ValidationError({"parent": [_("Must be a numeric id.")]})
             return qs.filter(parent_id=int(parent))
         if params.get("level") == AreaLevel.PROVINCE:
             return qs.filter(level=AreaLevel.PROVINCE)
-        raise ValidationError({"detail": "Provide level=province or parent=<id>."})
+        raise ValidationError({"detail": _("Provide level=province or parent=<id>.")})

@@ -7,6 +7,7 @@ Every serializer receives the farm in its context (``context["farm"]``). Related
 from decimal import Decimal
 
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.crops.refs import FarmCycleField
@@ -91,14 +92,14 @@ class PlotSerializer(serializers.ModelSerializer):
     def validate_name(self, value: str) -> str:
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("This field may not be blank.")
+            raise serializers.ValidationError(_("This field may not be blank."))
         duplicates = Plot.objects.filter(
             farm=_farm(self), archived_at__isnull=True, name__iexact=value
         )
         if self.instance is not None:
             duplicates = duplicates.exclude(pk=self.instance.pk)
         if duplicates.exists():
-            raise serializers.ValidationError("This farm already has a plot with this name.")
+            raise serializers.ValidationError(_("This farm already has a plot with this name."))
         return value
 
 
@@ -131,7 +132,7 @@ class ActivitySerializer(serializers.ModelSerializer):
     def validate_title(self, value: str) -> str:
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("This field may not be blank.")
+            raise serializers.ValidationError(_("This field may not be blank."))
         return value
 
     def validate(self, attrs):
@@ -219,7 +220,11 @@ class TransactionSerializer(serializers.ModelSerializer):
         category = _final(self, attrs, "category")
         if kind and category and category not in CATEGORIES_BY_KIND[kind]:
             raise serializers.ValidationError(
-                {"category": [f"This category cannot be used for {kind} entries."]}
+                {
+                    "category": [
+                        _("This category cannot be used for {kind} entries.").format(kind=kind)
+                    ]
+                }
             )
         cycle = attrs.get("planting_cycle")
         if cycle is not None:
@@ -229,7 +234,7 @@ class TransactionSerializer(serializers.ModelSerializer):
                 attrs["plot"] = cycle.plot
             elif plot != cycle.plot:
                 raise serializers.ValidationError(
-                    {"plot": ["This plot does not match the planting cycle's plot."]}
+                    {"plot": [_("This plot does not match the planting cycle's plot.")]}
                 )
         return attrs
 

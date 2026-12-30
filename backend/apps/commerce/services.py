@@ -10,6 +10,8 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.text import format_lazy
+from django.utils.translation import gettext_lazy as _
 from rest_framework import status
 from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 
@@ -43,7 +45,7 @@ audit = logging.getLogger("agrilink.audit")
 
 class Conflict(APIException):
     status_code = status.HTTP_409_CONFLICT
-    default_detail = "This change is not possible in the current state."
+    default_detail = _("This change is not possible in the current state.")
     default_code = "conflict"
 
 
@@ -79,10 +81,10 @@ def make_offer(inquiry: Inquiry, user, quantity: Decimal, unit_price: Decimal, n
         Inquiry.objects.select_for_update().select_related("listing__seller").get(pk=inquiry.pk)
     )
     if inquiry.status == InquiryStatus.CLOSED:
-        raise _conflict("This inquiry is closed.")
+        raise _conflict(_("This inquiry is closed."))
     listing = inquiry.listing
     if not _listing_open(listing):
-        raise _conflict("This listing is no longer published, so it cannot take offers.")
+        raise _conflict(_("This listing is no longer published, so it cannot take offers."))
     if quantity > listing.quantity:
         raise ValidationError(
             {
@@ -109,8 +111,8 @@ def make_offer(inquiry: Inquiry, user, quantity: Decimal, unit_price: Decimal, n
     transaction.on_commit(
         lambda: notify(
             recipient,
-            "New offer",
-            f"You received an offer about “{title}”.",
+            _("New offer"),
+            format_lazy(_("You received an offer about “{title}”."), title=title),
             f"/messages/{inquiry.pk}",
         )
     )
@@ -139,17 +141,17 @@ def accept_offer(offer: Offer, user) -> tuple[Order, bool]:
     """Returns ``(order, created)``; ``created`` is False for a repeated accept."""
     offer = _locked_offer(offer)
     if offer.proposed_by_id == user.pk:
-        raise PermissionDenied("You cannot accept your own offer.")
+        raise PermissionDenied(_("You cannot accept your own offer."))
     if offer.status == OfferStatus.ACCEPTED:
         return offer.order, False  # repeated request: same order, nothing new
     if offer.status != OfferStatus.PENDING:
-        raise _conflict("This offer is no longer open.")
+        raise _conflict(_("This offer is no longer open."))
     inquiry = offer.inquiry
     if inquiry.status == InquiryStatus.CLOSED:
-        raise _conflict("This inquiry is closed.")
+        raise _conflict(_("This inquiry is closed."))
     listing = stock.locked_listing(inquiry.listing_id)
     if not _listing_open(inquiry.listing):
-        raise _conflict("This listing is no longer published, so it cannot take orders.")
+        raise _conflict(_("This listing is no longer published, so it cannot take orders."))
 
     total = (offer.quantity * offer.unit_price_rwf).quantize(Decimal("0.01"), ROUND_HALF_UP)
     order = Order.objects.create(
@@ -183,8 +185,12 @@ def accept_offer(offer: Offer, user) -> tuple[Order, bool]:
     transaction.on_commit(
         lambda: notify(
             recipient,
-            "Offer accepted",
-            f"Your offer about “{order.title}” was accepted. Order #{order.pk} is confirmed.",
+            _("Offer accepted"),
+            format_lazy(
+                _("Your offer about “{title}” was accepted. Order #{id} is confirmed."),
+                title=order.title,
+                id=order.pk,
+            ),
             f"/market/orders/{order.pk}",
         )
     )
@@ -197,16 +203,16 @@ def decline_offer(offer: Offer, user) -> Offer:
     if offer.status == OfferStatus.DECLINED:
         return offer
     if offer.proposed_by_id == user.pk:
-        raise PermissionDenied("Withdraw your own offer instead.")
+        raise PermissionDenied(_("Withdraw your own offer instead."))
     if offer.status != OfferStatus.PENDING:
-        raise _conflict("This offer is no longer open.")
+        raise _conflict(_("This offer is no longer open."))
     _close_offer(offer, OfferStatus.DECLINED, user)
     recipient, title = offer.proposed_by, offer.inquiry.listing.title
     transaction.on_commit(
         lambda: notify(
             recipient,
-            "Offer declined",
-            f"Your offer about “{title}” was declined.",
+            _("Offer declined"),
+            format_lazy(_("Your offer about “{title}” was declined."), title=title),
             f"/messages/{offer.inquiry_id}",
         )
     )
@@ -219,9 +225,9 @@ def withdraw_offer(offer: Offer, user) -> Offer:
     if offer.status == OfferStatus.WITHDRAWN:
         return offer
     if offer.proposed_by_id != user.pk:
-        raise PermissionDenied("Only the person who made the offer can withdraw it.")
+        raise PermissionDenied(_("Only the person who made the offer can withdraw it."))
     if offer.status != OfferStatus.PENDING:
-        raise _conflict("This offer is no longer open.")
+        raise _conflict(_("This offer is no longer open."))
     _close_offer(offer, OfferStatus.WITHDRAWN, user)
     return offer
 
@@ -270,11 +276,11 @@ def _tell(order: Order, user, subject: str, line: str) -> None:
 def fulfil(order: Order, user) -> Order:
     order = _locked_order(order)
     if order_role(order, user) != "seller":
-        raise PermissionDenied("Only the seller marks an order as handed over.")
+        raise PermissionDenied(_("Only the seller marks an order as handed over."))
     if order.status in (OrderStatus.FULFILLED, OrderStatus.COMPLETED):
         return order
     if order.status != OrderStatus.CONFIRMED:
-        raise _conflict("A cancelled order cannot be handed over.")
+        raise _conflict(_("A cancelled order cannot be handed over."))
     before = order.status
     order.status = OrderStatus.FULFILLED
     order.fulfilled_at = timezone.now()
@@ -283,8 +289,10 @@ def fulfil(order: Order, user) -> Order:
     _tell(
         order,
         user,
-        "Order handed over",
-        f"The seller marked order #{order.pk} as handed over. Please confirm receipt.",
+        _("Order handed over"),
+        format_lazy(
+            _("The seller marked order #{id} as handed over. Please confirm receipt."), id=order.pk
+        ),
     )
     return order
 
@@ -293,17 +301,22 @@ def fulfil(order: Order, user) -> Order:
 def complete(order: Order, user) -> Order:
     order = _locked_order(order)
     if order_role(order, user) != "buyer":
-        raise PermissionDenied("Only the buyer confirms receipt.")
+        raise PermissionDenied(_("Only the buyer confirms receipt."))
     if order.status == OrderStatus.COMPLETED:
         return order
     if order.status != OrderStatus.FULFILLED:
-        raise _conflict("The seller has to mark the order as handed over first.")
+        raise _conflict(_("The seller has to mark the order as handed over first."))
     before = order.status
     order.status = OrderStatus.COMPLETED
     order.completed_at = timezone.now()
     order.save(update_fields=["status", "completed_at", "updated_at"])
     _event(order, OrderEventType.COMPLETED, user, before)
-    _tell(order, user, "Order completed", f"The buyer confirmed receipt of order #{order.pk}.")
+    _tell(
+        order,
+        user,
+        _("Order completed"),
+        format_lazy(_("The buyer confirmed receipt of order #{id}."), id=order.pk),
+    )
     return order
 
 
@@ -313,11 +326,13 @@ def cancel(order: Order, user, reason: str) -> Order:
     if order.status == OrderStatus.CANCELLED:
         return order
     if order.status != OrderStatus.CONFIRMED:
-        raise _conflict("An order can only be cancelled before it is handed over.")
+        raise _conflict(_("An order can only be cancelled before it is handed over."))
     if order.paid_offline_at is not None:
         raise _conflict(
-            "This order is marked as paid. The seller must remove the payment mark "
-            "(after refunding offline) before it can be cancelled."
+            _(
+                "This order is marked as paid. The seller must remove the payment mark "
+                "(after refunding offline) before it can be cancelled."
+            )
         )
     listing = stock.locked_listing(order.listing_id)
     before = order.status
@@ -341,7 +356,12 @@ def cancel(order: Order, user, reason: str) -> Order:
     except IntegrityError:
         pass  # already released (unique per order and kind)
     _event(order, OrderEventType.CANCELLED, user, before, reason)
-    _tell(order, user, "Order cancelled", f"Order #{order.pk} (“{order.title}”) was cancelled.")
+    _tell(
+        order,
+        user,
+        _("Order cancelled"),
+        format_lazy(_("Order #{id} (“{title}”) was cancelled."), id=order.pk, title=order.title),
+    )
     return order
 
 
@@ -349,11 +369,11 @@ def cancel(order: Order, user, reason: str) -> Order:
 def set_paid(order: Order, user, paid: bool) -> Order:
     order = _locked_order(order)
     if order_role(order, user) != "seller":
-        raise PermissionDenied("Only the seller records that payment was received.")
+        raise PermissionDenied(_("Only the seller records that payment was received."))
     if paid == (order.paid_offline_at is not None):
         return order
     if order.status == OrderStatus.CANCELLED:
-        raise _conflict("This order is cancelled.")
+        raise _conflict(_("This order is cancelled."))
     order.paid_offline_at = timezone.now() if paid else None
     order.save(update_fields=["paid_offline_at", "updated_at"])
     event = OrderEventType.MARKED_PAID if paid else OrderEventType.UNMARKED_PAID
@@ -407,17 +427,17 @@ def _field(role: str) -> str:
 def post_to_finance(order: Order, user, farm_id) -> FinancialTransaction:
     """Record the order in one of the user's farms. Idempotent per order and side."""
     membership = get_membership(user, farm_id)  # 404 if not a member
-    require_role(membership, EDITORS, "Only farm owners and managers can record finance.")
+    require_role(membership, EDITORS, _("Only farm owners and managers can record finance."))
     order = _locked_order(order)
     if order.status != OrderStatus.COMPLETED:
-        raise _conflict("Only completed orders can be recorded in farm finance.")
+        raise _conflict(_("Only completed orders can be recorded in farm finance."))
     role = order_role(order, user)
     field = _field(role)
     existing = getattr(order, field)
     if existing is not None:
         if existing.farm_id == membership.farm_id:
             return existing
-        raise _conflict("This order is already recorded in another farm. Remove it there first.")
+        raise _conflict(_("This order is already recorded in another farm. Remove it there first."))
     txn = FinancialTransaction.objects.create(
         farm=membership.farm, created_by=user, **finance_values(order, role)
     )
@@ -444,7 +464,7 @@ def remove_from_finance(order: Order, user) -> Order:
     if txn is None:
         return order
     membership = get_membership(user, txn.farm_id)
-    require_role(membership, EDITORS, "Only farm owners and managers can change finance.")
+    require_role(membership, EDITORS, _("Only farm owners and managers can change finance."))
     txn.voided_at = timezone.now()
     txn.voided_by = user
     txn.save(update_fields=["voided_at", "voided_by", "updated_at"])

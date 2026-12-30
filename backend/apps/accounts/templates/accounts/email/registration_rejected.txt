@@ -1,7 +1,7 @@
-{% autoescape off %}Hello{% if user.first_name %} {{ user.first_name }}{% endif %},
+{% load i18n %}{% autoescape off %}{% if user.first_name %}{% blocktranslate with name=user.first_name %}Hello {{ name }},{% endblocktranslate %}{% else %}{% translate "Hello," %}{% endif %}
 
-An administrator reviewed your {{ app_name }} registration and did not approve it. You cannot sign in with this account.
+{% blocktranslate trimmed %}An administrator reviewed your {{ app_name }} registration and did not approve it. You cannot sign in with this account.{% endblocktranslate %}
 
 --
-This is an automatic message from {{ app_name }}. Please do not reply.
+{% blocktranslate trimmed %}This is an automatic message from {{ app_name }}. Please do not reply.{% endblocktranslate %}
 {% endautoescape %}

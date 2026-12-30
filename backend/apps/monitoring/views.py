@@ -1,5 +1,6 @@
 from django.core.exceptions import ObjectDoesNotExist
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound
@@ -111,7 +112,7 @@ class RegistrationDecisionView(APIView):
         user = services.decide_registration(user_id, approve, request.user)
         if user is None:
             return Response(
-                {"detail": "This registration was already decided or does not exist."},
+                {"detail": _("This registration was already decided or does not exist.")},
                 status=status.HTTP_409_CONFLICT,
             )
         # A failed email is logged by apps.core.emails; the decision itself stands.
@@ -119,7 +120,9 @@ class RegistrationDecisionView(APIView):
             emails.send_approval_email(user)
         else:
             emails.send_rejection_email(user)
-        return Response({"detail": "Account approved." if approve else "Registration rejected."})
+        return Response(
+            {"detail": _("Account approved.") if approve else _("Registration rejected.")}
+        )
 
 
 class FarmListView(ListAPIView):
@@ -188,9 +191,9 @@ class ReviewDecisionView(APIView):
         except ObjectDoesNotExist:
             raise NotFound from None
         if not changed:
-            detail = "It already has the badge." if approve else "It has no badge to remove."
+            detail = _("It already has the badge.") if approve else _("It has no badge to remove.")
             return Response({"detail": detail}, status=status.HTTP_409_CONFLICT)
-        return Response({"detail": "Badge given." if approve else "Badge removed."})
+        return Response({"detail": _("Badge given.") if approve else _("Badge removed.")})
 
 
 class CooperativeListView(ListAPIView):
@@ -241,12 +244,14 @@ class CooperativeDecisionView(APIView):
         )
         if cooperative is None:
             return Response(
-                {"detail": "This application was already decided or does not exist."},
+                {"detail": _("This application was already decided or does not exist.")},
                 status=status.HTTP_409_CONFLICT,
             )
         # A failed email is logged by apps.core.emails; the decision itself stands.
         send_decision_email(cooperative)
-        return Response({"detail": "Cooperative approved." if approve else "Cooperative rejected."})
+        return Response(
+            {"detail": _("Cooperative approved.") if approve else _("Cooperative rejected.")}
+        )
 
 
 class CooperativeSuspensionView(APIView):
@@ -262,11 +267,13 @@ class CooperativeSuspensionView(APIView):
         serializer.is_valid(raise_exception=True)
         suspended = serializer.validated_data["suspended"]
         if not cooperatives.set_suspended(cooperative_id, suspended, request.user):
-            state = "already suspended" if suspended else "not suspended"
-            return Response(
-                {"detail": f"This cooperative is {state}."}, status=status.HTTP_409_CONFLICT
+            detail = (
+                _("This cooperative is already suspended.")
+                if suspended
+                else _("This cooperative is not suspended.")
             )
-        return Response({"detail": "Suspended." if suspended else "Suspension lifted."})
+            return Response({"detail": detail}, status=status.HTTP_409_CONFLICT)
+        return Response({"detail": _("Suspended.") if suspended else _("Suspension lifted.")})
 
 
 class RoleRequestListView(ListAPIView):
@@ -311,9 +318,9 @@ class RoleRequestDecisionView(APIView):
         )
         if decided is None:
             return Response(
-                {"detail": "This request was already decided or does not exist."},
+                {"detail": _("This request was already decided or does not exist.")},
                 status=status.HTTP_409_CONFLICT,
             )
         # A failed email is logged by apps.core.emails; the decision itself stands.
         emails.send_role_decision_email(decided)
-        return Response({"detail": "Role added." if approve else "Request rejected."})
+        return Response({"detail": _("Role added.") if approve else _("Request rejected.")})

@@ -1,5 +1,5 @@
-<!doctype html>
-<html lang="en">
+{% load i18n %}{% get_current_language as language %}<!doctype html>
+<html lang="{{ language }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,7 +33,7 @@
         </tr>
         <tr>
           <td class="edge" style="padding:20px 32px;border-top:1px solid #dfe5dc;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#5b6660;">
-            {% block footer %}This is an automatic message from {{ app_name }}. Please do not reply to this email.{% endblock %}
+            {% block footer %}{% blocktranslate trimmed %}This is an automatic message from {{ app_name }}. Please do not reply.{% endblocktranslate %}{% endblock %}
           </td>
         </tr>
       </table>

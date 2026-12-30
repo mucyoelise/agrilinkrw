@@ -3,6 +3,7 @@
 from decimal import Decimal
 
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.livestock.models import (
@@ -45,12 +46,12 @@ class SpeciesSerializer(serializers.ModelSerializer):
     def validate_name(self, value: str) -> str:
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("This field may not be blank.")
+            raise serializers.ValidationError(_("This field may not be blank."))
         clash = Species.objects.available_to(self.context["farm"]).filter(name__iexact=value)
         if self.instance is not None:
             clash = clash.exclude(pk=self.instance.pk)
         if clash.exists():
-            raise serializers.ValidationError("This species is already in the list.")
+            raise serializers.ValidationError(_("This species is already in the list."))
         return value
 
 
@@ -181,17 +182,17 @@ class AnimalSerializer(serializers.ModelSerializer):
     def validate_tag(self, value: str) -> str:
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("This field may not be blank.")
+            raise serializers.ValidationError(_("This field may not be blank."))
         clash = Animal.objects.filter(farm=self.context["farm"], tag__iexact=value)
         if self.instance is not None:
             clash = clash.exclude(pk=self.instance.pk)
         if clash.exists():
-            raise serializers.ValidationError("Another animal on this farm has this tag.")
+            raise serializers.ValidationError(_("Another animal on this farm has this tag."))
         return value
 
     def validate_birth_date(self, value):
         if value and value > timezone.localdate():
-            raise serializers.ValidationError("The birth date cannot be in the future.")
+            raise serializers.ValidationError(_("The birth date cannot be in the future."))
         return value
 
     def validate(self, attrs):
@@ -199,24 +200,24 @@ class AnimalSerializer(serializers.ModelSerializer):
         if mother is not None:
             if self.instance is not None and mother.pk == self.instance.pk:
                 raise serializers.ValidationError(
-                    {"mother": ["An animal cannot be its own mother."]}
+                    {"mother": [_("An animal cannot be its own mother.")]}
                 )
             species = attrs.get("species") or (self.instance.species if self.instance else None)
             if species is not None and mother.species_id != species.pk:
                 raise serializers.ValidationError(
-                    {"mother": ["The mother must be of the same species."]}
+                    {"mother": [_("The mother must be of the same species.")]}
                 )
             if mother.sex == "male":
-                raise serializers.ValidationError({"mother": ["The mother must be female."]})
+                raise serializers.ValidationError({"mother": [_("The mother must be female.")]})
         if self.instance is None:
             birth = attrs.get("birth_date")
             if birth and attrs["arrived_on"] < birth:
                 raise serializers.ValidationError(
-                    {"arrived_on": ["The arrival date cannot be before the birth date."]}
+                    {"arrived_on": [_("The arrival date cannot be before the birth date.")]}
                 )
             if attrs.get("price_rwf") is not None and attrs["origin"] != MovementType.PURCHASE:
                 raise serializers.ValidationError(
-                    {"price_rwf": ["Only bought animals have a purchase price."]}
+                    {"price_rwf": [_("Only bought animals have a purchase price.")]}
                 )
         for field in ("name", "breed"):
             if field in attrs:
@@ -272,23 +273,23 @@ class BatchSerializer(serializers.ModelSerializer):
     def validate_name(self, value: str) -> str:
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("This field may not be blank.")
+            raise serializers.ValidationError(_("This field may not be blank."))
         clash = AnimalBatch.objects.filter(farm=self.context["farm"], name__iexact=value)
         if self.instance is not None:
             clash = clash.exclude(pk=self.instance.pk)
         if clash.exists():
-            raise serializers.ValidationError("Another batch on this farm has this name.")
+            raise serializers.ValidationError(_("Another batch on this farm has this name."))
         return value
 
     def validate(self, attrs):
         if self.instance is None:
             if attrs.get("price_rwf") is not None and attrs["origin"] != MovementType.PURCHASE:
                 raise serializers.ValidationError(
-                    {"price_rwf": ["Only bought animals have a purchase price."]}
+                    {"price_rwf": [_("Only bought animals have a purchase price.")]}
                 )
             if attrs["started_on"] > timezone.localdate():
                 raise serializers.ValidationError(
-                    {"started_on": ["The start date cannot be in the future."]}
+                    {"started_on": [_("The start date cannot be in the future.")]}
                 )
         return attrs
 
@@ -305,7 +306,7 @@ class MovementInputSerializer(serializers.Serializer):
 
     def validate_date(self, value):
         if value > timezone.localdate():
-            raise serializers.ValidationError("Movements cannot be recorded in the future.")
+            raise serializers.ValidationError(_("Movements cannot be recorded in the future."))
         return value
 
     def validate(self, attrs):
@@ -313,7 +314,7 @@ class MovementInputSerializer(serializers.Serializer):
         if kind == MovementType.CORRECTION:
             if "direction" not in attrs:
                 raise serializers.ValidationError(
-                    {"direction": ["Say whether the correction adds or removes animals."]}
+                    {"direction": [_("Say whether the correction adds or removes animals.")]}
                 )
             sign = 1 if attrs["direction"] == "increase" else -1
         else:
@@ -321,7 +322,7 @@ class MovementInputSerializer(serializers.Serializer):
         attrs["count_change"] = sign * attrs["count"]
         if attrs.get("price_rwf") is not None and kind not in PRICED_TYPES:
             raise serializers.ValidationError(
-                {"price_rwf": ["Only purchases and sales have a price."]}
+                {"price_rwf": [_("Only purchases and sales have a price.")]}
             )
         return attrs
 
@@ -334,7 +335,7 @@ class MovementUpdateSerializer(serializers.Serializer):
 
     def validate_date(self, value):
         if value > timezone.localdate():
-            raise serializers.ValidationError("Movements cannot be recorded in the future.")
+            raise serializers.ValidationError(_("Movements cannot be recorded in the future."))
         return value
 
 

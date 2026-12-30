@@ -12,6 +12,8 @@ from decimal import Decimal
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.utils import timezone
+from django.utils.text import format_lazy
+from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.commerce.services import Conflict
@@ -34,7 +36,7 @@ from apps.transport.models import (
 
 audit = logging.getLogger("agrilink.audit")
 
-PROVIDER_SUSPENDED = "This transport profile is suspended. Contact AgriLink support."
+PROVIDER_SUSPENDED = _("This transport profile is suspended. Contact AgriLink support.")
 
 
 def _conflict(message: str) -> Conflict:
@@ -100,17 +102,21 @@ def _require(req: TransportRequest, user, role: str, message: str) -> None:
 @transaction.atomic
 def create_request(provider: TransportProvider, user, data: dict) -> TransportRequest:
     if provider.user_id == user.pk:
-        raise ValidationError({"detail": "You cannot send a transport request to yourself."})
+        raise ValidationError({"detail": _("You cannot send a transport request to yourself.")})
     if not provider.accepting_requests:
-        raise _conflict("This provider is not taking new requests at the moment.")
+        raise _conflict(_("This provider is not taking new requests at the moment."))
     served = set(provider.service_districts.values_list("pk", flat=True))
     if data["pickup_district"].pk not in served and data["dropoff_district"].pk not in served:
         raise ValidationError(
-            {"pickup_district": ["This provider does not serve the pickup or drop-off district."]}
+            {
+                "pickup_district": [
+                    _("This provider does not serve the pickup or drop-off district.")
+                ]
+            }
         )
     req = TransportRequest.objects.create(requester=user, provider=provider, **data)
     _event(req, TransportEventType.REQUESTED, user, "")
-    _tell(req, user, "New transport request", "You received a new transport request.")
+    _tell(req, user, _("New transport request"), _("You received a new transport request."))
     return req
 
 
@@ -118,9 +124,9 @@ def create_request(provider: TransportProvider, user, data: dict) -> TransportRe
 @transaction.atomic
 def quote(req: TransportRequest, user, price, note: str) -> TransportRequest:
     req = _locked(req)
-    _require(req, user, "provider", "Only the provider sends a quote.")
+    _require(req, user, "provider", _("Only the provider sends a quote."))
     if req.status not in (RequestStatus.REQUESTED, RequestStatus.QUOTED):
-        raise _conflict("A quote can only be sent before the request is scheduled.")
+        raise _conflict(_("A quote can only be sent before the request is scheduled."))
     if req.status == RequestStatus.QUOTED and req.quote_rwf == price and req.quote_note == note:
         return req  # same quote again
     before = req.status
@@ -130,52 +136,67 @@ def quote(req: TransportRequest, user, price, note: str) -> TransportRequest:
     req.quoted_at = timezone.now()
     req.save(update_fields=["status", "quote_rwf", "quote_note", "quoted_at", "updated_at"])
     _event(req, TransportEventType.QUOTED, user, before, f"{price} RWF")
-    _tell(req, user, "Transport quote", f"You received a quote for transport request #{req.pk}.")
+    _tell(
+        req,
+        user,
+        _("Transport quote"),
+        format_lazy(_("You received a quote for transport request #{id}."), id=req.pk),
+    )
     return req
 
 
 @transaction.atomic
 def decline(req: TransportRequest, user, reason: str) -> TransportRequest:
     req = _locked(req)
-    _require(req, user, "provider", "Only the provider declines a request.")
+    _require(req, user, "provider", _("Only the provider declines a request."))
     if req.status == RequestStatus.DECLINED:
         return req
     if req.status not in (RequestStatus.REQUESTED, RequestStatus.QUOTED):
-        raise _conflict("Only requests that are not scheduled yet can be declined.")
+        raise _conflict(_("Only requests that are not scheduled yet can be declined."))
     return _close(req, user, RequestStatus.DECLINED, TransportEventType.DECLINED, reason)
 
 
 @transaction.atomic
 def mark_picked_up(req: TransportRequest, user) -> TransportRequest:
     req = _locked(req)
-    _require(req, user, "provider", "Only the provider records the pickup.")
+    _require(req, user, "provider", _("Only the provider records the pickup."))
     if req.status in (RequestStatus.PICKED_UP, RequestStatus.DELIVERED):
         return req
     if req.status != RequestStatus.SCHEDULED:
-        raise _conflict("The requester has to accept the quote first.")
+        raise _conflict(_("The requester has to accept the quote first."))
     before = req.status
     req.status = RequestStatus.PICKED_UP
     req.picked_up_at = timezone.now()
     req.save(update_fields=["status", "picked_up_at", "updated_at"])
     _event(req, TransportEventType.PICKED_UP, user, before)
-    _tell(req, user, "Load picked up", f"The provider picked up the load for request #{req.pk}.")
+    _tell(
+        req,
+        user,
+        _("Load picked up"),
+        format_lazy(_("The provider picked up the load for request #{id}."), id=req.pk),
+    )
     return req
 
 
 @transaction.atomic
 def mark_delivered(req: TransportRequest, user) -> TransportRequest:
     req = _locked(req)
-    _require(req, user, "provider", "Only the provider records the delivery.")
+    _require(req, user, "provider", _("Only the provider records the delivery."))
     if req.status == RequestStatus.DELIVERED:
         return req
     if req.status != RequestStatus.PICKED_UP:
-        raise _conflict("Record the pickup first.")
+        raise _conflict(_("Record the pickup first."))
     before = req.status
     req.status = RequestStatus.DELIVERED
     req.delivered_at = timezone.now()
     req.save(update_fields=["status", "delivered_at", "updated_at"])
     _event(req, TransportEventType.DELIVERED, user, before)
-    _tell(req, user, "Load delivered", f"The provider marked request #{req.pk} as delivered.")
+    _tell(
+        req,
+        user,
+        _("Load delivered"),
+        format_lazy(_("The provider marked request #{id} as delivered."), id=req.pk),
+    )
     return req
 
 
@@ -183,17 +204,22 @@ def mark_delivered(req: TransportRequest, user) -> TransportRequest:
 @transaction.atomic
 def accept_quote(req: TransportRequest, user) -> TransportRequest:
     req = _locked(req)
-    _require(req, user, "requester", "Only the requester accepts the quote.")
+    _require(req, user, "requester", _("Only the requester accepts the quote."))
     if req.status == RequestStatus.SCHEDULED:
         return req
     if req.status != RequestStatus.QUOTED:
-        raise _conflict("There is no quote to accept.")
+        raise _conflict(_("There is no quote to accept."))
     before = req.status
     req.status = RequestStatus.SCHEDULED
     req.scheduled_at = timezone.now()
     req.save(update_fields=["status", "scheduled_at", "updated_at"])
     _event(req, TransportEventType.ACCEPTED, user, before, f"{req.quote_rwf} RWF")
-    _tell(req, user, "Quote accepted", f"Your quote for request #{req.pk} was accepted.")
+    _tell(
+        req,
+        user,
+        _("Quote accepted"),
+        format_lazy(_("Your quote for request #{id} was accepted."), id=req.pk),
+    )
     return req
 
 
@@ -203,9 +229,9 @@ def cancel(req: TransportRequest, user, reason: str) -> TransportRequest:
     if req.status == RequestStatus.CANCELLED:
         return req
     if req.status not in (RequestStatus.REQUESTED, RequestStatus.QUOTED, RequestStatus.SCHEDULED):
-        raise _conflict("A request can only be cancelled before pickup.")
+        raise _conflict(_("A request can only be cancelled before pickup."))
     if role_in(req, user) == "provider" and req.status != RequestStatus.SCHEDULED:
-        raise PermissionDenied("Decline the request instead.")
+        raise PermissionDenied(_("Decline the request instead."))
     return _close(req, user, RequestStatus.CANCELLED, TransportEventType.CANCELLED, reason)
 
 
@@ -217,8 +243,14 @@ def _close(req, user, status_value, event, reason) -> TransportRequest:
     req.close_reason = reason
     req.save(update_fields=["status", "closed_at", "closed_by", "close_reason", "updated_at"])
     _event(req, event, user, before, reason)
-    label = "declined" if status_value == RequestStatus.DECLINED else "cancelled"
-    _tell(req, user, f"Transport request {label}", f"Transport request #{req.pk} was {label}.")
+    if status_value == RequestStatus.DECLINED:
+        subject, line = _("Transport request declined"), _("Transport request #{id} was declined.")
+    else:
+        subject, line = (
+            _("Transport request cancelled"),
+            _("Transport request #{id} was cancelled."),
+        )
+    _tell(req, user, subject, format_lazy(line, id=req.pk))
     return req
 
 
@@ -244,17 +276,17 @@ def finance_values(req: TransportRequest, role: str) -> dict:
 @transaction.atomic
 def post_to_finance(req: TransportRequest, user, farm_id) -> FinancialTransaction:
     membership = get_membership(user, farm_id)
-    require_role(membership, EDITORS, "Only farm owners and managers can record finance.")
+    require_role(membership, EDITORS, _("Only farm owners and managers can record finance."))
     req = _locked(req)
     if req.status != RequestStatus.DELIVERED:
-        raise _conflict("Only delivered requests can be recorded in farm finance.")
+        raise _conflict(_("Only delivered requests can be recorded in farm finance."))
     role = role_in(req, user)
     field = f"{role}_transaction"
     existing = getattr(req, field)
     if existing is not None:
         if existing.farm_id == membership.farm_id:
             return existing
-        raise _conflict("This job is already recorded in another farm. Remove it there first.")
+        raise _conflict(_("This job is already recorded in another farm. Remove it there first."))
     txn = FinancialTransaction.objects.create(
         farm=membership.farm, created_by=user, **finance_values(req, role)
     )
@@ -273,7 +305,7 @@ def remove_from_finance(req: TransportRequest, user) -> TransportRequest:
     if txn is None:
         return req
     membership = get_membership(user, txn.farm_id)
-    require_role(membership, EDITORS, "Only farm owners and managers can change finance.")
+    require_role(membership, EDITORS, _("Only farm owners and managers can change finance."))
     txn.voided_at = timezone.now()
     txn.voided_by = user
     txn.save(update_fields=["voided_at", "voided_by", "updated_at"])

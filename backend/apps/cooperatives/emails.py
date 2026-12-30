@@ -1,3 +1,5 @@
+from django.utils.translation import gettext_lazy as _
+
 from apps.cooperatives.models import Cooperative, CooperativeStatus
 from apps.core.emails import SendResult, frontend_link, send_to_user
 
@@ -10,7 +12,7 @@ def send_decision_email(cooperative: Cooperative) -> SendResult | None:
     return send_to_user(
         cooperative.applicant,
         kind="cooperative_decision",
-        subject="Your cooperative on AgriLink Rwanda",
+        subject=_("Your cooperative on AgriLink Rwanda"),
         template="cooperatives/email/decision",
         context={
             "cooperative": cooperative,

@@ -108,6 +108,8 @@ cd frontend && npm run dev
 ### Email
 By default (`DJANGO_EMAIL_PROVIDER=console`) verification, password-reset and notification emails are **printed in the Django runserver terminal**. Copy the `http://localhost:5173/verify-email?token=…` or `/reset-password?uid=…&token=…` link from there into the browser. Automated tests always use an in-memory backend and never send email.
 
+**Kinyarwanda server messages and emails** are in `backend/locale/rw/LC_MESSAGES/django.po`. After changing that file, install GNU gettext once (`sudo apt install gettext`), then run `.venv/bin/python manage.py compilemessages -l rw` in `backend/` and commit both `django.po` and `django.mo`. A test fails if a text has no translation or if `django.mo` is out of date.
+
 To test real delivery with Gmail SMTP, put your Google App Password after `DJANGO_EMAIL_HOST_PASSWORD=` in **`backend/.env`** (git-ignored; see `backend/.env.example`). Then send one test message to yourself:
 ```bash
 cd backend

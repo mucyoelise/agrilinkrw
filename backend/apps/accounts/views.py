@@ -10,6 +10,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
@@ -85,13 +86,13 @@ class RegisterView(APIView):
         serializer.is_valid(raise_exception=True)
         if not registration_allowed(serializer.validated_data["email"]):
             return _detail(
-                "Registration is limited to invited testers during staging.",
+                _("Registration is limited to invited testers during staging."),
                 status.HTTP_403_FORBIDDEN,
             )
         user = serializer.save()
         emails.send_verification_email(user)
         return _detail(
-            "Your registration was received. An administrator will review it.",
+            _("Your registration was received. An administrator will review it."),
             status.HTTP_201_CREATED,
         )
 
@@ -124,12 +125,14 @@ class LoginView(APIView):
             .first()
         )
         if user is None or not user.check_password(data["password"]):
-            return _detail("Invalid email or password.", status.HTTP_400_BAD_REQUEST)
+            return _detail(_("Invalid email or password."), status.HTTP_400_BAD_REQUEST)
         message = (
-            "Your account is waiting for approval by an administrator. "
-            "We will email you when it is approved."
+            _(
+                "Your account is waiting for approval by an administrator. "
+                "We will email you when it is approved."
+            )
             if user.approval_status == ApprovalStatus.PENDING
-            else "Your registration was not approved."
+            else _("Your registration was not approved.")
         )
         return _detail(message, status.HTTP_403_FORBIDDEN)
 
@@ -206,7 +209,7 @@ class PasswordChangeView(APIView):
         request.user.save(update_fields=["password"])
         # Keep this session; other sessions are invalidated by the new password hash.
         update_session_auth_hash(request, request.user)
-        return _detail("Password changed.")
+        return _detail(_("Password changed."))
 
 
 @method_decorator(csrf_protect, name="dispatch")
@@ -228,7 +231,7 @@ class PasswordResetRequestView(APIView):
         if user is not None and user.has_usable_password():
             emails.send_password_reset_email(user)
         # Same response whether or not the account exists (no account enumeration).
-        return _detail("If an account exists for this email, a reset link has been sent.")
+        return _detail(_("If an account exists for this email, a reset link has been sent."))
 
 
 @method_decorator(csrf_protect, name="dispatch")
@@ -252,7 +255,7 @@ class PasswordResetConfirmView(APIView):
         )
         if user is None or not password_reset_tokens.check_token(user, data["token"]):
             return _detail(
-                "This reset link is invalid or has expired.", status.HTTP_400_BAD_REQUEST
+                _("This reset link is invalid or has expired."), status.HTTP_400_BAD_REQUEST
             )
         try:
             password_validation.validate_password(data["new_password"], user=user)
@@ -265,7 +268,7 @@ class PasswordResetConfirmView(APIView):
             user.email_verified_at = timezone.now()
             fields.append("email_verified_at")
         user.save(update_fields=fields)
-        return _detail("Your password has been reset. You can now sign in.")
+        return _detail(_("Your password has been reset. You can now sign in."))
 
 
 class EmailVerifyView(APIView):
@@ -285,12 +288,12 @@ class EmailVerifyView(APIView):
         user = User.objects.filter(may_confirm, pk=data["uid"]).first() if data else None
         if user is None or user.email.lower() != str(data["email"]).lower():
             return _detail(
-                "This verification link is invalid or has expired.", status.HTTP_400_BAD_REQUEST
+                _("This verification link is invalid or has expired."), status.HTTP_400_BAD_REQUEST
             )
         if user.email_verified_at is None:
             user.email_verified_at = timezone.now()
             user.save(update_fields=["email_verified_at"])
-        return _detail("Your email address is confirmed.")
+        return _detail(_("Your email address is confirmed."))
 
 
 class EmailVerifyResendView(APIView):
@@ -301,17 +304,17 @@ class EmailVerifyResendView(APIView):
     @extend_schema(summary="Resend verification email", request=None, responses=DetailSerializer)
     def post(self, request: Request) -> Response:
         if request.user.is_email_verified:
-            return _detail("Your email address is already confirmed.")
+            return _detail(_("Your email address is already confirmed."))
         result = emails.send_verification_email(request.user)
         if result == SendResult.LIMITED:
             return _detail(
-                "A verification email was sent recently. Please wait a minute and try again.",
+                _("A verification email was sent recently. Please wait a minute and try again."),
                 status.HTTP_429_TOO_MANY_REQUESTS,
             )
         if result == SendResult.FAILED:
             # The user's own account, so no enumeration risk; details stay in the server log.
             return _detail(
-                "We could not send the email right now. Please try again later.",
+                _("We could not send the email right now. Please try again later."),
                 status.HTTP_503_SERVICE_UNAVAILABLE,
             )
-        return _detail("Verification email sent.")
+        return _detail(_("Verification email sent."))
