@@ -975,3 +975,12 @@ Requested by the product owner. Frontend only; no new dependencies.
 **Caveats**: the automated page tests run without `matchMedia` and still use the native control; our own list has its own tests (`select.test.tsx`).
 
 **Checks executed (actual results)**: frontend format, lint, types and build pass, 299 tests passed. In WebKit at 1280 px with made-up API answers, every enabled dropdown on Farm finance, Marketplace, Community, Transport and Register a farm opened inside the window. Not checked in a browser at this size: the other forms.
+
+## Start page after switching accounts (2026-12-30)
+Reported by the product owner: signing out as an administrator and in as someone else showed "Page not found". Frontend only; no new dependencies.
+
+- Signing out no longer remembers the page. Whoever signs in next starts at their own first page (overview, transport dashboard, cooperative or admin portal).
+- After an automatic sign-out for inactivity, only the same account returns to its page (`features/auth/redirect.ts`).
+- A link to the admin or cooperative portal leads accounts without that portal to their own first page after signing in.
+
+**Checks executed (actual results)**: frontend format, lint, types and build pass, 305 tests passed. The reported case reproduced in WebKit with made-up API answers (administrator on `/system` and `/system/people`, then a farmer): "Page not found" before the change, the overview after it. No backend change; backend tests not run.

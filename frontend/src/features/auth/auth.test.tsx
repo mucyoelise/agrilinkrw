@@ -251,6 +251,56 @@ describe('signed-in session', () => {
     expect(window.localStorage.getItem('agrilink.lastFarmId')).toBeNull()
   })
 
+  const admin = makeUser({ id: 9, is_system_admin: true, roles: [], portals: ['system'] })
+  const farmer = makeUser({ portals: ['user'] })
+
+  async function signIn(user: ReturnType<typeof userEvent.setup>) {
+    await user.type(await screen.findByLabelText('Email address'), 'someone@example.com')
+    await user.type(screen.getByLabelText('Password'), 'secret-pass')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+  }
+
+  it.each([
+    ['an administrator', '/system/people', admin, farmer, '/overview'],
+    ['a farmer', '/farms/10/settings', farmer, admin, '/system'],
+    ['a farmer', '/farms/10/settings', farmer, { ...farmer, id: 2 }, '/overview'],
+  ])('starts at the own first page after %s signed out on %s', async (_, page, a, b, home) => {
+    const user = userEvent.setup()
+    let current: typeof farmer | null = a
+    mockApi({
+      'GET /auth/me/': () => (current ? [200, current] : [403, {}]),
+      'GET /farms/?page_size=100': [200, paginated([])],
+      'POST /auth/logout/': () => {
+        current = null
+        return [204]
+      },
+      'POST /auth/login/': () => {
+        current = b
+        return [200, b]
+      },
+    })
+    const { router } = renderRoute(page)
+
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
+    await screen.findByLabelText('Password')
+    expect(router.state.location.pathname + router.state.location.search).toBe('/login')
+    await signIn(user)
+    await waitFor(() => expect(router.state.location.pathname).toBe(home))
+    expect(screen.queryByText('Page not found')).not.toBeInTheDocument()
+  })
+
+  it('does not follow a link to a portal the account does not have', async () => {
+    const user = userEvent.setup()
+    mockApi({
+      'GET /auth/me/': [403, {}],
+      'GET /farms/?page_size=100': [200, paginated([])],
+      'POST /auth/login/': [200, farmer],
+    })
+    const { router } = renderRoute('/system/people')
+    await signIn(user)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/overview'))
+  })
+
   it('updates the profile and applies the preferred language', async () => {
     const user = userEvent.setup()
     const { calls } = mockApi({

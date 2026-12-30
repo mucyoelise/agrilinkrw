@@ -29,6 +29,7 @@ import {
 import { LoadingState } from '@/components/ui/loading'
 import { useCurrentUser, useLogout } from '@/features/auth/api'
 import { IdleSignOut } from '@/features/auth/IdleSignOut'
+import type { SeenSession } from '@/features/auth/redirect'
 import { EmailVerificationBanner } from '@/features/auth/EmailVerificationBanner'
 import { useFarms } from '@/features/farms/api'
 import { managedBy, useMyCooperatives } from '@/features/cooperatives/api'
@@ -159,6 +160,11 @@ export function AppShell() {
   // The page the menu was opened on; going anywhere else closes it.
   const [menuKey, setMenuKey] = useState<string | null>(null)
   if (menuKey !== null && (isDesktop || menuKey !== locationKey)) setMenuKey(null)
+  // Kept here, not in the guards: those lose their state while a page's code still loads.
+  const [seen, setSeen] = useState<SeenSession>(null)
+  if (user && (seen?.userId !== user.id || seen.page !== locationKey)) {
+    setSeen({ userId: user.id, page: locationKey })
+  }
   // Keep the chosen cooperative while moving through the portal; its requests feed the counter.
   const coopParam = new URLSearchParams(search).get('coop')
   const coopQuery = coopParam ? `?coop=${coopParam}` : ''
@@ -608,7 +614,7 @@ export function AppShell() {
           )}
         >
           <Suspense fallback={<LoadingState shape="page" label={t('common.loading')} />}>
-            <Outlet />
+            <Outlet context={seen} />
           </Suspense>
         </main>
 
