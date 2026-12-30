@@ -186,9 +186,6 @@ Open a farm from **My farms** (or the farm switcher). The sections are Overview,
 - English UI with Kinyarwanda (`rw`) scaffolding. Kinyarwanda strings must be written or reviewed by native speakers; untranslated keys fall back to English.
 - Secrets come only from environment variables. `.env` files are git-ignored, and `DJANGO_SECRET_KEY` is required whenever `DJANGO_DEBUG=false`.
 
-## Working with Claude Code
-Claude Code reads the root `CLAUDE.md`. Work one phase at a time using `tasks/phase-XX-*.md`. Phase 3 (`tasks/phase-03-crops-livestock.md`) was delivered in three reviewed steps (3a crops, 3b livestock register, 3c animal care and reminders). Phase 4 (`tasks/phase-04-marketplace.md`) completes the MVP. The next phase is `tasks/phase-05-commerce.md`, after review. After each phase, review the diffs, run the checks above, record results in `docs/progress.md`, and commit before you start the next phase.
-
 ## Sources and design references
 - Original stakeholder scope: `docs/source/Livestock_and_Agriculture_Management_System.docx`.
 - Dashboard reference screenshots: `docs/references/`. They are for UX inspiration only; do not copy their assets or branding.
